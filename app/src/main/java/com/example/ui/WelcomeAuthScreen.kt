@@ -41,6 +41,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -90,8 +91,26 @@ fun WelcomeAuthScreen(
       scope = scope,
       onAuthCancelled = {
         activeAuthAction = null
-        errorMessage = "Sign-in was cancelled. Select a Google account to continue."
+        errorMessage =
+          "Sign-in was cancelled. Select a Google account, or tap Continue via Browser below."
       },
+    )
+  }
+
+  fun launchBrowserGoogleAuth() {
+    errorMessage = null
+    activeAuthAction = "login"
+    GoogleAuthManager.signInWithGoogleBrowser(
+      context = context,
+      onAuthSuccess = {
+        activeAuthAction = null
+        onAuthSuccess()
+      },
+      onAuthError = { msg ->
+        activeAuthAction = null
+        errorMessage = msg
+      },
+      scope = scope,
     )
   }
 
@@ -169,6 +188,7 @@ fun WelcomeAuthScreen(
               errorMessage = errorMessage,
               onLoginClick = { launchGoogleAuth("login") },
               onRegisterClick = { launchGoogleAuth("register") },
+              onBrowserSignInClick = { launchBrowserGoogleAuth() },
               modifier = Modifier.weight(0.85f),
             )
           }
@@ -184,6 +204,7 @@ fun WelcomeAuthScreen(
               errorMessage = errorMessage,
               onLoginClick = { launchGoogleAuth("login") },
               onRegisterClick = { launchGoogleAuth("register") },
+              onBrowserSignInClick = { launchBrowserGoogleAuth() },
               modifier = Modifier.fillMaxWidth(),
             )
           }
@@ -309,6 +330,7 @@ private fun AuthActionCard(
   errorMessage: String?,
   onLoginClick: () -> Unit,
   onRegisterClick: () -> Unit,
+  onBrowserSignInClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val isBusy = isCheckingSession || activeAuthAction != null
@@ -359,12 +381,20 @@ private fun AuthActionCard(
           border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f)),
           modifier = Modifier.fillMaxWidth().testTag("auth_error_banner"),
         ) {
-          Text(
-            text = errorMessage,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(12.dp),
-          )
+          Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+              text = errorMessage,
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurface,
+            )
+            TextButton(
+              onClick = onBrowserSignInClick,
+              enabled = !isBusy,
+              modifier = Modifier.testTag("browser_google_signin_button"),
+            ) {
+              Text("Continue with Google via Browser", fontWeight = FontWeight.SemiBold)
+            }
+          }
         }
       }
 

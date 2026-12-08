@@ -250,32 +250,13 @@ fun SscHubWebScreen(
         },
       )
 
-      // Loading overlay until initial cloud snapshot is hydrated into the Hub
+      // Branded loading screen until initial cloud snapshot is hydrated into the Hub
       if (uiState is UiState.Loading || !webReady) {
-        Surface(
+        StartupSplashScreen(
+          statusText = "Loading your SSC Master Hub…",
+          subText = "Syncing your syllabus, planner, and progress from Cloud Firestore",
           modifier = Modifier.fillMaxSize().testTag("hub_loading_overlay"),
-          color = MaterialTheme.colorScheme.background,
-        ) {
-          Column(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-          ) {
-            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.height(16.dp))
-            Text(
-              text = "Loading your SSC Master Hub…",
-              style = MaterialTheme.typography.titleMedium,
-              fontWeight = FontWeight.Medium,
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-              text = "Syncing your syllabus, planner, and progress from Cloud Firestore",
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
-        }
+        )
       }
 
       // Non-crashing Firestore error recovery view

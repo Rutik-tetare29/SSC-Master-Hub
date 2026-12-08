@@ -38,6 +38,7 @@ import com.example.auth.GoogleAuthManager
 import com.example.data.SscHubRepository
 import com.example.ui.SscHubViewModel
 import com.example.ui.SscHubWebScreen
+import com.example.ui.StartupSplashScreen
 import com.example.ui.WelcomeAuthScreen
 import com.example.ui.theme.MyApplicationTheme
 import com.google.firebase.Firebase
@@ -133,10 +134,17 @@ fun AppContent() {
 
   val user = currentUser
   if (user == null || user.uid.isBlank()) {
-    WelcomeAuthScreen(
-      isCheckingSession = isCheckingSession,
-      onAuthSuccess = { currentUser = firebaseAuth.currentUser },
-    )
+    if (isCheckingSession) {
+      StartupSplashScreen(
+        statusText = "Checking your Google session…",
+        subText = "Opening your SSC Master Hub workspace",
+      )
+    } else {
+      WelcomeAuthScreen(
+        isCheckingSession = false,
+        onAuthSuccess = { currentUser = firebaseAuth.currentUser },
+      )
+    }
   } else {
     val uid = user.uid
     key(uid) {
