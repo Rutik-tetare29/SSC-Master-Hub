@@ -41,6 +41,21 @@ jobs:
             fi
           fi
 
+      - name: Restore google-services.json from secret (if provided)
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ ! -f app/google-services.json ] && [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            if printf '%s' "$GOOGLE_SERVICES_JSON" | grep -q '^[[:space:]]*{'; then
+              printf '%s\n' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            else
+              printf '%s' "$GOOGLE_SERVICES_JSON" | tr -d '\r\n' | base64 -d > app/google-services.json
+            fi
+          fi
+          if [ ! -f app/google-services.json ]; then
+            echo "::warning::app/google-services.json is missing. Add GOOGLE_SERVICES_JSON in GitHub Actions secrets so Firebase Auth & Firestore work in the built APK."
+          fi
+
       - name: Setup Gradle 9.3.1
         uses: gradle/actions/setup-gradle@v5
         with:

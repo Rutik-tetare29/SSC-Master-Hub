@@ -9,7 +9,6 @@ import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.NoCredentialException
-import com.example.R
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -26,6 +25,13 @@ import kotlinx.coroutines.withContext
 object GoogleAuthManager {
   private const val TAG = "Auth"
 
+  private fun resolveWebClientId(context: Context): String? {
+    val resId =
+      context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
+    if (resId == 0) return null
+    return runCatching { context.getString(resId) }.getOrNull()?.takeIf { it.isNotBlank() }
+  }
+
   /**
    * Silent startup check for a returning Google user using GetGoogleIdOption (one option per request).
    */
@@ -40,13 +46,11 @@ object GoogleAuthManager {
       onAuthSuccess()
       return
     }
-    val clientId =
-      try {
-        context.getString(R.string.default_web_client_id)
-      } catch (_: Exception) {
-        onUnauthenticated()
-        return
-      }
+    val clientId = resolveWebClientId(context)
+    if (clientId == null) {
+      onUnauthenticated()
+      return
+    }
     val googleIdOption =
       GetGoogleIdOption.Builder()
         .setFilterByAuthorizedAccounts(true)
@@ -89,13 +93,13 @@ object GoogleAuthManager {
     scope: CoroutineScope,
     onAuthCancelled: () -> Unit = {},
   ) {
-    val clientId =
-      try {
-        context.getString(R.string.default_web_client_id)
-      } catch (_: Exception) {
-        onAuthError("Google Sign-In configuration missing: default_web_client_id not found.")
-        return
-      }
+    val clientId = resolveWebClientId(context)
+    if (clientId == null) {
+      onAuthError(
+        "Google Sign-In is not configured in this build (app/google-services.json missing)."
+      )
+      return
+    }
     val activity = context as? Activity
     if (activity == null) {
       onAuthError("Unable to launch Google Sign-In from this context.")
