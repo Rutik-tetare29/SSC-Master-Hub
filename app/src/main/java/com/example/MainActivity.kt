@@ -4,6 +4,16 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -13,7 +23,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -26,6 +41,7 @@ import com.example.ui.SscHubWebScreen
 import com.example.ui.WelcomeAuthScreen
 import com.example.ui.theme.MyApplicationTheme
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.auth
@@ -42,14 +58,50 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AppContent() {
   val context = LocalContext.current
+  val firebaseAuth =
+    remember(context) {
+      runCatching {
+        if (FirebaseApp.getApps(context).isEmpty()) {
+          FirebaseApp.initializeApp(context)
+        }
+        if (FirebaseApp.getApps(context).isNotEmpty()) Firebase.auth else null
+      }.getOrNull()
+    }
+
+  if (firebaseAuth == null) {
+    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+      Column(
+        modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(28.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+      ) {
+        Text(
+          text = "Firebase Config Missing in APK",
+          style = MaterialTheme.typography.titleLarge,
+          fontWeight = FontWeight.SemiBold,
+          textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(12.dp))
+        Text(
+          text =
+            "This APK was built without app/google-services.json. Add the GOOGLE_SERVICES_JSON secret in GitHub Actions (Settings -> Secrets and variables -> Actions) and rebuild the APK.",
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          textAlign = TextAlign.Center,
+        )
+      }
+    }
+    return
+  }
+
   val scope = rememberCoroutineScope()
   val credentialManager = remember(context) { CredentialManager.create(context) }
 
-  var currentUser by remember { mutableStateOf<FirebaseUser?>(Firebase.auth.currentUser) }
-  var isCheckingSession by remember { mutableStateOf(Firebase.auth.currentUser == null) }
+  var currentUser by remember { mutableStateOf<FirebaseUser?>(firebaseAuth.currentUser) }
+  var isCheckingSession by remember { mutableStateOf(firebaseAuth.currentUser == null) }
 
   // AuthStateListener is the single source of truth for Firebase Authentication sessions
-  DisposableEffect(Unit) {
+  DisposableEffect(firebaseAuth) {
     val listener =
       FirebaseAuth.AuthStateListener { auth ->
         currentUser = auth.currentUser
@@ -57,18 +109,18 @@ fun AppContent() {
           isCheckingSession = false
         }
       }
-    Firebase.auth.addAuthStateListener(listener)
-    onDispose { Firebase.auth.removeAuthStateListener(listener) }
+    firebaseAuth.addAuthStateListener(listener)
+    onDispose { firebaseAuth.removeAuthStateListener(listener) }
   }
 
   // Silent auto sign-in for returning Google users
-  LaunchedEffect(Unit) {
-    if (Firebase.auth.currentUser == null) {
+  LaunchedEffect(firebaseAuth) {
+    if (firebaseAuth.currentUser == null) {
       GoogleAuthManager.attemptAutoSignIn(
         context = context,
         credentialManager = credentialManager,
         onAuthSuccess = {
-          currentUser = Firebase.auth.currentUser
+          currentUser = firebaseAuth.currentUser
           isCheckingSession = false
         },
         onUnauthenticated = { isCheckingSession = false },
@@ -83,7 +135,7 @@ fun AppContent() {
   if (user == null || user.uid.isBlank()) {
     WelcomeAuthScreen(
       isCheckingSession = isCheckingSession,
-      onAuthSuccess = { currentUser = Firebase.auth.currentUser },
+      onAuthSuccess = { currentUser = firebaseAuth.currentUser },
     )
   } else {
     val uid = user.uid
