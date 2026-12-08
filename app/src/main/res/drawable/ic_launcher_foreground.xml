@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Bold graduation cap + open study shield centered inside 66dp safe zone -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,28 L24,42 L54,56 L78,44.8 L78,61 L84,61 L84,42 Z M35,51.5 L35,66.5 C35,72 43.5,77 54,77 C64.5,77 73,72 73,66.5 L73,51.5 L54,60.5 Z" />
+    <path
+        android:fillColor="#E5B86A"
+        android:pathData="M81,62 C78.8,62 77,63.8 77,66 L77,72 L85,72 L85,66 C85,63.8 83.2,62 81,62 Z" />
+</vector>

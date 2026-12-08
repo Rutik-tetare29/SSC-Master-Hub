@@ -1,0 +1,130 @@
+package com.example.ui
+
+import android.util.Log
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.data.HubJsonCodec
+import com.example.data.SscHubRepository
+import com.example.data.SyncBannerState
+import com.example.data.SyncedHubSnapshot
+import com.example.data.UiState
+import com.google.firebase.firestore.FirebaseFirestoreException
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+class SscHubViewModel(
+  private val repository: SscHubRepository,
+  private val currentUserId: String,
+  private val email: String,
+  private val displayName: String,
+  private val photoUrl: String?,
+) : ViewModel() {
+
+  private val _isNewAccount = MutableStateFlow<Boolean?>(null)
+  val isNewAccount: StateFlow<Boolean?> = _isNewAccount.asStateFlow()
+
+  private val _syncBanner = MutableStateFlow<SyncBannerState>(SyncBannerState.Idle)
+  val syncBanner: StateFlow<SyncBannerState> = _syncBanner.asStateFlow()
+
+  @Volatile private var lastPersistedParsed: HubJsonCodec.ParsedHubState? = null
+  @Volatile private var lastPersistedJson: String? = null
+
+  init {
+    viewModelScope.launch {
+      val initResult =
+        repository.ensureUserAccountInitialized(
+          userId = currentUserId,
+          email = email,
+          displayName = displayName,
+          photoUrl = photoUrl,
+        )
+      initResult
+        .onSuccess { created -> _isNewAccount.value = created }
+        .onFailure { err ->
+          _syncBanner.value =
+            SyncBannerState.Error(err.localizedMessage ?: "Failed to initialize cloud profile.")
+        }
+    }
+  }
+
+  val hubState: StateFlow<UiState<SyncedHubSnapshot>> =
+    repository
+      .observeUserHubState(
+        userId = currentUserId,
+        email = email,
+        displayName = displayName,
+        photoUrl = photoUrl,
+      )
+      .map<SyncedHubSnapshot, UiState<SyncedHubSnapshot>> { snapshot ->
+        if (lastPersistedParsed == null) {
+          runCatching { HubJsonCodec.parseStateJson(snapshot.stateJson) }
+            .onSuccess { lastPersistedParsed = it }
+        }
+        UiState.Success(snapshot)
+      }
+      .catch { error ->
+        val firestoreError =
+          generateSequence(error) { it.cause }
+            .filterIsInstance<FirebaseFirestoreException>()
+            .firstOrNull()
+        if (firestoreError == null && error is CancellationException) throw error
+        val rootError = firestoreError ?: error
+        Log.w(TAG, "Error observing user hub state", rootError)
+        emit(UiState.Error(rootError.localizedMessage ?: "Failed to sync your SSC Hub data."))
+      }
+      .stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+        initialValue = UiState.Loading,
+      )
+
+  fun isEchoFromLocalSave(stateJson: String): Boolean {
+    if (lastPersistedJson != null && lastPersistedJson == stateJson) return true
+    val prev = lastPersistedParsed ?: return false
+    val incoming = runCatching { HubJsonCodec.parseStateJson(stateJson) }.getOrNull() ?: return false
+    return incoming == prev
+  }
+
+  fun persistStateFromWeb(stateJson: String) {
+    if (stateJson.isBlank()) return
+    lastPersistedJson = stateJson
+    val pendingParsed = runCatching { HubJsonCodec.parseStateJson(stateJson) }.getOrNull()
+    val previousForDiff = lastPersistedParsed
+    if (pendingParsed != null) {
+      lastPersistedParsed = pendingParsed
+    }
+    viewModelScope.launch {
+      _syncBanner.value = SyncBannerState.Saving
+      val result =
+        repository.saveHubState(
+          userId = currentUserId,
+          email = email,
+          displayName = displayName,
+          photoUrl = photoUrl,
+          stateJson = stateJson,
+          previousParsed = previousForDiff,
+        )
+      result
+        .onSuccess { parsed ->
+          lastPersistedParsed = parsed
+          _syncBanner.value = SyncBannerState.Synced
+        }
+        .onFailure { err ->
+          _syncBanner.value =
+            SyncBannerState.Error(err.localizedMessage ?: "Could not save changes to Cloud Firestore.")
+        }
+    }
+  }
+
+  private companion object {
+    const val TAG = "SscHubVM"
+    const val STOP_TIMEOUT_MILLIS = 5000L
+  }
+}

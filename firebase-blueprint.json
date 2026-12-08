@@ -1,0 +1,149 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "User Account",
+      "description": "Authenticated user account, preparation profile, UI preferences, bookmarks, achievements, exam overrides, and custom syllabus structure for SSC Master Preparation Hub.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user (matches document ID)."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email from Google Authentication."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name from Google Authentication."
+        },
+        "photoUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Optional profile avatar URL from Google Authentication."
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "description": "Hub state schema version (currently 1)."
+        },
+        "profile": {
+          "type": "object",
+          "description": "SSC preparation profile including target exams, study hours, level, schedule, revision intervals, readiness weights, theme, and onboarding status."
+        },
+        "ui": {
+          "type": "object",
+          "description": "Sidebar collapsible group preferences."
+        },
+        "bookmarks": {
+          "type": "array",
+          "description": "Bookmarked question IDs (bounded to 500)."
+        },
+        "ach": {
+          "type": "object",
+          "description": "Unlocked achievement dates keyed by achievement ID."
+        },
+        "genDays": {
+          "type": "object",
+          "description": "Dates for which daily planner tasks were auto-generated."
+        },
+        "examEdits": {
+          "type": "object",
+          "description": "User customizations to SSC exam profiles and target dates."
+        },
+        "syl": {
+          "type": "object",
+          "description": "Custom syllabus overrides (ov) and user-added topics (add)."
+        },
+        "qstat": {
+          "type": "object",
+          "description": "Auxiliary question bank metadata."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when the account was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) of the latest update."
+        }
+      },
+      "required": [
+        "userId",
+        "email",
+        "displayName",
+        "schemaVersion",
+        "profile",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HubDataBucket": {
+      "title": "Hub Data Bucket",
+      "description": "Per-user native Firestore data bucket storing one domain collection of SSC preparation records (topics, tasks, sessions, attempts, errors, mocks, revs, ca, notes, or customQ).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "bucketType": {
+          "type": "string",
+          "enum": [
+            "topics",
+            "tasks",
+            "sessions",
+            "attempts",
+            "errors",
+            "mocks",
+            "revs",
+            "ca",
+            "notes",
+            "customQ"
+          ],
+          "description": "Domain bucket identifier matching the document ID."
+        },
+        "items": {
+          "type": "array",
+          "description": "Native list of record maps for array-backed buckets (tasks, sessions, attempts, errors, mocks, revs, ca, notes, customQ)."
+        },
+        "entries": {
+          "type": "object",
+          "description": "Native map of topic tracker records keyed by topic ID for the topics bucket."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when the bucket was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) of the latest update."
+        }
+      },
+      "required": [
+        "userId",
+        "bucketType",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserAccount"
+      },
+      "description": "Private user account and SSC preparation profile document scoped strictly to the authenticated user."
+    },
+    "/users/{userId}/hub_data/{bucketId}": {
+      "schema": {
+        "$ref": "#/entities/HubDataBucket"
+      },
+      "description": "User-scoped domain data buckets (topics, tasks, sessions, attempts, errors, mocks, revs, ca, notes, customQ) synced in real time."
+    }
+  }
+}
