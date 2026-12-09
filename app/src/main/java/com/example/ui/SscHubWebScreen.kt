@@ -105,10 +105,14 @@ fun SscHubWebScreen(
     }
 
   fun pushSnapshotToWeb(wv: WebView, snapshot: SyncedHubSnapshot, isNew: Boolean) {
-    if (lastPushedState != null && viewModel.isEchoFromLocalSave(snapshot.stateJson)) {
+    if (viewModel.shouldIgnoreSnapshot(snapshot, hasHydratedOnce = lastPushedState != null)) {
       return
     }
     lastPushedState = snapshot.stateJson
+    viewModel.acceptRemoteSnapshot(snapshot.stateJson)
+    val projectId =
+      runCatching { com.google.firebase.FirebaseApp.getInstance().options.projectId }.getOrNull()
+        .orEmpty()
     val userJson =
       JSONObject()
         .apply {
@@ -117,6 +121,8 @@ fun SscHubWebScreen(
           put("displayName", snapshot.displayName)
           put("photoUrl", snapshot.photoUrl ?: JSONObject.NULL)
           put("isNewAccount", isNew)
+          put("projectId", projectId)
+          put("databaseId", snapshot.databaseId)
         }
         .toString()
     val payload =
@@ -301,6 +307,16 @@ fun SscHubWebScreen(
                       pendingExportJson = jsonContent
                       runCatching { exportFileLauncher.launch(safeName) }
                         .onFailure { pendingExportJson = null }
+                    }
+                  }
+                }
+
+                @JavascriptInterface
+                fun forceSync() {
+                  mainHandler.post {
+                    if (url?.startsWith("file:///android_asset/") == true) {
+                      lastPushedState = null
+                      viewModel.retrySync()
                     }
                   }
                 }

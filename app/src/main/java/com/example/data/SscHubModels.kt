@@ -47,6 +47,8 @@ data class SyncedHubSnapshot(
   val stateJson: String,
   val hasExistingAccount: Boolean,
   val lastSyncedAtMillis: Long,
+  val hasPendingWrites: Boolean = false,
+  val databaseId: String = "",
 )
 
 sealed interface UiState<out T> {

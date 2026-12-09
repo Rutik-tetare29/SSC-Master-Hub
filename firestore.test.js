@@ -247,6 +247,89 @@ test("Authenticated owner can create, list, read, update, and delete hub_data bu
   );
 });
 
+test("Authenticated owner can atomically commit user profile + topics (byExam) + tasks via WriteBatch", async () => {
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const created = new Date(Date.now() - 10000);
+  const now = new Date(Date.now() - 1000);
+
+  // Initial account doc
+  const userRef = aliceDb.collection("users").doc(ALICE_UID);
+  await assertSucceeds(userRef.set(validUserAccountPayload(ALICE_UID, created)));
+
+  // Atomic batch mimicking Android SscHubRepository & Web _writeWebFirestore
+  const topicsRef = userRef.collection("hub_data").doc("topics");
+  const tasksRef = userRef.collection("hub_data").doc("tasks");
+  const batch = aliceDb.batch();
+  batch.update(userRef, {
+    schemaVersion: 1,
+    profile: { name: "Aarav", hours: 5, exams: ["cgl", "chsl"], active: "cgl", onboarded: true },
+    ui: { grp: { subjects: true, plan: true, lib: true } },
+    bookmarks: ["b0"],
+    ach: { first_topic: "2026-12-09" },
+    genDays: { "2026-12-09": true },
+    examEdits: {},
+    syl: { ov: {}, add: [] },
+    qstat: {},
+    updatedAt: now,
+  });
+  batch.set(
+    topicsRef,
+    validTopicsBucketPayload(
+      ALICE_UID,
+      {
+        "qa.arithmetic.percentage": {
+          status: 2,
+          studyDate: "2026-12-09",
+          doneDate: "2026-12-09",
+          notes: "",
+          diff: null,
+          imp: null,
+          byExam: {
+            cgl: { diff: "Hard", imp: "High" },
+            chsl: { diff: "Easy", imp: "Low" },
+          },
+        },
+      },
+      now
+    )
+  );
+  batch.set(
+    tasksRef,
+    validArrayBucketPayload(
+      ALICE_UID,
+      "tasks",
+      [{ id: "t1", date: "2026-12-09", title: "Quant block", subj: "qa", prio: "High", done: false }],
+      now
+    )
+  );
+  await assertSucceeds(batch.commit());
+
+  // Second atomic batch updating existing buckets
+  const batch2 = aliceDb.batch();
+  batch2.update(topicsRef, {
+    entries: {
+      "qa.arithmetic.percentage": {
+        status: 3,
+        studyDate: "2026-12-09",
+        doneDate: "2026-12-09",
+        notes: "Revised",
+        diff: null,
+        imp: null,
+        byExam: {
+          cgl: { diff: "Medium", imp: "High" },
+          chsl: { diff: "Easy", imp: "Low" },
+        },
+      },
+    },
+    updatedAt: new Date(Date.now() - 500),
+  });
+  batch2.update(tasksRef, {
+    items: [{ id: "t1", date: "2026-12-09", title: "Quant block", subj: "qa", prio: "High", done: true }],
+    updatedAt: new Date(Date.now() - 500),
+  });
+  await assertSucceeds(batch2.commit());
+});
+
 // --- 3. CROSS-USER DATA ISOLATION ---
 
 test("Authenticated user cannot read, list, create, update, or delete another user's data", async () => {

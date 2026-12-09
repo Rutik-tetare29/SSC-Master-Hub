@@ -529,9 +529,11 @@ function validate(o){
 }
 function load(){applySyl(S.syl)}
 let saveT=null;
-function save(){clearTimeout(saveT);if(!AUTH.user||!CLOUD.hydrated)return;saveT=setTimeout(()=>{CLOUD.persist(S)},400)}
-function saveNow(){clearTimeout(saveT);if(!AUTH.user||!CLOUD.hydrated)return;CLOUD.persist(S,true)}
-window.addEventListener('pagehide',()=>{if(AUTH.user&&CLOUD.hydrated)saveNow()});
+function save(){clearTimeout(saveT);if(!AUTH.user||!CLOUD.hydrated)return;saveT=setTimeout(()=>{saveT=null;CLOUD.persist(S)},150)}
+function saveNow(){clearTimeout(saveT);saveT=null;if(!AUTH.user||!CLOUD.hydrated)return;CLOUD.persist(S,true)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&AUTH.user&&CLOUD.hydrated&&(saveT||CLOUD.queued))saveNow()});
+window.addEventListener('pagehide',()=>{if(AUTH.user&&CLOUD.hydrated&&(saveT||CLOUD.queued))saveNow()});
+window.addEventListener('beforeunload',e=>{if(!CLOUD.isAndroid()&&AUTH.user&&CLOUD.hydrated&&(saveT||CLOUD.saving||CLOUD.queued)){saveNow();e.preventDefault();e.returnValue=''}});
 /* ---- topics ---- */
 const normScope=sc=>(sc&&EXAMS[sc])?sc:'all';
 const scopeLabel=sc=>{const k=normScope(sc);return k==='all'?'All exams':EXAMS[k].n};
@@ -1426,7 +1428,7 @@ PAGES.prefs=()=>{
  <div class="card"><h3 class="mb">Readiness weights</h3><p class="sm mut mb">Readiness for each exam = weighted average of these parts. The weights are normalised, so they need not add to 100.</p><form data-f="wsave">${Object.keys(lab).map(k=>`<label class="row mb" style="gap:10px"><span style="width:150px">${lab[k]}</span><input type="range" name="${k}" min="0" max="60" value="${W[k]}" oninput="this.nextElementSibling.textContent=this.value" style="flex:1"><b style="width:28px;text-align:right">${W[k]}</b></label>`).join('')}<div class="row mt"><button class="btn pri">Save weights</button><button type="button" class="btn" data-a="wreset">Reset</button></div></form>
  <h3 class="mt mb">Revision intervals (days)</h3><form data-f="isave" class="row"><input name="iv" value="${p.intervals.join(', ')}" style="flex:1;min-width:160px" aria-label="Intervals"><button class="btn">Save</button></form><p class="sm mut mt">Comma-separated, applied when new revisions are scheduled. Existing schedules stay as they are.</p></div></div>
  <div class="card mt"><h3 class="mb">Syllabus manager</h3><p class="sm mut">Add, rename or remove main topics and subtopics in any subject.</p><div class="row mt">${Object.keys(SUBJ).map(k=>`<button class="btn s" data-a="mgopen" data-p="${k}">${SUBJ[k].s}</button>`).join('')}</div><div class="row mt"><button class="btn pri" data-a="mgAddMain" data-p="qa">${ico('plus')} Add main topic</button><button class="btn" data-a="mgopen" data-p="qa">Open manager</button></div></div>
- <div class="card mt"><h3 class="mb">Your data &amp; account</h3><p class="sm mut">Synced privately to Cloud Firestore for <b>${esc(AUTH.user?.email||AUTH.user?.displayName||'your Google account')}</b> (~${Math.round(sz/1024)} KB). Your progress stays available across logout, refresh, and other devices. You can still export or import JSON backups anytime.</p><div class="row mt"><button class="btn pri" data-a="export">${ico('down')} Export backup (JSON)</button><label class="btn" style="cursor:pointer">${ico('up')} Import backup<input type="file" accept="application/json,.json" data-c="import" hidden></label><button class="btn" data-a="redo">Run welcome setup again</button><button class="btn" data-a="logout">Log out</button><span class="sp"></span><button class="btn dng" data-a="resetprog">Reset progress</button><button class="btn dng" data-a="resetall">Erase everything</button></div><div id="exarea" class="mt" hidden><p class="sm mut mb">Downloads can be blocked in this view. Copy the text below into a .json file to keep it.</p><textarea id="extext" readonly style="min-height:140px;font-family:monospace;font-size:12px"></textarea><button class="btn mt" data-a="excopy">Copy to clipboard</button></div></div>`};
+  <div class="card mt"><h3 class="mb">Your data &amp; account</h3><p class="sm mut">Synced privately to Cloud Firestore for <b>${esc(AUTH.user?.email||AUTH.user?.displayName||'your Google account')}</b> (~${Math.round(sz/1024)} KB). Your progress stays available across logout, refresh, and other devices. You can still export or import JSON backups anytime.</p><div class="row mt" style="gap:6px;flex-wrap:wrap">${chip('Mode: '+(CLOUD.isAndroid()?'Android App':'Web'),'b')}${AUTH.user?.uid?chip('UID: '+AUTH.user.uid.slice(0,10)+'…','g'):''}${AUTH.databaseId?chip('DB: '+AUTH.databaseId.slice(0,22)+'…','g'):''}${chip(CLOUD.syncMsg,CLOUD.syncCode==='error'?'e':CLOUD.syncCode==='saving'?'a':'')}</div>${CLOUD.lastError?'<p class="sm mt" style="color:var(--err)">Last sync error: '+esc(CLOUD.lastError)+'</p>':''}<div class="row mt"><button class="btn pri" data-a="syncnow">Sync now</button><button class="btn" data-a="export">${ico('down')} Export backup (JSON)</button><label class="btn" style="cursor:pointer">${ico('up')} Import backup<input type="file" accept="application/json,.json" data-c="import" hidden></label><button class="btn" data-a="redo">Run welcome setup again</button><button class="btn" data-a="logout">Log out</button><span class="sp"></span><button class="btn dng" data-a="resetprog">Reset progress</button><button class="btn dng" data-a="resetall">Erase everything</button></div><div id="exarea" class="mt" hidden><p class="sm mut mb">Downloads can be blocked in this view. Copy the text below into a .json file to keep it.</p><textarea id="extext" readonly style="min-height:140px;font-family:monospace;font-size:12px"></textarea><button class="btn mt" data-a="excopy">Copy to clipboard</button></div></div>`};
 F.profsave=d=>{const p=S.profile,h=+d.hours,g=+d.dailyGoal;if(!(h>=1&&h<=12)||!(g>=.5&&g<=12)){toast('Hours must be between 1 and 12 (goal 0.5 to 12).');return}
  const ex=EXIDS.filter(e=>d['ex_'+e]);if(!ex.length){toast('Choose at least one target exam.');return}
  Object.assign(p,{name:d.name.trim(),year:d.year,hours:h,dailyGoal:g,level:d.level,lang:d.lang,support:d.support,theme:d.theme,goal:d.goal,exams:ex});if(!ex.includes(p.active))p.active=ex[0];applyTheme();save();toast('Profile saved.');shell();render()};
@@ -1442,6 +1444,8 @@ A.redo=()=>{OB={step:0,name:S.profile.name,exams:[...S.profile.exams],hours:S.pr
 A.resetprog=()=>confirmBox('Erase all topic progress, practice, sessions, mocks, revisions, tasks and errors? Notes, current affairs and settings are kept.',()=>{Object.assign(S,{topics:{},tasks:[],sessions:[],attempts:[],errors:[],mocks:[],revs:[],genDays:{},ach:{}});saveNow();toast('Progress reset.');render()},'Reset progress');
 A.resetall=()=>confirmBox('Erase everything, including notes, settings and your profile? This cannot be undone. Export a backup first if unsure.',()=>{S=DEF();applySyl(S.syl);saveNow();applyTheme();route='home';OB={step:0,name:(AUTH.user&&AUTH.user.displayName?AUTH.user.displayName.slice(0,40):''),exams:['cgl'],hours:4,level:'Beginner',start:'07:00'};location.hash='#home';shell();render(true);obMount()},'Erase everything');
 /* ---- Google Authentication & Cloud Firestore Persistence ---- */
+const DEFAULT_FIREBASE_PROJECT_ID='gen-lang-client-0296739925';
+const DEFAULT_FIREBASE_DB_ID='ai-studio-android-sscmaste-042a5bff-a92a-46b4-b059-dd1ac6cea34a';
 const ARRAY_BUCKETS=['tasks','sessions','attempts','errors','mocks','revs','ca','notes','customQ'];
 const AUTH={
  user:null,
@@ -1450,6 +1454,8 @@ const AUTH={
  error:'',
  pendingRoute:null,
  mode:'web',
+ projectId:'',
+ databaseId:'',
  firebase:null,
  auth:null,
  db:null,
@@ -1459,16 +1465,20 @@ const CLOUD={
  hydrated:false,
  syncCode:'idle',
  syncMsg:'Cloud synced',
+ lastError:'',
  unsubs:[],
  lastHash:'',
  prevBuckets:{},
  knownBuckets:new Set(),
+ userDocExists:false,
  saving:false,
  queued:null,
  isAndroid(){return !!(window.AndroidBridge&&typeof window.AndroidBridge.isAndroidHost==='function'&&window.AndroidBridge.isAndroidHost())},
  setSync(code,msg){
   this.syncCode=code||'idle';
   this.syncMsg=msg||(code==='saving'?'Saving…':code==='error'?'Sync issue':'Cloud synced');
+  if(code==='error'&&msg)this.lastError=msg;
+  else if(code==='synced')this.lastError='';
   const pill=$('#syncpill');
   if(pill){
    pill.className='sync-pill '+(code==='saving'?'saving':code==='error'?'error':'');
@@ -1491,6 +1501,20 @@ const CLOUD={
   }
   return undefined;
  },
+ canon(v){
+  if(v===undefined)return undefined;
+  if(v===null||typeof v!=='object')return typeof v==='number'?(Number.isFinite(v)?v:0):v;
+  if(Array.isArray(v))return v.map(x=>this.canon(x)).filter(x=>x!==undefined);
+  const o={};
+  for(const k of Object.keys(v).sort()){
+   const c=this.canon(v[k]);
+   if(c!==undefined)o[k]=c;
+  }
+  return o;
+ },
+ canonJSON(v){
+  return JSON.stringify(this.canon(v));
+ },
  isEditing(){
   if($('#modal')||$('#ob'))return true;
   const a=document.activeElement;
@@ -1499,13 +1523,13 @@ const CLOUD={
   return t==='INPUT'||t==='TEXTAREA'||t==='SELECT';
  },
  applyRemoteState(rawState,userMeta,isInitial){
-  const jsonStr=JSON.stringify(rawState);
-  if(!isInitial&&jsonStr===this.lastHash)return;
-  this.lastHash=jsonStr;
   let validated;
   try{validated=validate(rawState)}catch(e){validated=DEF()}
   if(!validated.profile.name&&userMeta?.displayName)validated.profile.name=userMeta.displayName.slice(0,40);
   if(!validated.profile.schedule.length)validated.profile.schedule=buildSchedule(validated.profile.hours,validated.profile.level,validated.profile.exams);
+  const nextHash=this.canonJSON(validated);
+  if(!isInitial&&nextHash===this.lastHash)return;
+  this.lastHash=nextHash;
   S=validated;
   applySyl(S.syl);
   applyTheme();
@@ -1528,7 +1552,7 @@ const CLOUD={
   if(!AUTH.user||!this.hydrated)return;
   const snap=this.clean(stateObj);
   const str=JSON.stringify(snap);
-  this.lastHash=str;
+  this.lastHash=this.canonJSON(snap);
   if(this.isAndroid()){
    this.setSync('saving','Saving…');
    try{window.AndroidBridge.saveCloudState(str)}catch(e){this.setSync('error','Sync error')}
@@ -1550,13 +1574,17 @@ const CLOUD={
    this.setSync('synced','Cloud synced');
   }catch(err){
    console.error('Firestore save error:',err);
-   this.setSync('error','Sync failed — retrying on next change');
-   toast('Could not save to cloud: '+(err?.message||'check connection'));
+   const reason=err?.code?(err.code+': '+(err.message||'')):(err?.message||'check connection');
+   this.setSync('error','Sync failed ('+reason.slice(0,80)+')');
+   toast('Could not save to cloud: '+reason.slice(0,90));
   }finally{
    this.saving=false;
+   if(!this.queued&&!saveT&&typeof this._recheckRemote==='function'){
+    try{this._recheckRemote()}catch(e){}
+   }
   }
  },
- async _writeWebFirestore(user,snap){
+ async _writeWebFirestore(user,snap,forceExistenceCheck=false){
   const fb=AUTH.firebase;
   const uid=user.uid;
   const userRef=fb.doc(AUTH.db,'users',uid);
@@ -1571,51 +1599,97 @@ const CLOUD={
    syl:snap.syl||{ov:{},add:[]},
    qstat:snap.qstat||{}
   };
-  const acctHash=JSON.stringify(acctFields);
-  if(this.prevBuckets.__account!==acctHash){
-   await fb.updateDoc(userRef,{...acctFields,updatedAt:fb.serverTimestamp()});
-   this.prevBuckets.__account=acctHash;
-  }
+  const acctHash=this.canonJSON(acctFields);
   const topicsEntries=snap.topics||{};
-  const topicsHash=JSON.stringify(topicsEntries);
+  const topicsHash=this.canonJSON(topicsEntries);
+
+  const batch=fb.writeBatch(AUTH.db);
+  let ops=0;
+  const pendingPrev={};
+  const newlyCreatedBuckets=[];
+  let createdUserDoc=false;
+
+  if(this.prevBuckets.__account!==acctHash||!this.userDocExists||forceExistenceCheck){
+   let exists=!forceExistenceCheck&&this.userDocExists;
+   if(!exists){
+    const curUser=await fb.getDoc(userRef);
+    exists=curUser.exists();
+    this.userDocExists=exists;
+   }
+   if(exists){
+    batch.update(userRef,{...acctFields,updatedAt:fb.serverTimestamp()});
+   }else{
+    const safeEmail=(user.email||'').slice(0,254);
+    const safeName=(user.displayName||safeEmail.split('@')[0]||'Student').slice(0,120);
+    const safePhoto=user.photoUrl?user.photoUrl.slice(0,500):null;
+    const createPayload={
+     userId:uid,
+     email:safeEmail,
+     displayName:safeName,
+     ...acctFields,
+     createdAt:fb.serverTimestamp(),
+     updatedAt:fb.serverTimestamp()
+    };
+    if(safePhoto)createPayload.photoUrl=safePhoto;
+    batch.set(userRef,createPayload);
+    createdUserDoc=true;
+   }
+   pendingPrev.__account=acctHash;
+   ops++;
+  }
+
+  const stageBucket=async(bucketId,fieldName,fieldVal,hash)=>{
+   const ref=fb.doc(AUTH.db,'users',uid,'hub_data',bucketId);
+   let exists=!forceExistenceCheck&&this.knownBuckets.has(bucketId);
+   if(!exists){
+    const ex=await fb.getDoc(ref);
+    exists=ex.exists();
+    if(exists)this.knownBuckets.add(bucketId);
+    else this.knownBuckets.delete(bucketId);
+   }
+   if(exists){
+    batch.update(ref,{[fieldName]:fieldVal,updatedAt:fb.serverTimestamp()});
+   }else{
+    batch.set(ref,{
+     userId:uid,
+     bucketType:bucketId,
+     [fieldName]:fieldVal,
+     createdAt:fb.serverTimestamp(),
+     updatedAt:fb.serverTimestamp()
+    });
+    newlyCreatedBuckets.push(bucketId);
+   }
+   pendingPrev[bucketId]=hash;
+   ops++;
+  };
+
   if(this.prevBuckets.topics!==topicsHash&&(Object.keys(topicsEntries).length>0||this.knownBuckets.has('topics'))){
-   await this._upsertBucket(uid,'topics','entries',topicsEntries);
-   this.prevBuckets.topics=topicsHash;
+   await stageBucket('topics','entries',topicsEntries,topicsHash);
   }
   for(const b of ARRAY_BUCKETS){
    const arr=Array.isArray(snap[b])?snap[b]:[];
-   const h=JSON.stringify(arr);
+   const h=this.canonJSON(arr);
    if(this.prevBuckets[b]!==h&&(arr.length>0||this.knownBuckets.has(b))){
-    await this._upsertBucket(uid,b,'items',arr);
-    this.prevBuckets[b]=h;
+    await stageBucket(b,'items',arr,h);
    }
   }
- },
- async _upsertBucket(uid,bucketId,fieldName,fieldVal){
-  const fb=AUTH.firebase;
-  const ref=fb.doc(AUTH.db,'users',uid,'hub_data',bucketId);
-  if(this.knownBuckets.has(bucketId)){
+
+  if(ops>0){
    try{
-    await fb.updateDoc(ref,{[fieldName]:fieldVal,updatedAt:fb.serverTimestamp()});
-    return;
+    await batch.commit();
    }catch(e){
-    if(e?.code!=='not-found')throw e;
-    this.knownBuckets.delete(bucketId);
+    if(e?.code==='not-found'&&!forceExistenceCheck){
+     this.userDocExists=false;
+     this.knownBuckets.clear();
+     await this._writeWebFirestore(user,snap,true);
+     return;
+    }
+    throw e;
    }
+   if(createdUserDoc)this.userDocExists=true;
+   newlyCreatedBuckets.forEach(b=>this.knownBuckets.add(b));
+   Object.assign(this.prevBuckets,pendingPrev);
   }
-  const ex=await fb.getDoc(ref);
-  if(ex.exists()){
-   await fb.updateDoc(ref,{[fieldName]:fieldVal,updatedAt:fb.serverTimestamp()});
-  }else{
-   await fb.setDoc(ref,{
-    userId:uid,
-    bucketType:bucketId,
-    [fieldName]:fieldVal,
-    createdAt:fb.serverTimestamp(),
-    updatedAt:fb.serverTimestamp()
-   });
-  }
-  this.knownBuckets.add(bucketId);
  },
  stopListeners(){
   while(this.unsubs.length){try{this.unsubs.pop()()}catch(e){}}
@@ -1623,7 +1697,9 @@ const CLOUD={
   this.lastHash='';
   this.prevBuckets={};
   this.knownBuckets.clear();
+  this.userDocExists=false;
   this.queued=null;
+  this._recheckRemote=null;
  }
 };
 
@@ -1732,8 +1808,10 @@ async function ensureWebUserAccount(user){
   };
   if(safePhoto)payload.photoUrl=safePhoto;
   await fb.setDoc(ref,payload);
+  CLOUD.userDocExists=true;
   return true;
  }else{
+  CLOUD.userDocExists=true;
   const d=snap.data()||{};
   if(d.email!==safeEmail||d.displayName!==safeName||(safePhoto&&d.photoUrl!==safePhoto)){
    const patch={email:safeEmail,displayName:safeName,updatedAt:fb.serverTimestamp()};
@@ -1753,12 +1831,16 @@ async function startWebUserSync(user){
  try{
   const isNew=await ensureWebUserAccount(user);
   let acctData=null,acctReady=false,bucketsReady=false;
+  let userPendingWrites=false,bucketsPendingWrites=false;
   const bucketDocs={};
   let initialApplied=false;
   const emitIfReady=()=>{
    if(!acctReady||!bucketsReady||!AUTH.user||AUTH.user.uid!==uid)return;
+   if(initialApplied&&(saveT!=null||CLOUD.saving||CLOUD.queued||userPendingWrites||bucketsPendingWrites))return;
    const stateObj=assembleWebState(acctData,bucketDocs,user.displayName||'');
-   CLOUD.prevBuckets.__account=JSON.stringify({
+   const nextHash=CLOUD.canonJSON(stateObj);
+   if(initialApplied&&nextHash===CLOUD.lastHash)return;
+   CLOUD.prevBuckets.__account=CLOUD.canonJSON({
     schemaVersion:stateObj.v,
     profile:stateObj.profile,
     ui:stateObj.ui,
@@ -1769,22 +1851,25 @@ async function startWebUserSync(user){
     syl:stateObj.syl,
     qstat:stateObj.qstat
    });
-   CLOUD.prevBuckets.topics=JSON.stringify(stateObj.topics);
-   ARRAY_BUCKETS.forEach(b=>CLOUD.prevBuckets[b]=JSON.stringify(stateObj[b]));
+   CLOUD.prevBuckets.topics=CLOUD.canonJSON(stateObj.topics);
+   ARRAY_BUCKETS.forEach(b=>CLOUD.prevBuckets[b]=CLOUD.canonJSON(stateObj[b]));
    AUTH.loading=false;
    CLOUD.setSync('synced','Cloud synced');
    CLOUD.applyRemoteState(stateObj,{...AUTH.user,isNewAccount:isNew&&!initialApplied},!initialApplied);
    initialApplied=true;
   };
+  CLOUD._recheckRemote=emitIfReady;
   const userRef=fb.doc(AUTH.db,'users',uid);
   const bucketsRef=fb.collection(AUTH.db,'users',uid,'hub_data');
   CLOUD.unsubs.push(fb.onSnapshot(userRef,snap=>{
+   if(snap.exists())CLOUD.userDocExists=true;
    acctData=snap.exists()?snap.data():null;
+   userPendingWrites=!!(snap.metadata&&snap.metadata.hasPendingWrites);
    acctReady=true;
    emitIfReady();
   },err=>{
    console.error('User snapshot error:',err);
-   CLOUD.setSync('error','Sync permission or network issue');
+   CLOUD.setSync('error','Sync error: '+(err?.code||err?.message||'network'));
    AUTH.loading=false;
    if(!initialApplied){AUTH.error='Could not load your cloud profile: '+(err?.message||'please try again.');renderWelcome()}
   }));
@@ -1795,11 +1880,12 @@ async function startWebUserSync(user){
     CLOUD.knownBuckets.add(d.id);
     bucketDocs[d.id]=d.data();
    });
+   bucketsPendingWrites=!!(qsnap.metadata&&qsnap.metadata.hasPendingWrites);
    bucketsReady=true;
    emitIfReady();
   },err=>{
    console.error('Hub buckets snapshot error:',err);
-   CLOUD.setSync('error','Cloud sync interrupted');
+   CLOUD.setSync('error','Cloud sync interrupted: '+(err?.code||err?.message||'network'));
   }));
  }catch(err){
   console.error('Account init error:',err);
@@ -1840,8 +1926,17 @@ async function triggerWebGoogleAuth(){
 
 A.glogin=()=>triggerWebGoogleAuth();
 A.gregister=()=>triggerWebGoogleAuth();
+A.syncnow=()=>{
+ if(!AUTH.user||!CLOUD.hydrated){toast('Sign in to sync your account.');return}
+ CLOUD.prevBuckets={};
+ saveNow();
+ if(CLOUD.isAndroid()&&CLOUD.syncCode==='error'&&window.AndroidBridge&&typeof window.AndroidBridge.forceSync==='function'){
+  try{window.AndroidBridge.forceSync()}catch(e){}
+ }
+ toast('Syncing all changes to Cloud Firestore…');
+};
 A.logout=async()=>{
- clearTimeout(saveT);
+ clearTimeout(saveT);saveT=null;
  if(CLOUD.isAndroid()){
   if(AUTH.user&&CLOUD.hydrated){try{window.AndroidBridge.saveCloudState(JSON.stringify(CLOUD.clean(S)))}catch(e){}}
   CLOUD.stopListeners();
@@ -1870,11 +1965,14 @@ A.logout=async()=>{
 function loadWebConfigScript(){
  return new Promise(resolve=>{
   if(window.__FIREBASE_CONFIG__){resolve(window.__FIREBASE_CONFIG__);return}
-  const s=document.createElement('script');
-  s.src='./firebase-config.js';
-  s.onload=()=>resolve(window.__FIREBASE_CONFIG__||null);
-  s.onerror=()=>resolve(null);
-  document.head.appendChild(s);
+  const tryLoad=(src,fallback)=>{
+   const s=document.createElement('script');
+   s.src=src;
+   s.onload=()=>resolve(window.__FIREBASE_CONFIG__||null);
+   s.onerror=()=>fallback?tryLoad(fallback,null):resolve(null);
+   document.head.appendChild(s);
+  };
+  tryLoad('/firebase-config.js','./firebase-config.js');
  });
 }
 
@@ -1884,6 +1982,8 @@ window.__sscReceiveCloudState=function(payloadJson){
   const p=typeof payloadJson==='string'?JSON.parse(payloadJson):payloadJson;
   const isFirst=!AUTH.user||AUTH.user.uid!==p.user.uid||!CLOUD.hydrated;
   AUTH.user=p.user;
+  AUTH.projectId=p.user.projectId||AUTH.projectId||'';
+  AUTH.databaseId=p.user.databaseId||AUTH.databaseId||'';
   AUTH.loading=false;
   AUTH.busy=false;
   AUTH.error='';
@@ -1929,8 +2029,11 @@ window.__sscToast=function(msg){if(msg)toast(msg)};
   const app=appMod.getApps().length?appMod.getApps()[0]:appMod.initializeApp(cfg);
   const auth=authMod.getAuth(app);
   await authMod.setPersistence(auth,authMod.browserLocalPersistence);
-  const dbId=(cfg.databaseId||'').trim();
+  const rawDbId=(cfg.databaseId||'').trim();
+  const dbId=rawDbId||(cfg.projectId===DEFAULT_FIREBASE_PROJECT_ID?DEFAULT_FIREBASE_DB_ID:'');
   const db=dbId?fsMod.getFirestore(app,dbId):fsMod.getFirestore(app);
+  AUTH.projectId=cfg.projectId||'';
+  AUTH.databaseId=dbId||'(default)';
   const provider=new authMod.GoogleAuthProvider();
   provider.setCustomParameters({prompt:'select_account'});
 

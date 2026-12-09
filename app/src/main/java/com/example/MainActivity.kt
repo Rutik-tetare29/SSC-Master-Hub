@@ -161,7 +161,7 @@ fun AppContent() {
                 val databaseId = app.getString(R.string.firestore_database_id)
                 val db = FirebaseFirestore.getInstance(databaseId)
                 SscHubViewModel(
-                  repository = SscHubRepository(db),
+                  repository = SscHubRepository(db = db, databaseId = databaseId),
                   currentUserId = uid,
                   email = user.email.orEmpty(),
                   displayName = user.displayName.orEmpty(),

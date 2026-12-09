@@ -21,14 +21,20 @@ import kotlinx.coroutines.tasks.await
 class SscHubRepository(
   private val db: FirebaseFirestore,
   private val auth: FirebaseAuth = Firebase.auth,
+  private val databaseId: String = "",
 ) {
   constructor(
     context: Context
   ) : this(
-    FirebaseFirestore.getInstance(
-      context.applicationContext.getString(R.string.firestore_database_id)
-    )
+    db =
+      FirebaseFirestore.getInstance(
+        context.applicationContext.getString(R.string.firestore_database_id)
+      ),
+    databaseId = context.applicationContext.getString(R.string.firestore_database_id),
   )
+
+  private val knownExistingUsers: MutableSet<String> =
+    java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap())
 
   private val knownExistingBuckets: MutableSet<String> =
     java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap())
@@ -58,7 +64,8 @@ class SscHubRepository(
       val uid = requireUserId()
       check(uid == userId) { "Signed-in user mismatch; refusing cross-user account access." }
       val safeEmail = email.take(254)
-      val safeDisplayName = displayName.ifBlank { safeEmail.substringBefore("@").ifBlank { "Student" } }.take(120)
+      val safeDisplayName =
+        displayName.ifBlank { safeEmail.substringBefore("@").ifBlank { "Student" } }.take(120)
       val safePhotoUrl = photoUrl?.takeIf { it.isNotBlank() }?.take(500)
 
       val docRef = db.collection("users").document(uid)
@@ -83,12 +90,18 @@ class SscHubRepository(
             put("updatedAt", FieldValue.serverTimestamp())
           }
         docRef.set(createPayload).await()
+        knownExistingUsers.add(uid)
         Result.success(true)
       } else {
+        knownExistingUsers.add(uid)
         val existingEmail = snapshot.getString("email") ?: ""
         val existingName = snapshot.getString("displayName") ?: ""
         val existingPhoto = snapshot.getString("photoUrl")
-        if (existingEmail != safeEmail || existingName != safeDisplayName || existingPhoto != safePhotoUrl) {
+        if (
+          existingEmail != safeEmail ||
+            existingName != safeDisplayName ||
+            (safePhotoUrl != null && existingPhoto != safePhotoUrl)
+        ) {
           val updatePayload =
             buildMap<String, Any> {
               put("email", safeEmail)
@@ -126,15 +139,24 @@ class SscHubRepository(
 
     val combinedFlow =
       combine(userDocRef.snapshots(), bucketsColRef.snapshots()) { userSnap, bucketsSnap ->
+        if (userSnap.exists()) {
+          knownExistingUsers.add(uid)
+        }
         val accountData = userSnap.getData(DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
         val bucketMap = LinkedHashMap<String, Map<String, Any?>>()
+        val liveKeys = HashSet<String>()
         for (doc in bucketsSnap.documents) {
-          knownExistingBuckets.add("$uid/${doc.id}")
+          val cacheKey = "$uid/${doc.id}"
+          liveKeys.add(cacheKey)
+          knownExistingBuckets.add(cacheKey)
           val data = doc.getData(DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
           if (data != null) {
             bucketMap[doc.id] = data
           }
         }
+        val prefix = "$uid/"
+        knownExistingBuckets.removeAll { it.startsWith(prefix) && it !in liveKeys }
+
         val assembledJson =
           HubJsonCodec.assembleStateJson(
             accountData = accountData,
@@ -146,6 +168,8 @@ class SscHubRepository(
             .getTimestamp("updatedAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
             ?.toDate()
             ?.time ?: System.currentTimeMillis()
+        val pendingWrites =
+          userSnap.metadata.hasPendingWrites() || bucketsSnap.metadata.hasPendingWrites()
         SyncedHubSnapshot(
           userId = uid,
           email = userSnap.getString("email") ?: email,
@@ -154,6 +178,8 @@ class SscHubRepository(
           stateJson = assembledJson,
           hasExistingAccount = userSnap.exists(),
           lastSyncedAtMillis = updatedTs,
+          hasPendingWrites = pendingWrites,
+          databaseId = databaseId,
         )
       }.catch { error ->
         val firestoreError =
@@ -172,8 +198,8 @@ class SscHubRepository(
   }
 
   /**
-   * Persists changes from the SSC Hub web state into `/users/{userId}` and only modified
-   * `/users/{userId}/hub_data/{bucketId}` documents using native Firestore Maps/Lists.
+   * Atomically persists changes from the SSC Hub web state into `/users/{userId}` and only modified
+   * `/users/{userId}/hub_data/{bucketId}` documents using a Firestore WriteBatch.
    */
   suspend fun saveHubState(
     userId: String,
@@ -190,37 +216,51 @@ class SscHubRepository(
       require(stateJson.isNotBlank()) { "State payload must not be blank." }
 
       val parsed = HubJsonCodec.parseStateJson(stateJson)
-      val userDocRef = db.collection("users").document(uid)
 
-      val accountChanged =
-        previousParsed == null ||
-          previousParsed.profile != parsed.profile ||
-          previousParsed.ui != parsed.ui ||
-          previousParsed.bookmarks != parsed.bookmarks ||
-          previousParsed.ach != parsed.ach ||
-          previousParsed.genDays != parsed.genDays ||
-          previousParsed.examEdits != parsed.examEdits ||
-          previousParsed.syl != parsed.syl ||
-          previousParsed.qstat != parsed.qstat
+      suspend fun commitAtomicBatch(forceExistenceCheck: Boolean) {
+        val batch = db.batch()
+        var opCount = 0
+        val createdBuckets = mutableListOf<String>()
+        var createdUser = false
 
-      if (accountChanged) {
-        val accountUpdate =
-          mapOf<String, Any>(
-            "schemaVersion" to parsed.schemaVersion,
-            "profile" to parsed.profile,
-            "ui" to parsed.ui,
-            "bookmarks" to parsed.bookmarks,
-            "ach" to parsed.ach,
-            "genDays" to parsed.genDays,
-            "examEdits" to parsed.examEdits,
-            "syl" to parsed.syl,
-            "qstat" to parsed.qstat,
-            "updatedAt" to FieldValue.serverTimestamp(),
-          )
-        try {
-          userDocRef.update(accountUpdate).await()
-        } catch (e: FirebaseFirestoreException) {
-          if (e.code == FirebaseFirestoreException.Code.NOT_FOUND) {
+        val userDocRef = db.collection("users").document(uid)
+        val accountChanged =
+          previousParsed == null ||
+            previousParsed.profile != parsed.profile ||
+            previousParsed.ui != parsed.ui ||
+            previousParsed.bookmarks != parsed.bookmarks ||
+            previousParsed.ach != parsed.ach ||
+            previousParsed.genDays != parsed.genDays ||
+            previousParsed.examEdits != parsed.examEdits ||
+            previousParsed.syl != parsed.syl ||
+            previousParsed.qstat != parsed.qstat
+
+        if (accountChanged) {
+          activePath = "users/$uid"
+          val accountUpdate =
+            mapOf<String, Any>(
+              "schemaVersion" to parsed.schemaVersion,
+              "profile" to parsed.profile,
+              "ui" to parsed.ui,
+              "bookmarks" to parsed.bookmarks,
+              "ach" to parsed.ach,
+              "genDays" to parsed.genDays,
+              "examEdits" to parsed.examEdits,
+              "syl" to parsed.syl,
+              "qstat" to parsed.qstat,
+              "updatedAt" to FieldValue.serverTimestamp(),
+            )
+          val userExists =
+            if (!forceExistenceCheck && knownExistingUsers.contains(uid)) {
+              true
+            } else {
+              userDocRef.get().await().exists().also { exists ->
+                if (exists) knownExistingUsers.add(uid) else knownExistingUsers.remove(uid)
+              }
+            }
+          if (userExists) {
+            batch.update(userDocRef, accountUpdate)
+          } else {
             val safeEmail = email.take(254)
             val safeDisplayName =
               displayName.ifBlank { safeEmail.substringBefore("@").ifBlank { "Student" } }.take(120)
@@ -234,39 +274,111 @@ class SscHubRepository(
                 putAll(accountUpdate)
                 put("createdAt", FieldValue.serverTimestamp())
               }
-            userDocRef.set(createPayload).await()
-          } else {
-            throw e
+            batch.set(userDocRef, createPayload)
+            createdUser = true
+          }
+          opCount++
+        }
+
+        // Topics map bucket
+        val topicsCacheKey = "$uid/${HubJsonCodec.BUCKET_TOPICS}"
+        if (previousParsed == null || previousParsed.topicsEntries != parsed.topicsEntries) {
+          if (parsed.topicsEntries.isNotEmpty() || knownExistingBuckets.contains(topicsCacheKey)) {
+            activePath = "users/$uid/hub_data/${HubJsonCodec.BUCKET_TOPICS}"
+            val bucketRef = userDocRef.collection("hub_data").document(HubJsonCodec.BUCKET_TOPICS)
+            val exists =
+              if (!forceExistenceCheck && knownExistingBuckets.contains(topicsCacheKey)) {
+                true
+              } else {
+                bucketRef.get().await().exists().also { ex ->
+                  if (ex) knownExistingBuckets.add(topicsCacheKey)
+                  else knownExistingBuckets.remove(topicsCacheKey)
+                }
+              }
+            if (exists) {
+              batch.update(
+                bucketRef,
+                mapOf(
+                  "entries" to parsed.topicsEntries,
+                  "updatedAt" to FieldValue.serverTimestamp(),
+                ),
+              )
+            } else {
+              batch.set(
+                bucketRef,
+                mapOf<String, Any>(
+                  "userId" to uid,
+                  "bucketType" to HubJsonCodec.BUCKET_TOPICS,
+                  "entries" to parsed.topicsEntries,
+                  "createdAt" to FieldValue.serverTimestamp(),
+                  "updatedAt" to FieldValue.serverTimestamp(),
+                ),
+              )
+              createdBuckets.add(topicsCacheKey)
+            }
+            opCount++
           }
         }
-      }
 
-      // Topics map bucket
-      if (previousParsed == null || previousParsed.topicsEntries != parsed.topicsEntries) {
-        if (parsed.topicsEntries.isNotEmpty() || knownExistingBuckets.contains("$uid/${HubJsonCodec.BUCKET_TOPICS}")) {
-          activePath = "users/$uid/hub_data/${HubJsonCodec.BUCKET_TOPICS}"
-          upsertBucket(
-            uid = uid,
-            bucketId = HubJsonCodec.BUCKET_TOPICS,
-            fieldName = "entries",
-            fieldValue = parsed.topicsEntries,
-          )
+        // Array buckets
+        for (bucketId in HubJsonCodec.ARRAY_BUCKETS) {
+          val nextItems = parsed.arrayBuckets[bucketId].orEmpty()
+          val prevItems = previousParsed?.arrayBuckets?.get(bucketId)
+          val changed = previousParsed == null || prevItems != nextItems
+          val cacheKey = "$uid/$bucketId"
+          if (changed && (nextItems.isNotEmpty() || knownExistingBuckets.contains(cacheKey))) {
+            activePath = "users/$uid/hub_data/$bucketId"
+            val bucketRef = userDocRef.collection("hub_data").document(bucketId)
+            val exists =
+              if (!forceExistenceCheck && knownExistingBuckets.contains(cacheKey)) {
+                true
+              } else {
+                bucketRef.get().await().exists().also { ex ->
+                  if (ex) knownExistingBuckets.add(cacheKey)
+                  else knownExistingBuckets.remove(cacheKey)
+                }
+              }
+            if (exists) {
+              batch.update(
+                bucketRef,
+                mapOf(
+                  "items" to nextItems,
+                  "updatedAt" to FieldValue.serverTimestamp(),
+                ),
+              )
+            } else {
+              batch.set(
+                bucketRef,
+                mapOf<String, Any>(
+                  "userId" to uid,
+                  "bucketType" to bucketId,
+                  "items" to nextItems,
+                  "createdAt" to FieldValue.serverTimestamp(),
+                  "updatedAt" to FieldValue.serverTimestamp(),
+                ),
+              )
+              createdBuckets.add(cacheKey)
+            }
+            opCount++
+          }
+        }
+
+        if (opCount > 0) {
+          batch.commit().await()
+          if (createdUser) knownExistingUsers.add(uid)
+          knownExistingBuckets.addAll(createdBuckets)
         }
       }
 
-      // Array buckets
-      for (bucketId in HubJsonCodec.ARRAY_BUCKETS) {
-        val nextItems = parsed.arrayBuckets[bucketId].orEmpty()
-        val prevItems = previousParsed?.arrayBuckets?.get(bucketId)
-        val changed = previousParsed == null || prevItems != nextItems
-        if (changed && (nextItems.isNotEmpty() || knownExistingBuckets.contains("$uid/$bucketId"))) {
-          activePath = "users/$uid/hub_data/$bucketId"
-          upsertBucket(
-            uid = uid,
-            bucketId = bucketId,
-            fieldName = "items",
-            fieldValue = nextItems,
-          )
+      try {
+        commitAtomicBatch(forceExistenceCheck = false)
+      } catch (e: FirebaseFirestoreException) {
+        if (e.code == FirebaseFirestoreException.Code.NOT_FOUND) {
+          knownExistingUsers.remove(uid)
+          knownExistingBuckets.removeAll { it.startsWith("$uid/") }
+          commitAtomicBatch(forceExistenceCheck = true)
+        } else {
+          throw e
         }
       }
 
@@ -277,54 +389,5 @@ class SscHubRepository(
       handleFirestoreError(e, OperationType.WRITE, activePath)
       Result.failure(e)
     }
-  }
-
-  private suspend fun upsertBucket(
-    uid: String,
-    bucketId: String,
-    fieldName: String,
-    fieldValue: Any,
-  ) {
-    val docRef = db.collection("users").document(uid).collection("hub_data").document(bucketId)
-    val cacheKey = "$uid/$bucketId"
-    if (knownExistingBuckets.contains(cacheKey)) {
-      try {
-        docRef
-          .update(
-            mapOf(
-              fieldName to fieldValue,
-              "updatedAt" to FieldValue.serverTimestamp(),
-            )
-          )
-          .await()
-        return
-      } catch (e: FirebaseFirestoreException) {
-        if (e.code != FirebaseFirestoreException.Code.NOT_FOUND) throw e
-        knownExistingBuckets.remove(cacheKey)
-      }
-    }
-
-    val existing = docRef.get().await()
-    if (existing.exists()) {
-      docRef
-        .update(
-          mapOf(
-            fieldName to fieldValue,
-            "updatedAt" to FieldValue.serverTimestamp(),
-          )
-        )
-        .await()
-    } else {
-      val createPayload =
-        mapOf<String, Any>(
-          "userId" to uid,
-          "bucketType" to bucketId,
-          fieldName to fieldValue,
-          "createdAt" to FieldValue.serverTimestamp(),
-          "updatedAt" to FieldValue.serverTimestamp(),
-        )
-      docRef.set(createPayload).await()
-    }
-    knownExistingBuckets.add(cacheKey)
   }
 }
