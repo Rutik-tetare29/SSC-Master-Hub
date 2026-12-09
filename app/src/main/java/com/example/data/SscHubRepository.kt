@@ -14,7 +14,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.tasks.await
 
@@ -122,8 +121,113 @@ class SscHubRepository(
   }
 
   /**
+   * Fetches the latest user state directly from the Firestore server (falling back to cache only
+   * if offline) so changes made on Web are always visible immediately on launch, resume, or refresh.
+   */
+  suspend fun fetchLatestFromServer(
+    userId: String,
+    email: String,
+    displayName: String,
+    photoUrl: String?,
+  ): Result<SyncedHubSnapshot> {
+    val path = "users/$userId/hub_data"
+    return try {
+      val uid = requireUserId()
+      check(uid == userId) { "Signed-in user mismatch; refusing cross-user fetch." }
+      val userDocRef = db.collection("users").document(uid)
+      val bucketsColRef = userDocRef.collection("hub_data")
+
+      val userSnap =
+        try {
+          userDocRef.get(com.google.firebase.firestore.Source.SERVER).await()
+        } catch (e: CancellationException) {
+          throw e
+        } catch (_: Exception) {
+          userDocRef.get().await()
+        }
+      val bucketsSnap =
+        try {
+          bucketsColRef.get(com.google.firebase.firestore.Source.SERVER).await()
+        } catch (e: CancellationException) {
+          throw e
+        } catch (_: Exception) {
+          bucketsColRef.get().await()
+        }
+
+      Result.success(
+        buildSyncedSnapshot(
+          uid = uid,
+          email = email,
+          displayName = displayName,
+          photoUrl = photoUrl,
+          userSnap = userSnap,
+          bucketsSnap = bucketsSnap,
+        )
+      )
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      handleFirestoreError(e, OperationType.LIST, path)
+      Result.failure(e)
+    }
+  }
+
+  private fun buildSyncedSnapshot(
+    uid: String,
+    email: String,
+    displayName: String,
+    photoUrl: String?,
+    userSnap: DocumentSnapshot,
+    bucketsSnap: com.google.firebase.firestore.QuerySnapshot,
+  ): SyncedHubSnapshot {
+    if (userSnap.exists()) {
+      knownExistingUsers.add(uid)
+    }
+    val accountData = userSnap.getData(DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+    val bucketMap = LinkedHashMap<String, Map<String, Any?>>()
+    val liveKeys = HashSet<String>()
+    for (doc in bucketsSnap.documents) {
+      val cacheKey = "$uid/${doc.id}"
+      liveKeys.add(cacheKey)
+      knownExistingBuckets.add(cacheKey)
+      val data = doc.getData(DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+      if (data != null) {
+        bucketMap[doc.id] = data
+      }
+    }
+    val prefix = "$uid/"
+    knownExistingBuckets.removeAll { it.startsWith(prefix) && it !in liveKeys }
+
+    val assembledJson =
+      HubJsonCodec.assembleStateJson(
+        accountData = accountData,
+        buckets = bucketMap,
+        fallbackDisplayName = displayName,
+      )
+    val updatedTs =
+      userSnap
+        .getTimestamp("updatedAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+        ?.toDate()
+        ?.time ?: System.currentTimeMillis()
+    val pendingWrites =
+      userSnap.metadata.hasPendingWrites() || bucketsSnap.metadata.hasPendingWrites()
+    return SyncedHubSnapshot(
+      userId = uid,
+      email = userSnap.getString("email") ?: email,
+      displayName = userSnap.getString("displayName") ?: displayName,
+      photoUrl = userSnap.getString("photoUrl") ?: photoUrl,
+      stateJson = assembledJson,
+      hasExistingAccount = userSnap.exists(),
+      lastSyncedAtMillis = updatedTs,
+      hasPendingWrites = pendingWrites,
+      databaseId = databaseId,
+    )
+  }
+
+  /**
    * Real-time snapshot observation of `/users/{userId}` and `/users/{userId}/hub_data`.
-   * Starts only for a verified authenticated user and uses ServerTimestampBehavior.ESTIMATE.
+   * Performs an initial server-authoritative fetch first so Android never hydrates stale disk
+   * cache over newer Web edits, then streams live server-confirmed updates.
    */
   fun observeUserHubState(
     userId: String,
@@ -134,53 +238,38 @@ class SscHubRepository(
     val uid = requireUserId()
     check(uid == userId) { "Signed-in user mismatch; refusing cross-user observation." }
 
+    var emittedServerSnapshot = false
+    val initialServer =
+      fetchLatestFromServer(
+        userId = uid,
+        email = email,
+        displayName = displayName,
+        photoUrl = photoUrl,
+      )
+    initialServer.getOrNull()?.let { snap ->
+      emittedServerSnapshot = true
+      emit(snap)
+    }
+
     val userDocRef = db.collection("users").document(uid)
     val bucketsColRef = userDocRef.collection("hub_data")
 
     val combinedFlow =
       combine(userDocRef.snapshots(), bucketsColRef.snapshots()) { userSnap, bucketsSnap ->
-        if (userSnap.exists()) {
-          knownExistingUsers.add(uid)
-        }
-        val accountData = userSnap.getData(DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
-        val bucketMap = LinkedHashMap<String, Map<String, Any?>>()
-        val liveKeys = HashSet<String>()
-        for (doc in bucketsSnap.documents) {
-          val cacheKey = "$uid/${doc.id}"
-          liveKeys.add(cacheKey)
-          knownExistingBuckets.add(cacheKey)
-          val data = doc.getData(DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
-          if (data != null) {
-            bucketMap[doc.id] = data
-          }
-        }
-        val prefix = "$uid/"
-        knownExistingBuckets.removeAll { it.startsWith(prefix) && it !in liveKeys }
-
-        val assembledJson =
-          HubJsonCodec.assembleStateJson(
-            accountData = accountData,
-            buckets = bucketMap,
-            fallbackDisplayName = displayName,
+        val fromCache = userSnap.metadata.isFromCache || bucketsSnap.metadata.isFromCache
+        if (emittedServerSnapshot && fromCache) {
+          null
+        } else {
+          if (!fromCache) emittedServerSnapshot = true
+          buildSyncedSnapshot(
+            uid = uid,
+            email = email,
+            displayName = displayName,
+            photoUrl = photoUrl,
+            userSnap = userSnap,
+            bucketsSnap = bucketsSnap,
           )
-        val updatedTs =
-          userSnap
-            .getTimestamp("updatedAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
-            ?.toDate()
-            ?.time ?: System.currentTimeMillis()
-        val pendingWrites =
-          userSnap.metadata.hasPendingWrites() || bucketsSnap.metadata.hasPendingWrites()
-        SyncedHubSnapshot(
-          userId = uid,
-          email = userSnap.getString("email") ?: email,
-          displayName = userSnap.getString("displayName") ?: displayName,
-          photoUrl = userSnap.getString("photoUrl") ?: photoUrl,
-          stateJson = assembledJson,
-          hasExistingAccount = userSnap.exists(),
-          lastSyncedAtMillis = updatedTs,
-          hasPendingWrites = pendingWrites,
-          databaseId = databaseId,
-        )
+        }
       }.catch { error ->
         val firestoreError =
           generateSequence(error) { it.cause }
@@ -194,7 +283,9 @@ class SscHubRepository(
         throw error
       }
 
-    emitAll(combinedFlow)
+    combinedFlow.collect { snap ->
+      if (snap != null) emit(snap)
+    }
   }
 
   /**

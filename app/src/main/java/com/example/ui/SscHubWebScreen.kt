@@ -48,6 +48,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.SyncBannerState
 import com.example.data.SyncedHubSnapshot
@@ -167,6 +170,17 @@ fun SscHubWebScreen(
     if (webReady) {
       pushSyncStatusToWeb(wv, syncBanner)
     }
+  }
+
+  val lifecycleOwner = LocalLifecycleOwner.current
+  DisposableEffect(lifecycleOwner) {
+    val observer = LifecycleEventObserver { _, event ->
+      if (event == Lifecycle.Event.ON_RESUME) {
+        viewModel.refreshFromServer()
+      }
+    }
+    lifecycleOwner.lifecycle.addObserver(observer)
+    onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
   }
 
   BackHandler(enabled = webViewRef != null) {
@@ -315,8 +329,7 @@ fun SscHubWebScreen(
                 fun forceSync() {
                   mainHandler.post {
                     if (url?.startsWith("file:///android_asset/") == true) {
-                      lastPushedState = null
-                      viewModel.retrySync()
+                      viewModel.refreshFromServer()
                     }
                   }
                 }

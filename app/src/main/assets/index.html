@@ -531,7 +531,10 @@ function load(){applySyl(S.syl)}
 let saveT=null;
 function save(){clearTimeout(saveT);if(!AUTH.user||!CLOUD.hydrated)return;saveT=setTimeout(()=>{saveT=null;CLOUD.persist(S)},150)}
 function saveNow(){clearTimeout(saveT);saveT=null;if(!AUTH.user||!CLOUD.hydrated)return;CLOUD.persist(S,true)}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&AUTH.user&&CLOUD.hydrated&&(saveT||CLOUD.queued))saveNow()});
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='hidden'&&AUTH.user&&CLOUD.hydrated&&(saveT||CLOUD.queued))saveNow();
+ else if(document.visibilityState==='visible'&&AUTH.user&&CLOUD.hydrated&&!CLOUD.isAndroid()&&!saveT&&!CLOUD.saving&&!CLOUD.queued&&typeof CLOUD.pullLatestWeb==='function')CLOUD.pullLatestWeb(false);
+});
 window.addEventListener('pagehide',()=>{if(AUTH.user&&CLOUD.hydrated&&(saveT||CLOUD.queued))saveNow()});
 window.addEventListener('beforeunload',e=>{if(!CLOUD.isAndroid()&&AUTH.user&&CLOUD.hydrated&&(saveT||CLOUD.saving||CLOUD.queued)){saveNow();e.preventDefault();e.returnValue=''}});
 /* ---- topics ---- */
@@ -726,7 +729,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal'))clos
 function toast(m){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 let cfmCb=null;
 function modal(html,w){closeModal();const d=document.createElement('div');d.className='modal';d.id='modal';d.innerHTML=`<div class="mbox" role="dialog" aria-modal="true"${w?` style="max-width:${w}px"`:''}>${html}</div>`;d.addEventListener('mousedown',e=>{if(e.target===d)closeModal()});document.body.appendChild(d);const isTouch=(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)||CLOUD.isAndroid();const f=d.querySelector('input:not([type="hidden"]),select,textarea');if(f&&!isTouch)setTimeout(()=>f.focus(),30)}
-function closeModal(){const m=$('#modal');if(m)m.remove()}
+function closeModal(){const m=$('#modal');if(m)m.remove();if(typeof CLOUD!=='undefined'&&CLOUD.pendingRender&&!CLOUD.isEditing()){CLOUD.pendingRender=false;render(false)}}
 function confirmBox(msg,yes,label='Confirm'){cfmCb=yes;modal(`<h3>Please confirm</h3><p class="mt">${msg}</p><div class="row mt"><span class="sp"></span><button class="btn" data-a="mclose">Cancel</button><button class="btn pri" data-a="cfm">${label}</button></div>`,420)}
 A.mclose=()=>closeModal();A.cfm=()=>{const f=cfmCb;cfmCb=null;closeModal();if(f)f()};
 /* router */
@@ -1428,7 +1431,7 @@ PAGES.prefs=()=>{
  <div class="card"><h3 class="mb">Readiness weights</h3><p class="sm mut mb">Readiness for each exam = weighted average of these parts. The weights are normalised, so they need not add to 100.</p><form data-f="wsave">${Object.keys(lab).map(k=>`<label class="row mb" style="gap:10px"><span style="width:150px">${lab[k]}</span><input type="range" name="${k}" min="0" max="60" value="${W[k]}" oninput="this.nextElementSibling.textContent=this.value" style="flex:1"><b style="width:28px;text-align:right">${W[k]}</b></label>`).join('')}<div class="row mt"><button class="btn pri">Save weights</button><button type="button" class="btn" data-a="wreset">Reset</button></div></form>
  <h3 class="mt mb">Revision intervals (days)</h3><form data-f="isave" class="row"><input name="iv" value="${p.intervals.join(', ')}" style="flex:1;min-width:160px" aria-label="Intervals"><button class="btn">Save</button></form><p class="sm mut mt">Comma-separated, applied when new revisions are scheduled. Existing schedules stay as they are.</p></div></div>
  <div class="card mt"><h3 class="mb">Syllabus manager</h3><p class="sm mut">Add, rename or remove main topics and subtopics in any subject.</p><div class="row mt">${Object.keys(SUBJ).map(k=>`<button class="btn s" data-a="mgopen" data-p="${k}">${SUBJ[k].s}</button>`).join('')}</div><div class="row mt"><button class="btn pri" data-a="mgAddMain" data-p="qa">${ico('plus')} Add main topic</button><button class="btn" data-a="mgopen" data-p="qa">Open manager</button></div></div>
-  <div class="card mt"><h3 class="mb">Your data &amp; account</h3><p class="sm mut">Synced privately to Cloud Firestore for <b>${esc(AUTH.user?.email||AUTH.user?.displayName||'your Google account')}</b> (~${Math.round(sz/1024)} KB). Your progress stays available across logout, refresh, and other devices. You can still export or import JSON backups anytime.</p><div class="row mt" style="gap:6px;flex-wrap:wrap">${chip('Mode: '+(CLOUD.isAndroid()?'Android App':'Web'),'b')}${AUTH.user?.uid?chip('UID: '+AUTH.user.uid.slice(0,10)+'…','g'):''}${AUTH.databaseId?chip('DB: '+AUTH.databaseId.slice(0,22)+'…','g'):''}${chip(CLOUD.syncMsg,CLOUD.syncCode==='error'?'e':CLOUD.syncCode==='saving'?'a':'')}</div>${CLOUD.lastError?'<p class="sm mt" style="color:var(--err)">Last sync error: '+esc(CLOUD.lastError)+'</p>':''}<div class="row mt"><button class="btn pri" data-a="syncnow">Sync now</button><button class="btn" data-a="export">${ico('down')} Export backup (JSON)</button><label class="btn" style="cursor:pointer">${ico('up')} Import backup<input type="file" accept="application/json,.json" data-c="import" hidden></label><button class="btn" data-a="redo">Run welcome setup again</button><button class="btn" data-a="logout">Log out</button><span class="sp"></span><button class="btn dng" data-a="resetprog">Reset progress</button><button class="btn dng" data-a="resetall">Erase everything</button></div><div id="exarea" class="mt" hidden><p class="sm mut mb">Downloads can be blocked in this view. Copy the text below into a .json file to keep it.</p><textarea id="extext" readonly style="min-height:140px;font-family:monospace;font-size:12px"></textarea><button class="btn mt" data-a="excopy">Copy to clipboard</button></div></div>`};
+  <div class="card mt"><h3 class="mb">Your data &amp; account</h3><p class="sm mut">Synced privately to Cloud Firestore for <b>${esc(AUTH.user?.email||AUTH.user?.displayName||'your Google account')}</b> (~${Math.round(sz/1024)} KB). Your progress stays available across logout, refresh, and other devices. You can still export or import JSON backups anytime.</p><div class="row mt" style="gap:6px;flex-wrap:wrap">${chip('Sync v2','b')}${chip('Mode: '+(CLOUD.isAndroid()?'Android App':'Web'),'b')}${AUTH.user?.uid?chip('UID: '+AUTH.user.uid.slice(0,10)+'…','g'):''}${AUTH.databaseId?chip('DB: '+AUTH.databaseId.slice(0,22)+'…','g'):''}${CLOUD.lastSavedAt?chip('Last saved: '+CLOUD.lastSavedAt,'g'):''}${chip(CLOUD.syncMsg,CLOUD.syncCode==='error'?'e':CLOUD.syncCode==='saving'?'a':'')}</div>${CLOUD.lastError?'<p class="sm mt" style="color:var(--err)">Last sync error: '+esc(CLOUD.lastError)+'</p>':''}<div class="row mt"><button class="btn pri" data-a="syncnow">Sync now</button><button class="btn" data-a="export">${ico('down')} Export backup (JSON)</button><label class="btn" style="cursor:pointer">${ico('up')} Import backup<input type="file" accept="application/json,.json" data-c="import" hidden></label><button class="btn" data-a="redo">Run welcome setup again</button><button class="btn" data-a="logout">Log out</button><span class="sp"></span><button class="btn dng" data-a="resetprog">Reset progress</button><button class="btn dng" data-a="resetall">Erase everything</button></div><div id="exarea" class="mt" hidden><p class="sm mut mb">Downloads can be blocked in this view. Copy the text below into a .json file to keep it.</p><textarea id="extext" readonly style="min-height:140px;font-family:monospace;font-size:12px"></textarea><button class="btn mt" data-a="excopy">Copy to clipboard</button></div></div>`};
 F.profsave=d=>{const p=S.profile,h=+d.hours,g=+d.dailyGoal;if(!(h>=1&&h<=12)||!(g>=.5&&g<=12)){toast('Hours must be between 1 and 12 (goal 0.5 to 12).');return}
  const ex=EXIDS.filter(e=>d['ex_'+e]);if(!ex.length){toast('Choose at least one target exam.');return}
  Object.assign(p,{name:d.name.trim(),year:d.year,hours:h,dailyGoal:g,level:d.level,lang:d.lang,support:d.support,theme:d.theme,goal:d.goal,exams:ex});if(!ex.includes(p.active))p.active=ex[0];applyTheme();save();toast('Profile saved.');shell();render()};
@@ -1466,6 +1469,8 @@ const CLOUD={
  syncCode:'idle',
  syncMsg:'Cloud synced',
  lastError:'',
+ lastSavedAt:'',
+ pendingRender:false,
  unsubs:[],
  lastHash:'',
  prevBuckets:{},
@@ -1474,11 +1479,16 @@ const CLOUD={
  saving:false,
  queued:null,
  isAndroid(){return !!(window.AndroidBridge&&typeof window.AndroidBridge.isAndroidHost==='function'&&window.AndroidBridge.isAndroidHost())},
+ _nowTime(){try{return new Date().toTimeString().slice(0,8)}catch(e){return ''}},
  setSync(code,msg){
+  const prev=this.syncCode;
   this.syncCode=code||'idle';
   this.syncMsg=msg||(code==='saving'?'Saving…':code==='error'?'Sync issue':'Cloud synced');
   if(code==='error'&&msg)this.lastError=msg;
-  else if(code==='synced')this.lastError='';
+  else if(code==='synced'){
+   this.lastError='';
+   if(prev==='saving')this.lastSavedAt=this._nowTime();
+  }
   const pill=$('#syncpill');
   if(pill){
    pill.className='sync-pill '+(code==='saving'?'saving':code==='error'?'error':'');
@@ -1520,7 +1530,12 @@ const CLOUD={
   const a=document.activeElement;
   if(!a)return false;
   const t=a.tagName;
-  return t==='INPUT'||t==='TEXTAREA'||t==='SELECT';
+  if(t==='TEXTAREA')return true;
+  if(t==='INPUT'){
+   const ty=(a.type||'text').toLowerCase();
+   return ty!=='checkbox'&&ty!=='radio'&&ty!=='button'&&ty!=='submit'&&ty!=='reset'&&ty!=='range';
+  }
+  return false;
  },
  applyRemoteState(rawState,userMeta,isInitial){
   let validated;
@@ -1535,6 +1550,7 @@ const CLOUD={
   applyTheme();
   this.hydrated=true;
   if(isInitial||!$('#view')){
+   this.pendingRender=false;
    const desired=AUTH.pendingRoute||(PAGES[location.hash.slice(1)]?location.hash.slice(1):'home');
    AUTH.pendingRoute=null;
    route=PAGES[desired]?desired:'home';
@@ -1545,7 +1561,10 @@ const CLOUD={
    if(!S.profile.onboarded){if(typeof OB==='object'&&OB&&!OB.name&&S.profile.name)OB.name=S.profile.name;obMount();}
    checkAch();
   }else if(!this.isEditing()){
+   this.pendingRender=false;
    render(false);
+  }else{
+   this.pendingRender=true;
   }
  },
  persist(stateObj,immediate){
@@ -1603,7 +1622,9 @@ const CLOUD={
   const topicsEntries=snap.topics||{};
   const topicsHash=this.canonJSON(topicsEntries);
 
-  const batch=fb.writeBatch(AUTH.db);
+  const useBatch=typeof fb.writeBatch==='function';
+  const batch=useBatch?fb.writeBatch(AUTH.db):null;
+  const seqOps=[];
   let ops=0;
   const pendingPrev={};
   const newlyCreatedBuckets=[];
@@ -1617,7 +1638,8 @@ const CLOUD={
     this.userDocExists=exists;
    }
    if(exists){
-    batch.update(userRef,{...acctFields,updatedAt:fb.serverTimestamp()});
+    const upd={...acctFields,updatedAt:fb.serverTimestamp()};
+    if(useBatch)batch.update(userRef,upd);else seqOps.push(()=>fb.updateDoc(userRef,upd));
    }else{
     const safeEmail=(user.email||'').slice(0,254);
     const safeName=(user.displayName||safeEmail.split('@')[0]||'Student').slice(0,120);
@@ -1631,7 +1653,7 @@ const CLOUD={
      updatedAt:fb.serverTimestamp()
     };
     if(safePhoto)createPayload.photoUrl=safePhoto;
-    batch.set(userRef,createPayload);
+    if(useBatch)batch.set(userRef,createPayload);else seqOps.push(()=>fb.setDoc(userRef,createPayload));
     createdUserDoc=true;
    }
    pendingPrev.__account=acctHash;
@@ -1648,15 +1670,17 @@ const CLOUD={
     else this.knownBuckets.delete(bucketId);
    }
    if(exists){
-    batch.update(ref,{[fieldName]:fieldVal,updatedAt:fb.serverTimestamp()});
+    const upd={[fieldName]:fieldVal,updatedAt:fb.serverTimestamp()};
+    if(useBatch)batch.update(ref,upd);else seqOps.push(()=>fb.updateDoc(ref,upd));
    }else{
-    batch.set(ref,{
+    const createDoc={
      userId:uid,
      bucketType:bucketId,
      [fieldName]:fieldVal,
      createdAt:fb.serverTimestamp(),
      updatedAt:fb.serverTimestamp()
-    });
+    };
+    if(useBatch)batch.set(ref,createDoc);else seqOps.push(()=>fb.setDoc(ref,createDoc));
     newlyCreatedBuckets.push(bucketId);
    }
    pendingPrev[bucketId]=hash;
@@ -1676,7 +1700,8 @@ const CLOUD={
 
   if(ops>0){
    try{
-    await batch.commit();
+    if(useBatch){await batch.commit()}
+    else{for(const fn of seqOps)await fn()}
    }catch(e){
     if(e?.code==='not-found'&&!forceExistenceCheck){
      this.userDocExists=false;
@@ -1691,10 +1716,55 @@ const CLOUD={
    Object.assign(this.prevBuckets,pendingPrev);
   }
  },
+ async pullLatestWeb(showToast=true){
+  if(this.isAndroid()||!AUTH.user||!AUTH.db||!AUTH.firebase||this.saving||this.queued||saveT!=null)return;
+  const fb=AUTH.firebase;
+  const uid=AUTH.user.uid;
+  try{
+   const userRef=fb.doc(AUTH.db,'users',uid);
+   const bucketsRef=fb.collection(AUTH.db,'users',uid,'hub_data');
+   const getDocFn=typeof fb.getDocFromServer==='function'?fb.getDocFromServer:fb.getDoc;
+   const getDocsFn=typeof fb.getDocsFromServer==='function'?fb.getDocsFromServer:fb.getDocs;
+   const [uSnap,bSnap]=await Promise.all([
+    getDocFn(userRef).catch(()=>fb.getDoc(userRef)),
+    getDocsFn(bucketsRef).catch(()=>fb.getDocs(bucketsRef))
+   ]);
+   if(!AUTH.user||AUTH.user.uid!==uid||this.saving||this.queued||saveT!=null)return;
+   const acctData=uSnap.exists()?uSnap.data():null;
+   if(uSnap.exists())this.userDocExists=true;
+   const bucketDocs={};
+   this.knownBuckets.clear();
+   bSnap.forEach(d=>{this.knownBuckets.add(d.id);bucketDocs[d.id]=d.data()});
+   const stateObj=assembleWebState(acctData,bucketDocs,AUTH.user.displayName||'');
+   this.prevBuckets.__account=this.canonJSON({
+    schemaVersion:stateObj.v,
+    profile:stateObj.profile,
+    ui:stateObj.ui,
+    bookmarks:stateObj.bookmarks,
+    ach:stateObj.ach,
+    genDays:stateObj.genDays,
+    examEdits:stateObj.examEdits,
+    syl:stateObj.syl,
+    qstat:stateObj.qstat
+   });
+   this.prevBuckets.topics=this.canonJSON(stateObj.topics);
+   ARRAY_BUCKETS.forEach(b=>this.prevBuckets[b]=this.canonJSON(stateObj[b]));
+   this.setSync('synced','Cloud synced');
+   this.applyRemoteState(stateObj,AUTH.user,false);
+   if(showToast)toast('Synced latest changes from Cloud Firestore.');
+  }catch(err){
+   console.error('Server refresh error:',err);
+   const reason=err?.code?(err.code+': '+(err.message||'')):(err?.message||'network');
+   this.setSync('error','Sync failed ('+reason.slice(0,80)+')');
+   if(showToast)toast('Could not refresh from cloud: '+reason.slice(0,90));
+  }
+ },
  stopListeners(){
   while(this.unsubs.length){try{this.unsubs.pop()()}catch(e){}}
   this.hydrated=false;
   this.lastHash='';
+  this.lastSavedAt='';
+  this.pendingRender=false;
   this.prevBuckets={};
   this.knownBuckets.clear();
   this.userDocExists=false;
@@ -1926,14 +1996,29 @@ async function triggerWebGoogleAuth(){
 
 A.glogin=()=>triggerWebGoogleAuth();
 A.gregister=()=>triggerWebGoogleAuth();
-A.syncnow=()=>{
+A.syncnow=async()=>{
  if(!AUTH.user||!CLOUD.hydrated){toast('Sign in to sync your account.');return}
- CLOUD.prevBuckets={};
- saveNow();
- if(CLOUD.isAndroid()&&CLOUD.syncCode==='error'&&window.AndroidBridge&&typeof window.AndroidBridge.forceSync==='function'){
-  try{window.AndroidBridge.forceSync()}catch(e){}
+ const hasUnsaved=saveT!=null||!!CLOUD.queued||CLOUD.syncCode==='error';
+ if(CLOUD.isAndroid()){
+  if(hasUnsaved){
+   CLOUD.prevBuckets={};
+   saveNow();
+   toast('Pushing pending changes to Cloud Firestore…');
+  }else if(window.AndroidBridge&&typeof window.AndroidBridge.forceSync==='function'){
+   try{window.AndroidBridge.forceSync()}catch(e){}
+   toast('Checking Cloud Firestore for latest changes…');
+  }
+  return;
  }
- toast('Syncing all changes to Cloud Firestore…');
+ if(hasUnsaved){
+  CLOUD.prevBuckets={};
+  saveNow();
+  if(CLOUD.saving||CLOUD.queued){
+   toast('Pushing pending changes to Cloud Firestore…');
+   return;
+  }
+ }
+ await CLOUD.pullLatestWeb(true);
 };
 A.logout=async()=>{
  clearTimeout(saveT);saveT=null;

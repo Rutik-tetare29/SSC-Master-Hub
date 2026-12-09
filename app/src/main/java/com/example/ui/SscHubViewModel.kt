@@ -12,6 +12,7 @@ import com.google.firebase.firestore.FirebaseFirestoreException
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -51,9 +53,28 @@ class SscHubViewModel(
   @Volatile private var lastPersistedParsed: HubJsonCodec.ParsedHubState? = null
   @Volatile private var lastPersistedJson: String? = null
 
+  private val _manualRefreshSnapshot = MutableSharedFlow<SyncedHubSnapshot>(extraBufferCapacity = 1)
+
   fun retrySync() {
     _syncBanner.value = SyncBannerState.Idle
     retryTrigger.value += 1
+  }
+
+  fun refreshFromServer() {
+    if (hasPendingLocalSave()) return
+    viewModelScope.launch {
+      val res =
+        repository.fetchLatestFromServer(
+          userId = currentUserId,
+          email = email,
+          displayName = displayName,
+          photoUrl = photoUrl,
+        )
+      res.onSuccess { snap ->
+        _manualRefreshSnapshot.tryEmit(snap)
+        _syncBanner.value = SyncBannerState.Synced
+      }
+    }
   }
 
   val hubState: StateFlow<UiState<SyncedHubSnapshot>> =
@@ -77,14 +98,16 @@ class SscHubViewModel(
           }
           _isNewAccount.value = initResult.getOrDefault(false)
 
+          val liveFlow =
+            repository.observeUserHubState(
+              userId = currentUserId,
+              email = email,
+              displayName = displayName,
+              photoUrl = photoUrl,
+            )
+
           emitAll(
-            repository
-              .observeUserHubState(
-                userId = currentUserId,
-                email = email,
-                displayName = displayName,
-                photoUrl = photoUrl,
-              )
+            merge(liveFlow, _manualRefreshSnapshot)
               .map<SyncedHubSnapshot, UiState<SyncedHubSnapshot>> { snapshot ->
                 if (lastPersistedParsed == null && snapshot.hasExistingAccount) {
                   runCatching { HubJsonCodec.parseStateJson(snapshot.stateJson) }
