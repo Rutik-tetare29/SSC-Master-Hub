@@ -9,6 +9,7 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.snapshots
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -255,12 +256,15 @@ class SscHubRepository(
     val bucketsColRef = userDocRef.collection("hub_data")
 
     val combinedFlow =
-      combine(userDocRef.snapshots(), bucketsColRef.snapshots()) { userSnap, bucketsSnap ->
-        val fromCache = userSnap.metadata.isFromCache || bucketsSnap.metadata.isFromCache
-        if (emittedServerSnapshot && fromCache) {
+      combine(
+        userDocRef.snapshots(MetadataChanges.INCLUDE),
+        bucketsColRef.snapshots(MetadataChanges.INCLUDE),
+      ) { userSnap, bucketsSnap ->
+        val bothFromCache = userSnap.metadata.isFromCache && bucketsSnap.metadata.isFromCache
+        if (emittedServerSnapshot && bothFromCache) {
           null
         } else {
-          if (!fromCache) emittedServerSnapshot = true
+          if (!bothFromCache) emittedServerSnapshot = true
           buildSyncedSnapshot(
             uid = uid,
             email = email,

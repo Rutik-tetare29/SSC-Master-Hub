@@ -1431,7 +1431,7 @@ PAGES.prefs=()=>{
  <div class="card"><h3 class="mb">Readiness weights</h3><p class="sm mut mb">Readiness for each exam = weighted average of these parts. The weights are normalised, so they need not add to 100.</p><form data-f="wsave">${Object.keys(lab).map(k=>`<label class="row mb" style="gap:10px"><span style="width:150px">${lab[k]}</span><input type="range" name="${k}" min="0" max="60" value="${W[k]}" oninput="this.nextElementSibling.textContent=this.value" style="flex:1"><b style="width:28px;text-align:right">${W[k]}</b></label>`).join('')}<div class="row mt"><button class="btn pri">Save weights</button><button type="button" class="btn" data-a="wreset">Reset</button></div></form>
  <h3 class="mt mb">Revision intervals (days)</h3><form data-f="isave" class="row"><input name="iv" value="${p.intervals.join(', ')}" style="flex:1;min-width:160px" aria-label="Intervals"><button class="btn">Save</button></form><p class="sm mut mt">Comma-separated, applied when new revisions are scheduled. Existing schedules stay as they are.</p></div></div>
  <div class="card mt"><h3 class="mb">Syllabus manager</h3><p class="sm mut">Add, rename or remove main topics and subtopics in any subject.</p><div class="row mt">${Object.keys(SUBJ).map(k=>`<button class="btn s" data-a="mgopen" data-p="${k}">${SUBJ[k].s}</button>`).join('')}</div><div class="row mt"><button class="btn pri" data-a="mgAddMain" data-p="qa">${ico('plus')} Add main topic</button><button class="btn" data-a="mgopen" data-p="qa">Open manager</button></div></div>
-  <div class="card mt"><h3 class="mb">Your data &amp; account</h3><p class="sm mut">Synced privately to Cloud Firestore for <b>${esc(AUTH.user?.email||AUTH.user?.displayName||'your Google account')}</b> (~${Math.round(sz/1024)} KB). Your progress stays available across logout, refresh, and other devices. You can still export or import JSON backups anytime.</p><div class="row mt" style="gap:6px;flex-wrap:wrap">${chip('Sync v2','b')}${chip('Mode: '+(CLOUD.isAndroid()?'Android App':'Web'),'b')}${AUTH.user?.uid?chip('UID: '+AUTH.user.uid.slice(0,10)+'…','g'):''}${AUTH.databaseId?chip('DB: '+AUTH.databaseId.slice(0,22)+'…','g'):''}${CLOUD.lastSavedAt?chip('Last saved: '+CLOUD.lastSavedAt,'g'):''}${chip(CLOUD.syncMsg,CLOUD.syncCode==='error'?'e':CLOUD.syncCode==='saving'?'a':'')}</div>${CLOUD.lastError?'<p class="sm mt" style="color:var(--err)">Last sync error: '+esc(CLOUD.lastError)+'</p>':''}<div class="row mt"><button class="btn pri" data-a="syncnow">Sync now</button><button class="btn" data-a="export">${ico('down')} Export backup (JSON)</button><label class="btn" style="cursor:pointer">${ico('up')} Import backup<input type="file" accept="application/json,.json" data-c="import" hidden></label><button class="btn" data-a="redo">Run welcome setup again</button><button class="btn" data-a="logout">Log out</button><span class="sp"></span><button class="btn dng" data-a="resetprog">Reset progress</button><button class="btn dng" data-a="resetall">Erase everything</button></div><div id="exarea" class="mt" hidden><p class="sm mut mb">Downloads can be blocked in this view. Copy the text below into a .json file to keep it.</p><textarea id="extext" readonly style="min-height:140px;font-family:monospace;font-size:12px"></textarea><button class="btn mt" data-a="excopy">Copy to clipboard</button></div></div>`};
+  <div class="card mt"><h3 class="mb">Your data &amp; account</h3><p class="sm mut">Synced privately to Cloud Firestore for <b>${esc(AUTH.user?.email||AUTH.user?.displayName||'your Google account')}</b> (~${Math.round(sz/1024)} KB). Your progress stays available across logout, refresh, and other devices. You can still export or import JSON backups anytime.</p><div class="row mt" style="gap:6px;flex-wrap:wrap">${chip('Sync v3','b')}${chip('Mode: '+(CLOUD.isAndroid()?'Android App':'Web'),'b')}${AUTH.user?.uid?chip('UID: '+AUTH.user.uid.slice(0,10)+'…','g'):''}${AUTH.databaseId?chip('DB: '+AUTH.databaseId.slice(0,22)+'…','g'):''}${CLOUD.lastSavedAt?chip('Last saved: '+CLOUD.lastSavedAt,'g'):''}${chip(CLOUD.syncMsg,CLOUD.syncCode==='error'?'e':CLOUD.syncCode==='saving'?'a':'')}</div>${CLOUD.lastError?'<p class="sm mt" style="color:var(--err)">Last sync error: '+esc(CLOUD.lastError)+'</p>':''}<div class="row mt"><button class="btn pri" data-a="syncnow">Sync now</button><button class="btn" data-a="export">${ico('down')} Export backup (JSON)</button><label class="btn" style="cursor:pointer">${ico('up')} Import backup<input type="file" accept="application/json,.json" data-c="import" hidden></label><button class="btn" data-a="redo">Run welcome setup again</button><button class="btn" data-a="logout">Log out</button><span class="sp"></span><button class="btn dng" data-a="resetprog">Reset progress</button><button class="btn dng" data-a="resetall">Erase everything</button></div><div id="exarea" class="mt" hidden><p class="sm mut mb">Downloads can be blocked in this view. Copy the text below into a .json file to keep it.</p><textarea id="extext" readonly style="min-height:140px;font-family:monospace;font-size:12px"></textarea><button class="btn mt" data-a="excopy">Copy to clipboard</button></div></div>`};
 F.profsave=d=>{const p=S.profile,h=+d.hours,g=+d.dailyGoal;if(!(h>=1&&h<=12)||!(g>=.5&&g<=12)){toast('Hours must be between 1 and 12 (goal 0.5 to 12).');return}
  const ex=EXIDS.filter(e=>d['ex_'+e]);if(!ex.length){toast('Choose at least one target exam.');return}
  Object.assign(p,{name:d.name.trim(),year:d.year,hours:h,dailyGoal:g,level:d.level,lang:d.lang,support:d.support,theme:d.theme,goal:d.goal,exams:ex});if(!ex.includes(p.active))p.active=ex[0];applyTheme();save();toast('Profile saved.');shell();render()};
@@ -1598,7 +1598,8 @@ const CLOUD={
    toast('Could not save to cloud: '+reason.slice(0,90));
   }finally{
    this.saving=false;
-   if(!this.queued&&!saveT&&typeof this._recheckRemote==='function'){
+   if(!this.queued&&!saveT&&this._remoteDirtyWhileSaving&&typeof this._recheckRemote==='function'){
+    this._remoteDirtyWhileSaving=false;
     try{this._recheckRemote()}catch(e){}
    }
   }
@@ -1904,9 +1905,14 @@ async function startWebUserSync(user){
   let userPendingWrites=false,bucketsPendingWrites=false;
   const bucketDocs={};
   let initialApplied=false;
+  CLOUD._remoteDirtyWhileSaving=false;
   const emitIfReady=()=>{
    if(!acctReady||!bucketsReady||!AUTH.user||AUTH.user.uid!==uid)return;
-   if(initialApplied&&(saveT!=null||CLOUD.saving||CLOUD.queued||userPendingWrites||bucketsPendingWrites))return;
+   if(initialApplied&&(saveT!=null||CLOUD.saving||CLOUD.queued||userPendingWrites||bucketsPendingWrites)){
+    if(!userPendingWrites&&!bucketsPendingWrites)CLOUD._remoteDirtyWhileSaving=true;
+    return;
+   }
+   CLOUD._remoteDirtyWhileSaving=false;
    const stateObj=assembleWebState(acctData,bucketDocs,user.displayName||'');
    const nextHash=CLOUD.canonJSON(stateObj);
    if(initialApplied&&nextHash===CLOUD.lastHash)return;
@@ -1931,7 +1937,8 @@ async function startWebUserSync(user){
   CLOUD._recheckRemote=emitIfReady;
   const userRef=fb.doc(AUTH.db,'users',uid);
   const bucketsRef=fb.collection(AUTH.db,'users',uid,'hub_data');
-  CLOUD.unsubs.push(fb.onSnapshot(userRef,snap=>{
+  const snapOpts={includeMetadataChanges:true};
+  CLOUD.unsubs.push(fb.onSnapshot(userRef,snapOpts,snap=>{
    if(snap.exists())CLOUD.userDocExists=true;
    acctData=snap.exists()?snap.data():null;
    userPendingWrites=!!(snap.metadata&&snap.metadata.hasPendingWrites);
@@ -1943,7 +1950,7 @@ async function startWebUserSync(user){
    AUTH.loading=false;
    if(!initialApplied){AUTH.error='Could not load your cloud profile: '+(err?.message||'please try again.');renderWelcome()}
   }));
-  CLOUD.unsubs.push(fb.onSnapshot(bucketsRef,qsnap=>{
+  CLOUD.unsubs.push(fb.onSnapshot(bucketsRef,snapOpts,qsnap=>{
    Object.keys(bucketDocs).forEach(k=>delete bucketDocs[k]);
    CLOUD.knownBuckets.clear();
    qsnap.forEach(d=>{
