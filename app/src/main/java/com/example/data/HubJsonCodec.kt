@@ -44,7 +44,7 @@ object HubJsonCodec {
     )
 
   fun defaultUiMap(): Map<String, Any?> =
-    mapOf("grp" to mapOf("subjects" to true, "plan" to true, "lib" to true))
+    mapOf("grp" to mapOf("subjects" to true, "plan" to true, "lib" to true), "sx" to "")
 
   fun defaultSylMap(): Map<String, Any?> =
     mapOf("ov" to emptyMap<String, Any?>(), "add" to emptyList<Any>())
