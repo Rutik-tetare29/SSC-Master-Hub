@@ -529,7 +529,7 @@ function validate(o){
 }
 function load(){applySyl(S.syl)}
 let saveT=null;
-function save(){clearTimeout(saveT);if(!AUTH.user||!CLOUD.hydrated)return;saveT=setTimeout(()=>{saveT=null;CLOUD.persist(S)},150)}
+function save(){clearTimeout(saveT);if(!AUTH.user||!CLOUD.hydrated)return;saveT=setTimeout(()=>{saveT=null;CLOUD.persist(S)},CLOUD.isAndroid()?120:40)}
 function saveNow(){clearTimeout(saveT);saveT=null;if(!AUTH.user||!CLOUD.hydrated)return;CLOUD.persist(S,true)}
 document.addEventListener('visibilitychange',()=>{
  if(document.visibilityState==='hidden'&&AUTH.user&&CLOUD.hydrated&&(saveT||CLOUD.queued))saveNow();
@@ -783,13 +783,15 @@ A.menu=(p,el,e)=>{if(e)e.stopPropagation();const m=$('#qm');if(m)m.hidden=true;c
 function applyTheme(){const t=S.profile.theme;if(t==='system')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t)}
 A.theme=()=>{const o=['system','light','dark'];S.profile.theme=o[(o.indexOf(S.profile.theme)+1)%3];applyTheme();save();toast('Theme: '+S.profile.theme);$('#thl').textContent=S.profile.theme[0].toUpperCase()+S.profile.theme.slice(1)};
 function shell(){
+ const sc=CLOUD.syncCode==='saving'?'saving':CLOUD.syncCode==='error'?'error':'';
  document.getElementById('root').innerHTML=`<div class="app"><aside class="side" id="side" aria-label="Main navigation"><div class="brand"><div class="logo">S</div><div><b>SSC Master Hub</b><span>Preparation ${esc(S.profile.year)}</span></div></div><div id="nav">${navHTML()}</div>${accountFooterHTML()}</aside><div class="scrim" id="scrim" data-a="menu"></div>
  <div class="main"><header class="top"><button type="button" class="btn ic mbtn" data-a="menu" aria-label="Open menu">${ico('menu')}</button>
  <div class="search">${ico('search')}<input id="gs" type="search" placeholder="Search topics, notes, formulas, current affairs…" autocomplete="off" aria-label="Global search"><div class="sres" id="sres" hidden></div></div>
- <span class="sp"></span><button type="button" class="btn s" id="ftchip" data-a="focus" hidden></button>
+ <span class="sp"></span><button type="button" class="sync-pill ${sc}" id="topsyncpill" data-a="syncnow" title="Cloud Sync status (Sync v4)" style="border:1px solid var(--bd);background:var(--card);padding:4px 9px;border-radius:99px;cursor:pointer;flex:none"><span class="sync-dot"></span><span>${esc(CLOUD.syncMsg)}</span></button><button type="button" class="btn s" id="ftchip" data-a="focus" hidden></button>
  <div style="position:relative;flex:none"><button type="button" class="btn pri" data-a="qmenu" aria-label="Quick add" aria-expanded="false">${ico('plus')}<span class="hd-t">Quick add</span></button>
  <div class="sres qmenu" id="qm" hidden style="left:auto;right:0;top:42px;width:230px"><button type="button" data-a="qa" data-p="task">Add a task</button><button type="button" data-a="qa" data-p="practice">Log practice</button><button type="button" data-a="qa" data-p="error">Add to error notebook</button><button type="button" data-a="qa" data-p="note">Add a note</button><button type="button" data-a="qa" data-p="ca">Add current affairs</button><button type="button" data-a="qa" data-p="focus">Start focus timer</button></div></div>
  <button type="button" class="btn" data-a="theme" aria-label="Change theme">${ico('moon')}<span class="hd-t" id="thl">${S.profile.theme[0].toUpperCase()+S.profile.theme.slice(1)}</span></button></header>
+ <div id="syncerrbar" role="alert" ${CLOUD.lastError?'':'hidden'} style="background:rgba(220,38,38,.12);border-bottom:1px solid rgba(220,38,38,.35);color:var(--err);padding:8px 16px;font-size:13px;display:${CLOUD.lastError?'flex':'none'};align-items:center;gap:10px;flex-wrap:wrap"><b style="flex:1;min-width:200px">Cloud save failed: <span id="syncerrmsg">${esc(CLOUD.lastError)}</span></b><button type="button" class="btn s pri" data-a="retrysave">Retry save</button></div>
  <main class="page" id="view"></main></div></div>`;
  $('#gs').addEventListener('input',e=>gsearch(e.target.value));
  $('#gs').addEventListener('focus',e=>{if(e.target.value.length>1)gsearch(e.target.value)});
@@ -1431,7 +1433,7 @@ PAGES.prefs=()=>{
  <div class="card"><h3 class="mb">Readiness weights</h3><p class="sm mut mb">Readiness for each exam = weighted average of these parts. The weights are normalised, so they need not add to 100.</p><form data-f="wsave">${Object.keys(lab).map(k=>`<label class="row mb" style="gap:10px"><span style="width:150px">${lab[k]}</span><input type="range" name="${k}" min="0" max="60" value="${W[k]}" oninput="this.nextElementSibling.textContent=this.value" style="flex:1"><b style="width:28px;text-align:right">${W[k]}</b></label>`).join('')}<div class="row mt"><button class="btn pri">Save weights</button><button type="button" class="btn" data-a="wreset">Reset</button></div></form>
  <h3 class="mt mb">Revision intervals (days)</h3><form data-f="isave" class="row"><input name="iv" value="${p.intervals.join(', ')}" style="flex:1;min-width:160px" aria-label="Intervals"><button class="btn">Save</button></form><p class="sm mut mt">Comma-separated, applied when new revisions are scheduled. Existing schedules stay as they are.</p></div></div>
  <div class="card mt"><h3 class="mb">Syllabus manager</h3><p class="sm mut">Add, rename or remove main topics and subtopics in any subject.</p><div class="row mt">${Object.keys(SUBJ).map(k=>`<button class="btn s" data-a="mgopen" data-p="${k}">${SUBJ[k].s}</button>`).join('')}</div><div class="row mt"><button class="btn pri" data-a="mgAddMain" data-p="qa">${ico('plus')} Add main topic</button><button class="btn" data-a="mgopen" data-p="qa">Open manager</button></div></div>
-  <div class="card mt"><h3 class="mb">Your data &amp; account</h3><p class="sm mut">Synced privately to Cloud Firestore for <b>${esc(AUTH.user?.email||AUTH.user?.displayName||'your Google account')}</b> (~${Math.round(sz/1024)} KB). Your progress stays available across logout, refresh, and other devices. You can still export or import JSON backups anytime.</p><div class="row mt" style="gap:6px;flex-wrap:wrap">${chip('Sync v3','b')}${chip('Mode: '+(CLOUD.isAndroid()?'Android App':'Web'),'b')}${AUTH.user?.uid?chip('UID: '+AUTH.user.uid.slice(0,10)+'…','g'):''}${AUTH.databaseId?chip('DB: '+AUTH.databaseId.slice(0,22)+'…','g'):''}${CLOUD.lastSavedAt?chip('Last saved: '+CLOUD.lastSavedAt,'g'):''}${chip(CLOUD.syncMsg,CLOUD.syncCode==='error'?'e':CLOUD.syncCode==='saving'?'a':'')}</div>${CLOUD.lastError?'<p class="sm mt" style="color:var(--err)">Last sync error: '+esc(CLOUD.lastError)+'</p>':''}<div class="row mt"><button class="btn pri" data-a="syncnow">Sync now</button><button class="btn" data-a="export">${ico('down')} Export backup (JSON)</button><label class="btn" style="cursor:pointer">${ico('up')} Import backup<input type="file" accept="application/json,.json" data-c="import" hidden></label><button class="btn" data-a="redo">Run welcome setup again</button><button class="btn" data-a="logout">Log out</button><span class="sp"></span><button class="btn dng" data-a="resetprog">Reset progress</button><button class="btn dng" data-a="resetall">Erase everything</button></div><div id="exarea" class="mt" hidden><p class="sm mut mb">Downloads can be blocked in this view. Copy the text below into a .json file to keep it.</p><textarea id="extext" readonly style="min-height:140px;font-family:monospace;font-size:12px"></textarea><button class="btn mt" data-a="excopy">Copy to clipboard</button></div></div>`};
+  <div class="card mt"><h3 class="mb">Your data &amp; account</h3><p class="sm mut">Synced privately to Cloud Firestore for <b>${esc(AUTH.user?.email||AUTH.user?.displayName||'your Google account')}</b> (~${Math.round(sz/1024)} KB). Your progress stays available across logout, refresh, and other devices. You can still export or import JSON backups anytime.</p><div class="row mt" style="gap:6px;flex-wrap:wrap">${chip('Sync v4','b')}${chip('Mode: '+(CLOUD.isAndroid()?'Android App':'Web'),'b')}${AUTH.user?.uid?chip('UID: '+AUTH.user.uid.slice(0,10)+'…','g'):''}${AUTH.databaseId?chip('DB: '+AUTH.databaseId.slice(0,22)+'…','g'):''}${CLOUD.lastSavedAt?chip('Last saved: '+CLOUD.lastSavedAt,'g'):''}${chip(CLOUD.syncMsg,CLOUD.syncCode==='error'?'e':CLOUD.syncCode==='saving'?'a':'')}</div>${CLOUD.lastError?'<p class="sm mt" style="color:var(--err)">Last sync error: '+esc(CLOUD.lastError)+'</p>':''}<div class="row mt"><button class="btn pri" data-a="syncnow">Sync now</button><button class="btn" data-a="export">${ico('down')} Export backup (JSON)</button><label class="btn" style="cursor:pointer">${ico('up')} Import backup<input type="file" accept="application/json,.json" data-c="import" hidden></label><button class="btn" data-a="redo">Run welcome setup again</button><button class="btn" data-a="logout">Log out</button><span class="sp"></span><button class="btn dng" data-a="resetprog">Reset progress</button><button class="btn dng" data-a="resetall">Erase everything</button></div><div id="exarea" class="mt" hidden><p class="sm mut mb">Downloads can be blocked in this view. Copy the text below into a .json file to keep it.</p><textarea id="extext" readonly style="min-height:140px;font-family:monospace;font-size:12px"></textarea><button class="btn mt" data-a="excopy">Copy to clipboard</button></div></div>`};
 F.profsave=d=>{const p=S.profile,h=+d.hours,g=+d.dailyGoal;if(!(h>=1&&h<=12)||!(g>=.5&&g<=12)){toast('Hours must be between 1 and 12 (goal 0.5 to 12).');return}
  const ex=EXIDS.filter(e=>d['ex_'+e]);if(!ex.length){toast('Choose at least one target exam.');return}
  Object.assign(p,{name:d.name.trim(),year:d.year,hours:h,dailyGoal:g,level:d.level,lang:d.lang,support:d.support,theme:d.theme,goal:d.goal,exams:ex});if(!ex.includes(p.active))p.active=ex[0];applyTheme();save();toast('Profile saved.');shell();render()};
@@ -1489,11 +1491,42 @@ const CLOUD={
    this.lastError='';
    if(prev==='saving')this.lastSavedAt=this._nowTime();
   }
+  const cls='sync-pill '+(code==='saving'?'saving':code==='error'?'error':'');
+  const shortMsg=code==='saving'?'Saving…':code==='error'?'Save failed':'Cloud synced';
   const pill=$('#syncpill');
   if(pill){
-   pill.className='sync-pill '+(code==='saving'?'saving':code==='error'?'error':'');
+   pill.className=cls;
    pill.innerHTML='<span class="sync-dot"></span><span>'+esc(this.syncMsg)+'</span>';
   }
+  const tpill=$('#topsyncpill');
+  if(tpill){
+   tpill.className=cls;
+   tpill.innerHTML='<span class="sync-dot"></span><span>'+esc(shortMsg)+'</span>';
+  }
+  const ebar=$('#syncerrbar');
+  const emsg=$('#syncerrmsg');
+  if(ebar){
+   const show=!!this.lastError;
+   ebar.hidden=!show;
+   ebar.style.display=show?'flex':'none';
+   if(emsg)emsg.textContent=this.lastError||'';
+  }
+ },
+ syncPrevHashes(stateObj){
+  const cleanS=this.clean(stateObj);
+  this.prevBuckets.__account=this.canonJSON({
+   schemaVersion:Math.max(1,Math.min(10,Math.trunc(Number(cleanS.v)||1))),
+   profile:cleanS.profile||DEF().profile,
+   ui:cleanS.ui||DEF().ui,
+   bookmarks:Array.isArray(cleanS.bookmarks)?cleanS.bookmarks.filter(x=>typeof x==='string').slice(0,500):[],
+   ach:cleanS.ach||{},
+   genDays:cleanS.genDays||{},
+   examEdits:cleanS.examEdits||{},
+   syl:cleanS.syl||{ov:{},add:[]},
+   qstat:cleanS.qstat||{}
+  });
+  this.prevBuckets.topics=this.canonJSON(cleanS.topics||{});
+  ARRAY_BUCKETS.forEach(b=>this.prevBuckets[b]=this.canonJSON(Array.isArray(cleanS[b])?cleanS[b]:[]));
  },
  clean(v){
   if(v===undefined)return undefined;
@@ -1546,6 +1579,7 @@ const CLOUD={
   if(!isInitial&&nextHash===this.lastHash)return;
   this.lastHash=nextHash;
   S=validated;
+  if(!this.isAndroid())this.syncPrevHashes(S);
   applySyl(S.syl);
   applyTheme();
   this.hydrated=true;
@@ -1625,7 +1659,7 @@ const CLOUD={
 
   const useBatch=typeof fb.writeBatch==='function';
   const batch=useBatch?fb.writeBatch(AUTH.db):null;
-  const seqOps=[];
+  const stagedOps=[];
   let ops=0;
   const pendingPrev={};
   const newlyCreatedBuckets=[];
@@ -1640,7 +1674,8 @@ const CLOUD={
    }
    if(exists){
     const upd={...acctFields,updatedAt:fb.serverTimestamp()};
-    if(useBatch)batch.update(userRef,upd);else seqOps.push(()=>fb.updateDoc(userRef,upd));
+    if(useBatch)batch.update(userRef,upd);
+    stagedOps.push({label:'users/'+uid,key:'__account',hash:acctHash,createdUser:false,run:()=>fb.updateDoc(userRef,upd)});
    }else{
     const safeEmail=(user.email||'').slice(0,254);
     const safeName=(user.displayName||safeEmail.split('@')[0]||'Student').slice(0,120);
@@ -1654,7 +1689,8 @@ const CLOUD={
      updatedAt:fb.serverTimestamp()
     };
     if(safePhoto)createPayload.photoUrl=safePhoto;
-    if(useBatch)batch.set(userRef,createPayload);else seqOps.push(()=>fb.setDoc(userRef,createPayload));
+    if(useBatch)batch.set(userRef,createPayload);
+    stagedOps.push({label:'users/'+uid,key:'__account',hash:acctHash,createdUser:true,run:()=>fb.setDoc(userRef,createPayload)});
     createdUserDoc=true;
    }
    pendingPrev.__account=acctHash;
@@ -1672,7 +1708,8 @@ const CLOUD={
    }
    if(exists){
     const upd={[fieldName]:fieldVal,updatedAt:fb.serverTimestamp()};
-    if(useBatch)batch.update(ref,upd);else seqOps.push(()=>fb.updateDoc(ref,upd));
+    if(useBatch)batch.update(ref,upd);
+    stagedOps.push({label:'hub_data/'+bucketId,key:bucketId,hash,createdBucket:null,run:()=>fb.updateDoc(ref,upd)});
    }else{
     const createDoc={
      userId:uid,
@@ -1681,7 +1718,8 @@ const CLOUD={
      createdAt:fb.serverTimestamp(),
      updatedAt:fb.serverTimestamp()
     };
-    if(useBatch)batch.set(ref,createDoc);else seqOps.push(()=>fb.setDoc(ref,createDoc));
+    if(useBatch)batch.set(ref,createDoc);
+    stagedOps.push({label:'hub_data/'+bucketId,key:bucketId,hash,createdBucket:bucketId,run:()=>fb.setDoc(ref,createDoc)});
     newlyCreatedBuckets.push(bucketId);
    }
    pendingPrev[bucketId]=hash;
@@ -1702,7 +1740,10 @@ const CLOUD={
   if(ops>0){
    try{
     if(useBatch){await batch.commit()}
-    else{for(const fn of seqOps)await fn()}
+    else{for(const op of stagedOps)await op.run()}
+    if(createdUserDoc)this.userDocExists=true;
+    newlyCreatedBuckets.forEach(b=>this.knownBuckets.add(b));
+    Object.assign(this.prevBuckets,pendingPrev);
    }catch(e){
     if(e?.code==='not-found'&&!forceExistenceCheck){
      this.userDocExists=false;
@@ -1710,11 +1751,25 @@ const CLOUD={
      await this._writeWebFirestore(user,snap,true);
      return;
     }
+    if(useBatch&&stagedOps.length>0){
+     const failed=[];
+     for(const op of stagedOps){
+      try{
+       await op.run();
+       if(op.createdUser)this.userDocExists=true;
+       if(op.createdBucket)this.knownBuckets.add(op.createdBucket);
+       this.prevBuckets[op.key]=op.hash;
+      }catch(opErr){
+       failed.push(op.label+' ('+(opErr?.code||opErr?.message||'error')+')');
+      }
+     }
+     if(failed.length===0)return;
+     const combinedErr=new Error(failed.join('; '));
+     combinedErr.code=e?.code||'write-failed';
+     throw combinedErr;
+    }
     throw e;
    }
-   if(createdUserDoc)this.userDocExists=true;
-   newlyCreatedBuckets.forEach(b=>this.knownBuckets.add(b));
-   Object.assign(this.prevBuckets,pendingPrev);
   }
  },
  async pullLatestWeb(showToast=true){
@@ -2003,6 +2058,14 @@ async function triggerWebGoogleAuth(){
 
 A.glogin=()=>triggerWebGoogleAuth();
 A.gregister=()=>triggerWebGoogleAuth();
+A.retrysave=()=>{
+ if(!AUTH.user||!CLOUD.hydrated){toast('Sign in to save changes.');return}
+ CLOUD.prevBuckets={};
+ CLOUD.userDocExists=false;
+ CLOUD.knownBuckets.clear();
+ saveNow();
+ toast('Retrying Cloud Firestore save…');
+};
 A.syncnow=async()=>{
  if(!AUTH.user||!CLOUD.hydrated){toast('Sign in to sync your account.');return}
  const hasUnsaved=saveT!=null||!!CLOUD.queued||CLOUD.syncCode==='error';
