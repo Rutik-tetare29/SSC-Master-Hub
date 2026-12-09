@@ -30,7 +30,8 @@ class SscHubRepository(
     )
   )
 
-  private val knownExistingBuckets = HashSet<String>()
+  private val knownExistingBuckets: MutableSet<String> =
+    java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap())
 
   private fun requireUserId(): String {
     val uid = auth.currentUser?.uid

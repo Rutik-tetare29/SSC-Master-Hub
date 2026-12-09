@@ -14,7 +14,7 @@ import org.robolectric.annotation.Config
 class HubJsonCodecTest {
 
   @Test
-  fun `parse and reassemble preserves all buckets dotted topic keys and null fields`() {
+  fun `parse and reassemble preserves all buckets dotted topic keys nested byExam isolation and null fields`() {
     val rawJson =
       """
       {
@@ -39,7 +39,12 @@ class HubJsonCodecTest {
             "doneDate": "2026-04-02",
             "notes": "Mastered successive percentage",
             "diff": null,
-            "imp": "High"
+            "imp": null,
+            "byExam": {
+              "cgl": {"diff": "Hard", "imp": "Low"},
+              "chsl": {"diff": "Easy", "imp": "High"},
+              "all": {"diff": "Medium", "imp": "Medium"}
+            }
           }
         },
         "tasks": [{"id": "t1", "title": "Solve 30 Quant PYQs", "done": true}],
@@ -52,7 +57,7 @@ class HubJsonCodecTest {
         "notes": [{"id": "n1", "title": "Trigonometry Sheet", "body": "sin^2+cos^2=1", "pin": true}],
         "customQ": [{"id": "q1", "subj": "qa", "q": "2+2?", "o": ["3", "4", "5", "6"], "a": 1}],
         "bookmarks": ["qa.arithmetic.percentage"],
-        "examEdits": {"cgl": {"date": "2026-09-15"}},
+        "examEdits": {"cgl": {"date": "2026-09-15", "pri": "Very High"}},
         "genDays": {"2026-04-01": true},
         "ach": {"first_topic": "2026-04-01"},
         "ui": {"grp": {"subjects": true, "plan": true, "lib": false}},
@@ -91,10 +96,20 @@ class HubJsonCodecTest {
     val obj = JSONObject(reassembled)
     assertEquals("Aarav", obj.getJSONObject("profile").getString("name"))
     assertEquals(true, obj.getJSONObject("profile").getBoolean("onboarded"))
+
     val pctTopic = obj.getJSONObject("topics").getJSONObject("qa.arithmetic.percentage")
     assertEquals(2, pctTopic.getInt("status"))
     assertTrue(pctTopic.isNull("diff"))
-    assertEquals("High", pctTopic.getString("imp"))
+    assertTrue(pctTopic.isNull("imp"))
+
+    val byExam = pctTopic.getJSONObject("byExam")
+    assertEquals("Hard", byExam.getJSONObject("cgl").getString("diff"))
+    assertEquals("Low", byExam.getJSONObject("cgl").getString("imp"))
+    assertEquals("Easy", byExam.getJSONObject("chsl").getString("diff"))
+    assertEquals("High", byExam.getJSONObject("chsl").getString("imp"))
+    assertEquals("Medium", byExam.getJSONObject("all").getString("diff"))
+    assertEquals("Medium", byExam.getJSONObject("all").getString("imp"))
+
     assertEquals(154.5, obj.getJSONArray("mocks").getJSONObject(0).getDouble("score"), 0.001)
     assertEquals("Trigonometry Sheet", obj.getJSONArray("notes").getJSONObject(0).getString("title"))
   }
@@ -107,5 +122,16 @@ class HubJsonCodecTest {
     assertEquals("Priya Sharma", obj.getJSONObject("profile").getString("name"))
     assertEquals(0, obj.getJSONArray("tasks").length())
     assertEquals(0, obj.getJSONObject("topics").length())
+  }
+
+  @Test
+  fun `parseStateJson clamps schema version and handles missing optional buckets`() {
+    val parsed = HubJsonCodec.parseStateJson("""{"v": 99, "bookmarks": ["b0", "", "b1"]}""")
+    assertEquals(10L, parsed.schemaVersion)
+    assertEquals(listOf("b0", "b1"), parsed.bookmarks)
+    assertTrue(parsed.topicsEntries.isEmpty())
+    for (bucket in HubJsonCodec.ARRAY_BUCKETS) {
+      assertEquals(0, parsed.arrayBuckets[bucket]?.size)
+    }
   }
 }

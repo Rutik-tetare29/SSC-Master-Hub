@@ -223,7 +223,61 @@ html.android-host .top{top:0!important;backdrop-filter:none!important;-webkit-ba
 .mbox .row.mt{gap:8px}
 .mbox .btn{min-height:42px}
 .focus{z-index:98;width:100%;height:100%;overflow-y:auto}
-.toast{z-index:110}
+.toast{z-index:130}
+/* Priority & Difficulty selectors + mobile anti-overlap compatibility fixes */
+select.priosel,select.diffsel{border:1px solid color-mix(in srgb,var(--bd) 80%,transparent);font-size:12px;font-weight:600;border-radius:99px;padding:4px 10px;cursor:pointer;max-width:100%}
+.df-easy{background:#DCFCE7;color:#166534;border-color:#86EFAC!important}
+.df-med{background:#FEF3C7;color:#92400E;border-color:#FCD34D!important}
+.df-hard{background:#FEE2E2;color:#991B1B;border-color:#FCA5A5!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .df-easy{background:rgba(34,197,94,.22);color:#86EFAC;border-color:rgba(34,197,94,.55)!important}:root:not([data-theme="light"]) .df-med{background:rgba(245,158,11,.24);color:#FDE68A;border-color:rgba(245,158,11,.55)!important}:root:not([data-theme="light"]) .df-hard{background:rgba(239,68,68,.26);color:#FCA5A5;border-color:rgba(239,68,68,.6)!important}}
+:root[data-theme="dark"] .df-easy{background:rgba(34,197,94,.22);color:#86EFAC;border-color:rgba(34,197,94,.55)!important}
+:root[data-theme="dark"] .df-med{background:rgba(245,158,11,.24);color:#FDE68A;border-color:rgba(245,158,11,.55)!important}
+:root[data-theme="dark"] .df-hard{background:rgba(239,68,68,.26);color:#FCA5A5;border-color:rgba(239,68,68,.6)!important}
+.pr-hi{background:color-mix(in srgb,var(--s7) 18%,var(--card));color:var(--tx);border-color:color-mix(in srgb,var(--s7) 52%,var(--bd))!important}
+.pr-md{background:color-mix(in srgb,var(--s1) 16%,var(--card));color:var(--tx);border-color:color-mix(in srgb,var(--s1) 42%,var(--bd))!important}
+.pr-lo{background:var(--soft);color:var(--mut)}
+.subj-card{cursor:pointer;text-align:left;transition:transform .12s ease,border-color .15s ease,background .15s ease}
+.subj-card:hover{background:var(--soft);border-color:var(--sec)}
+.subj-card:active{transform:scale(.98)}
+.subj-card.on{border-color:var(--pri);background:var(--mint)}
+.subj-card .sc-hd{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.subj-card .sc-ar{color:var(--mut);font-size:15px;line-height:1}
+details.acc,h3[id^="gksec_"]{scroll-margin-top:74px}
+details.acc>summary{flex-wrap:wrap;gap:6px 10px;line-height:1.35}
+details.acc>summary .acc-title{flex:1 1 160px;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+details.acc>summary .acc-meta{display:inline-flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0;max-width:100%}
+.trow .nm{overflow-wrap:anywhere;word-break:break-word;line-height:1.38}
+.trow>.row{justify-content:flex-end;gap:6px;min-width:0}
+.sc{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.sc>.tbl{display:table;width:100%;overflow-x:visible}
+.tbl.wide{min-width:860px}
+.tbl td,.tbl th{overflow-wrap:anywhere}
+@media (pointer:coarse){
+ select.stsel,select.priosel,select.diffsel{min-height:34px;font-size:12.5px;padding:5px 10px}
+}
+@media (max-width:980px){
+ select.stsel,select.priosel,select.diffsel{font-size:12.5px;padding:5px 10px;min-height:34px}
+}
+@media (max-width:720px){
+ .trow{grid-template-columns:minmax(0,1fr);align-items:stretch;gap:8px;padding:11px 0}
+ .trow>.row{justify-content:flex-start;flex-wrap:wrap;width:100%}
+ .trow .nm label.row{align-items:flex-start;flex-wrap:nowrap}
+ .trow .nm label.row input[type=checkbox]{margin-top:2px;flex:none}
+ .trow .nm label.row span{min-width:0;overflow-wrap:anywhere}
+ details.acc>.inner{padding:4px 12px 12px}
+ details.acc>summary{padding:11px 12px}
+ .frm{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+ .ph label.f,.card .row>label.f{width:100%;min-width:0!important;flex:1 1 100%}
+}
+@media (max-width:620px){
+ .g2,.g3{grid-template-columns:minmax(0,1fr)}
+ .g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .stat{padding:13px}
+ .stat b{font-size:21px}
+}
+@media (max-width:340px){
+ .g4{grid-template-columns:minmax(0,1fr)}
+}
 </style>
 <meta name="claude:viewport-fit-sides" content="cover">
 <div id="root"></div><script>
@@ -461,8 +515,13 @@ function validate(o){
  const d=DEF();const out={...d,...o,profile:{...d.profile,...(o.profile||{})}};
  ['tasks','sessions','attempts','errors','mocks','revs','ca','notes','customQ','bookmarks'].forEach(k=>{if(!Array.isArray(out[k]))throw new Error('Field "'+k+'" must be a list.')});
  ['topics','examEdits','genDays','ach','ui','qstat','syl'].forEach(k=>{if(!out[k]||typeof out[k]!=='object'||Array.isArray(out[k]))out[k]=d[k]});
- if(!Array.isArray(out.profile.exams)||!out.profile.exams.every(x=>EXAMS[x]))out.profile.exams=['cgl'];
+ if(!Array.isArray(out.profile.exams)||!out.profile.exams.length||!out.profile.exams.every(x=>EXAMS[x]))out.profile.exams=['cgl'];
  if(!EXAMS[out.profile.active])out.profile.active=out.profile.exams[0];
+ if(!Array.isArray(out.profile.schedule))out.profile.schedule=[];
+ if(!out.profile.weights||typeof out.profile.weights!=='object'||Array.isArray(out.profile.weights))out.profile.weights={...d.profile.weights};
+ else{const w={};Object.keys(d.profile.weights).forEach(k=>{const v=+out.profile.weights[k];w[k]=Number.isFinite(v)?clamp(v,0,100):d.profile.weights[k]});out.profile.weights=sum(Object.values(w))>0?w:{...d.profile.weights}}
+ const hrs=+out.profile.hours;out.profile.hours=Number.isFinite(hrs)&&hrs>=1&&hrs<=12?hrs:d.profile.hours;
+ const dg=+out.profile.dailyGoal;out.profile.dailyGoal=Number.isFinite(dg)&&dg>=0.5&&dg<=12?dg:d.profile.dailyGoal;
  if(!out.syl.ov||typeof out.syl.ov!=='object')out.syl.ov={};if(!Array.isArray(out.syl.add))out.syl.add=[];
  if(!out.ui.grp||typeof out.ui.grp!=='object')out.ui.grp=d.ui.grp;
  if(!Array.isArray(out.profile.intervals)||!out.profile.intervals.length)out.profile.intervals=d.profile.intervals;
@@ -474,12 +533,25 @@ function save(){clearTimeout(saveT);if(!AUTH.user||!CLOUD.hydrated)return;saveT=
 function saveNow(){clearTimeout(saveT);if(!AUTH.user||!CLOUD.hydrated)return;CLOUD.persist(S,true)}
 window.addEventListener('pagehide',()=>{if(AUTH.user&&CLOUD.hydrated)saveNow()});
 /* ---- topics ---- */
-const tpDef=()=>({status:0,studyDate:'',doneDate:'',notes:'',diff:null,imp:null});
-const tp=id=>Object.assign(tpDef(),S.topics[id]||{});
-const diffOf=t=>tp(t.id).diff||t.diff;
-const impOf=t=>tp(t.id).imp||t.imp;
-function setTp(id,patch){
- const cur=tp(id);const nx={...cur,...patch};
+const normScope=sc=>(sc&&EXAMS[sc])?sc:'all';
+const scopeLabel=sc=>{const k=normScope(sc);return k==='all'?'All exams':EXAMS[k].n};
+const tpDef=()=>({status:0,studyDate:'',doneDate:'',notes:'',diff:null,imp:null,byExam:{}});
+const tp=id=>{const raw=S.topics[id]||{};return Object.assign(tpDef(),raw,{byExam:(raw.byExam&&typeof raw.byExam==='object'&&!Array.isArray(raw.byExam))?raw.byExam:{}})};
+const diffOf=(t,sc)=>{const k=normScope(sc),r=tp(t.id),bx=r.byExam[k];if(bx&&bx.diff)return bx.diff;return k==='all'?(r.diff||t.diff):t.diff};
+const impOf=(t,sc)=>{const k=normScope(sc),r=tp(t.id),bx=r.byExam[k];if(bx&&bx.imp)return bx.imp;return k==='all'?(r.imp||t.imp):t.imp};
+function setTp(id,patch,sc){
+ const cur=tp(id);
+ const nx={...cur,byExam:{...cur.byExam}};
+ if(patch.diff!==undefined||patch.imp!==undefined){
+  const k=normScope(sc);
+  const prev=(cur.byExam&&cur.byExam[k]&&typeof cur.byExam[k]==='object')?cur.byExam[k]:{};
+  const upd={...prev};
+  if(patch.diff!==undefined)upd.diff=patch.diff;
+  if(patch.imp!==undefined)upd.imp=patch.imp;
+  nx.byExam[k]=upd;
+ }
+ const rest={...patch};delete rest.diff;delete rest.imp;
+ Object.assign(nx,rest);
  if(patch.status!==undefined){
   const st=+patch.status;nx.status=st;
   if(st>0&&!nx.studyDate)nx.studyDate=today();
@@ -554,7 +626,8 @@ function nextTopic(sj){
  const ts=subjTopics(sj);
  const prog=ts.find(t=>[1,3,4].includes(tp(t.id).status));if(prog)return prog;
  const pool=ts.filter(t=>tp(t.id).status===0);
- return pool.find(t=>impOf(t)==='High')||pool[0]||null;
+ const act=S.profile.active;
+ return pool.find(t=>impOf(t,act)==='High')||pool[0]||null;
 }
 function genTasks(k,force){
  if(!force&&(S.genDays[k]||S.tasks.some(t=>t.date===k)))return 0;
@@ -644,10 +717,10 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('[data-a]');
  if(!e.target.closest('.search'))sres(false);
  if(!e.target.closest('.qmenu')&&!e.target.closest('[data-a="qmenu"]')){const m=$('#qm');if(m)m.hidden=true}
- if(!el)return;const fn=A[el.dataset.a];if(fn){if(el.tagName==='A'&&!el.getAttribute('href'))e.preventDefault();fn(el.dataset.p,el,e)}});
+ if(!el)return;const fn=A[el.dataset.a];if(fn){if(el.tagName==='A'){const h=el.getAttribute('href');if(!h||h==='#')e.preventDefault()}fn(el.dataset.p,el,e)}});
 document.addEventListener('change',e=>{const el=e.target.closest('[data-c]');if(el&&C[el.dataset.c])C[el.dataset.c](el.value,el,el.dataset.p,el.checked)});
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');if(f){e.preventDefault();F[f.dataset.f](Object.fromEntries(new FormData(f)),f)}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal'))closeModal();else sres(false)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal'))closeModal();else sres(false)}else if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.getAttribute&&e.target.getAttribute('role')==='button'&&e.target.dataset&&e.target.dataset.a&&A[e.target.dataset.a]){e.preventDefault();A[e.target.dataset.a](e.target.dataset.p,e.target,e)}});
 function toast(m){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 let cfmCb=null;
 function modal(html,w){closeModal();const d=document.createElement('div');d.className='modal';d.id='modal';d.innerHTML=`<div class="mbox" role="dialog" aria-modal="true"${w?` style="max-width:${w}px"`:''}>${html}</div>`;d.addEventListener('mousedown',e=>{if(e.target===d)closeModal()});document.body.appendChild(d);const isTouch=(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)||CLOUD.isAndroid();const f=d.querySelector('input:not([type="hidden"]),select,textarea');if(f&&!isTouch)setTimeout(()=>f.focus(),30)}
@@ -673,6 +746,9 @@ A.go=p=>go(p);
 window.addEventListener('hashchange',()=>{if(_navHashLock)return;const h=location.hash.slice(1);const target=PAGES[h]?h:'home';if(!AUTH.user){AUTH.pendingRoute=target;renderWelcome();return}route=target;closeSide();render(true)});
 window.__sscNavigateBack=()=>{
  if($('#modal')){closeModal();return 'handled'}
+ if($('#ob')&&OB.step>0){A.obback();return 'handled'}
+ if($('#mk')){if(M&&!M.fin)A.mksubmit();else $('#mk').remove();return 'handled'}
+ if($('#qz')){if(Q&&Q.fin)A.qzclose();else if(Q)A.qzquit();else $('#qz').remove();return 'handled'}
  if($('#focus')){A.fclose();return 'handled'}
  const qm=$('#qm');if(qm&&!qm.hidden){qm.hidden=true;return 'handled'}
  const s=$('#side');if(s&&s.classList.contains('open')){closeSide();return 'handled'}
@@ -723,15 +799,15 @@ function gsearch(q){
  TOPICS.forEach(t=>{if(out.length<40&&(t.name.toLowerCase().includes(q)||t.ch.toLowerCase().includes(q)))out.push(['Topic',t.name,SUBJ[t.subj].s+' · '+t.ch,'topic:'+t.id])});
  S.notes.forEach(n=>{if((n.title+' '+n.body).toLowerCase().includes(q))out.push(['Note',n.title,n.kind,'note:'+n.id])});
  S.ca.forEach(c=>{if((c.text+' '+c.cat).toLowerCase().includes(q))out.push(['Current affairs',c.text.slice(0,70),fmtD(c.date)+' · '+c.cat,'ca:'+c.id])});
- Object.entries(FORM).forEach(([k,v])=>v.forEach(f=>{if(f.toLowerCase().includes(q))out.push(['Formula',f.slice(0,80),k,'formula:'+q])}));
- Object.entries(SHORT).forEach(([k,v])=>v.forEach(f=>{if(f.toLowerCase().includes(q))out.push(['Shortcut',f.slice(0,80),k,'formula:'+q])}));
- allQ().forEach(x=>{if(out.length<80&&x.q.toLowerCase().includes(q))out.push(['Question',x.q.slice(0,80),SUBJ[x.subj].s+' · '+x.topic,'q:'+x.id])});
+ Object.entries(FORM).forEach(([k,v])=>v.forEach(f=>{if(f.toLowerCase().includes(q))out.push(['Formula',f.slice(0,80),k,'formula:Quant formulas|'+q])}));
+ Object.entries(SHORT).forEach(([k,v])=>v.forEach(f=>{if(f.toLowerCase().includes(q))out.push(['Shortcut',f.slice(0,80),k,'formula:'+k+'|'+q])}));
+ allQ().forEach(x=>{if(out.length<80&&x.q.toLowerCase().includes(q))out.push(['Question',x.q.slice(0,80),(SUBJ[x.subj]?SUBJ[x.subj].s:x.subj)+' · '+x.topic,'q:'+x.id])});
  r.innerHTML=out.length?out.slice(0,14).map(o=>`<button data-a="sgo" data-p="${esc(o[3])}"><b>${esc(o[1])}</b><small>${o[0]} · ${esc(o[2])}</small></button>`).join(''):'<div class="mut" style="padding:14px">No matches.</div>';r.hidden=false}
 A.sgo=p=>{sres(false);const i=p.indexOf(':'),k=p.slice(0,i),v=p.slice(i+1);$('#gs').value='';
- if(k==='topic')A.topic(v);else if(k==='note'){UI.q=v;go('notes')}else if(k==='ca')go('current');else if(k==='formula'){UI.fq=v;UI.tab.formulas=null;go('formulas')}else if(k==='q'){UI.tab.practice='bank';go('practice')}};
+ if(k==='topic')A.topic(v);else if(k==='note'){UI.q=v;go('notes')}else if(k==='ca')go('current');else if(k==='formula'){const barIdx=v.indexOf('|');if(barIdx>=0){UI.tab.formulas=v.slice(0,barIdx);UI.fq=v.slice(barIdx+1)}else{UI.fq=v;UI.tab.formulas=null}go('formulas')}else if(k==='q'){UI.tab.practice='bank';go('practice')}};
 /* focus timer */
 let FT=null;let fsel={min:25,brk:5,label:'Focus'};
-function ftLeft(){return FT?Math.max(0,Math.round(((FT.paused?FT.pausedLeft:FT.end-Date.now()))/1000)):0}
+function ftLeft(){return FT?Math.max(0,FT.paused?FT.pausedLeft:Math.round((FT.end-Date.now())/1000)):0}
 const mmss=s=>pad(Math.floor(s/60))+':'+pad(s%60);
 function focusHTML(){
  const tk=S.tasks.filter(t=>t.date===today()&&!t.done);
@@ -760,13 +836,13 @@ let OB={step:0,name:'',exams:['cgl'],hours:4,level:'Beginner',start:'07:00'};
 function obHTML(){
  const dots=[0,1,2].map(i=>`<i style="width:${i===OB.step?26:8}px;height:8px;border-radius:9px;background:${i<=OB.step?'var(--pri)':'var(--bd)'};transition:width .3s"></i>`).join('');
  let body='';
- if(OB.step===0)body=`<h1>Welcome to your SSC preparation hub</h1><p class="mut mt">A planner, tracker, mock test centre and revision system in one place. Everything saves in this browser, and you can export a backup any time.</p>
+ if(OB.step===0)body=`<h1>Welcome to your SSC preparation hub</h1><p class="mut mt">A planner, tracker, mock test centre and revision system in one place. Everything syncs automatically to your account, and you can export a backup any time.</p>
  <label class="f mt">Your name (optional)<input id="obn" value="${esc(OB.name)}" maxlength="40" placeholder="e.g. Aarav"></label><h3 class="mt">Which SSC exams are you preparing for?</h3><div class="grid g2 mt" style="gap:10px">${EXIDS.map(e=>`<label class="card flat" style="cursor:pointer;display:flex;gap:10px;align-items:flex-start;padding:12px"><input type="checkbox" data-c="obex" data-p="${e}" ${OB.exams.includes(e)?'checked':''}><span><b>${EXAMS[e].n}</b><span class="sm mut" style="display:block">${EXAMS[e].full}</span></span></label>`).join('')}</div>`;
  if(OB.step===1)body=`<h1>How much time can you study?</h1><p class="mut mt">You can change all of this later in Settings.</p><div class="frm mt"><label class="f">Daily study hours<input id="obh" type="number" min="1" max="12" step="0.5" value="${OB.hours}"></label><label class="f">Daily start time<input id="obs" type="time" value="${OB.start}"></label></div>
  <h3 class="mt">Where are you now?</h3><div class="grid g3 mt" style="gap:10px">${[['Beginner','Starting from the fundamentals'],['Intermediate','Know the basics, need practice'],['Advanced','Revising and taking mocks']].map(([l,d])=>`<button class="card flat" data-a="oblv" data-p="${l}" style="text-align:left;cursor:pointer;${OB.level===l?'border-color:var(--pri);background:var(--mint)':''}"><b>${l}</b><span class="sm mut" style="display:block">${d}</span></button>`).join('')}</div>`;
  if(OB.step===2){const sc=buildSchedule(OB.hours,OB.level,OB.exams);const n=new Set(OB.exams.flatMap(e=>examTopics(e).map(t=>t.id))).size;
  body=`<h1>Your starting plan</h1><p class="mut mt">${hm(OB.hours*60)} a day, built from your exams. ${n} syllabus topics will be loaded. You can edit the schedule in Settings.</p><div class="card flat mt">${sc.map(s=>`<div class="row" style="padding:7px 0;border-top:1px solid var(--bd)"><span class="b">${esc(SLAB[s.subj])}</span><span class="sp"></span><span class="mut">${s.min} min</span></div>`).join('')}</div>`}
- return `<div class="modal" style="background:var(--bg);overflow:auto;z-index:70"><div style="max-width:640px;width:100%;padding:20px 0"><div class="brand"><div class="logo">S</div><div><b>SSC Master Hub</b><span>Preparation ${esc(S.profile.year)}</span></div></div><div class="card" style="padding:26px">${body}<div class="row mt" style="margin-top:24px"><div class="row" style="gap:5px">${dots}</div><span class="sp"></span>${OB.step>0?'<button class="btn" data-a="obback">Back</button>':''}<button class="btn pri" data-a="obnext">${OB.step===2?'Open my dashboard':'Continue'}</button></div></div></div></div>`}
+ return `<div class="modal" style="background:var(--bg);overflow:auto;z-index:96"><div style="max-width:640px;width:100%;padding:20px 0"><div class="brand"><div class="logo">S</div><div><b>SSC Master Hub</b><span>Preparation ${esc(S.profile.year)}</span></div></div><div class="card" style="padding:26px">${body}<div class="row mt" style="margin-top:24px"><div class="row" style="gap:5px">${dots}</div><span class="sp"></span>${OB.step>0?'<button class="btn" data-a="obback">Back</button>':''}<button class="btn pri" data-a="obnext">${OB.step===2?'Open my dashboard':'Continue'}</button></div></div></div></div>`}
 function obMount(){let e=$('#ob');if(!e){e=document.createElement('div');e.id='ob';document.body.appendChild(e)}e.innerHTML=obHTML()}
 C.obex=(v,el,p,ch)=>{OB.exams=ch?[...new Set([...OB.exams,p])]:OB.exams.filter(x=>x!==p)};
 A.oblv=p=>{OB.level=p;OB.hours=+($('#obh')&&$('#obh').value)||OB.hours;obMount()};
@@ -783,13 +859,21 @@ const exm=e=>Object.assign({},EXAMS[e],S.examEdits[e]||{});
 function allQ(){return QB.map((q,i)=>({id:'b'+i,subj:q[0],topic:q[1],diff:q[2],q:q[3],o:q[4],a:q[5],exp:q[6],src:'Original'})).concat(S.customQ.map(q=>({...q,src:q.src||'Custom'})))}
 const greet=()=>{const h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'};
 const stSel=(id,v)=>`<select class="stsel st${v}" data-c="tst" data-p="${id}" aria-label="Learning status">${STATUS.map((s,i)=>`<option value="${i}"${i===v?' selected':''}>${s}</option>`).join('')}</select>`;
+const diffCls=v=>v==='Hard'?'df-hard':v==='Easy'?'df-easy':'df-med';
+const diffSel=(id,v,sc)=>`<select class="stsel diffsel ${diffCls(v)}" data-c="tdiff" data-p="${id}|${normScope(sc)}" aria-label="Topic difficulty">${['Easy','Medium','Hard'].map(d=>`<option value="${d}"${d===v?' selected':''}>${d}</option>`).join('')}</select>`;
+const prioCls=v=>v==='Very High'||v==='High'?'pr-hi':v==='Low'?'pr-lo':'pr-md';
+const impSel=(id,v,sc)=>`<select class="stsel priosel ${prioCls(v)}" data-c="timp" data-p="${id}|${normScope(sc)}" aria-label="Topic priority">${['High','Medium','Low'].map(p=>`<option value="${p}"${p===v?' selected':''}>Priority: ${p}</option>`).join('')}</select>`;
+const tPrioSel=(id,v)=>`<select class="stsel priosel ${prioCls(v)}" data-c="tprio" data-p="${id}" aria-label="Task priority">${['High','Medium','Low'].map(p=>`<option value="${p}"${p===v?' selected':''}>${p} priority</option>`).join('')}</select>`;
 C.tst=(v,el,p)=>{setTp(p,{status:+v});if(+v>=2&&S.revs.some(r=>r.tid===p&&!r.done))toast('Revisions scheduled for this topic.');render()};
+C.tdiff=(v,el,p)=>{const[id,sc]=String(p||'').split('|');if(!TMAP[id])return;setTp(id,{diff:v},sc);toast('Difficulty ('+scopeLabel(sc)+') set to '+v+'.');render()};
+C.timp=(v,el,p)=>{const[id,sc]=String(p||'').split('|');if(!TMAP[id])return;setTp(id,{imp:v},sc);toast('Priority ('+scopeLabel(sc)+') set to '+v+'.');render()};
+C.tprio=(v,el,p)=>{const t=S.tasks.find(x=>x.id===p);if(!t)return;t.prio=v;save();toast('Task priority updated to '+v+'.');render()};
 C.taskdone=(v,el,p,ch)=>{setTaskDone(p,ch);render()};
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.id){UI.open=UI.open||{};UI.open[d.dataset.id]=d.open}},true);
 const isOpen=id=>!!(UI.open&&UI.open[id]);
 function taskRow(t,full){
  const miss=t.date<today()&&!t.done;
- return `<div class="trow"><label class="row nm" style="gap:10px;cursor:pointer"><input type="checkbox" data-c="taskdone" data-p="${t.id}" ${t.done?'checked':''} aria-label="Mark done"><span style="${t.done?'text-decoration:line-through;color:var(--mut)':''}">${esc(t.title)}</span></label><span class="row" style="gap:6px">${chip(SUBJ[t.subj]?SUBJ[t.subj].s:'Revision','')}${t.prio==='High'?chip('High','a'):''}${miss?chip('Missed','e'):''}<span class="sm mut">${t.start}–${t.end}</span>${full?`<button class="btn s ic" data-a="taskForm" data-p="${t.id}" aria-label="Edit">${ico('edit')}</button>`:''}</span></div>`}
+ return `<div class="trow"><label class="row nm" style="gap:10px;cursor:pointer"><input type="checkbox" data-c="taskdone" data-p="${t.id}" ${t.done?'checked':''} aria-label="Mark done"><span style="${t.done?'text-decoration:line-through;color:var(--mut)':''}">${esc(t.title)}</span></label><span class="row" style="gap:6px">${chip(SUBJ[t.subj]?SUBJ[t.subj].s:'Revision','')}${tPrioSel(t.id,t.prio||'Medium')}${miss?chip('Missed','e'):''}<span class="sm mut">${t.start}–${t.end}</span>${full?`<button type="button" class="btn s ic" data-a="taskForm" data-p="${t.id}" aria-label="Edit">${ico('edit')}</button>`:''}</span></div>`}
 PAGES.home=()=>{
  const p=S.profile,k=today();if(p.onboarded&&p.autoPlan)genTasks(k);
  const tasks=S.tasks.filter(t=>t.date===k).sort((a,b)=>a.start.localeCompare(b.start));
@@ -813,67 +897,90 @@ PAGES.home=()=>{
 A.gen=()=>{const n=genTasks(today(),true);if(!n&&!S.profile.schedule.length)toast('Add sessions to your schedule first.');render()};
 A.recgo=p=>{const[g,a]=p.split('|');if(g==='topic')A.topic(a);else if(g==='focus')A.focus();else go(g)};
 /* ---- topic modal ---- */
-A.topic=id=>{
- const t=TMAP[id];if(!t)return;const r=tp(id),a=attOf(id),rv=S.revs.filter(x=>x.tid===id).sort((x,y)=>x.n-y.n);
- modal(`<div class="row"><div><h2>${esc(t.name)}</h2><div class="sm mut">${esc(SUBJ[t.subj].s)} · ${esc(t.ch)}</div></div><span class="sp"></span><button class="btn s ic" data-a="mclose" aria-label="Close">${ico('x')}</button></div>
- <form data-f="topicsave" class="mt"><input type="hidden" name="id" value="${id}"><div class="frm"><label class="f">Learning status<select name="status">${STATUS.map((s,i)=>`<option value="${i}"${i===r.status?' selected':''}>${s}</option>`).join('')}</select></label>
- <label class="f">Difficulty<select name="diff">${opts(['Easy','Medium','Hard'],diffOf(t))}</select></label><label class="f">Importance<select name="imp">${opts(['Low','Medium','High'],impOf(t))}</select></label>
+A.topic=arg=>{
+ const parts=String(arg||'').split('|');const id=parts[0];const t=TMAP[id];if(!t)return;
+ const rawSc=parts[1]||(UI.sx&&EXAMS[UI.sx]&&EXAMS[UI.sx].subj.includes(t.subj)?UI.sx:'all');
+ const sc=normScope(rawSc);const r=tp(id),a=attOf(id),rv=S.revs.filter(x=>x.tid===id).sort((x,y)=>x.n-y.n);
+ modal(`<div class="row"><div><h2>${esc(t.name)}</h2><div class="sm mut">${esc(SUBJ[t.subj].s)} · ${esc(t.ch)} · ${chip(scopeLabel(sc),'b')}</div></div><span class="sp"></span><button class="btn s ic" data-a="mclose" aria-label="Close">${ico('x')}</button></div>
+ <form data-f="topicsave" class="mt"><input type="hidden" name="id" value="${id}"><input type="hidden" name="scope" value="${sc}"><div class="frm"><label class="f">Learning status<select name="status">${STATUS.map((s,i)=>`<option value="${i}"${i===r.status?' selected':''}>${s}</option>`).join('')}</select></label>
+ <label class="f">Difficulty (${esc(scopeLabel(sc))})<select name="diff">${opts(['Easy','Medium','Hard'],diffOf(t,sc))}</select></label><label class="f">Priority (${esc(scopeLabel(sc))})<select name="imp">${opts(['Low','Medium','High'],impOf(t,sc))}</select></label>
  <label class="f">Study date<input type="date" name="studyDate" value="${r.studyDate}"></label><label class="f">Completion date<input type="date" name="doneDate" value="${r.doneDate}"></label></div>
  <div class="grid g4 mt" style="gap:10px;grid-template-columns:repeat(auto-fit,minmax(100px,1fr))"><div class="stat"><b>${a.n}</b><span>Attempted</span></div><div class="stat"><b>${a.c}</b><span>Correct</span></div><div class="stat"><b>${a.n-a.c}</b><span>Incorrect</span></div><div class="stat"><b>${a.n?pct(a.c/a.n)+'%':'—'}</b><span>Accuracy</span></div><div class="stat"><b>${hm(a.sec/60)||'0m'}</b><span>Practice time</span></div></div>
- <h3 class="mt">Log practice for this topic</h3><div class="row mt"><input id="lpn" type="number" min="1" placeholder="Questions" style="width:110px"><input id="lpc" type="number" min="0" placeholder="Correct" style="width:100px"><input id="lpm" type="number" min="0" placeholder="Minutes" style="width:100px"><button type="button" class="btn" data-a="tplog" data-p="${id}">Add</button></div>
+ <h3 class="mt">Log practice for this topic</h3><div class="row mt"><input id="lpn" type="number" min="1" placeholder="Questions" style="flex:1 1 92px;min-width:84px"><input id="lpc" type="number" min="0" placeholder="Correct" style="flex:1 1 84px;min-width:80px"><input id="lpm" type="number" min="0" placeholder="Minutes" style="flex:1 1 84px;min-width:80px"><button type="button" class="btn" data-a="tplog" data-p="${id}|${sc}">Add</button></div>
  <h3 class="mt">Revisions</h3>${rv.length?`<div class="row mt">${rv.map(x=>`<label class="chip ${x.done?'':x.due<today()?'e':'g'}" style="cursor:pointer"><input type="checkbox" data-c="revdone" data-p="${x.id}" ${x.done?'checked':''}> R${x.n} · ${fmtD(x.due)}</label>`).join('')}</div>`:'<p class="sm mut mt">Revisions are scheduled automatically when you reach "Concepts Completed".</p>'}
  <label class="f mt">Personal notes<textarea name="notes" placeholder="Key points, tricks, mistakes to avoid…">${esc(r.notes)}</textarea></label>
- <div class="row mt"><button type="button" class="btn" data-a="tpq" data-p="${id}">Quiz this topic</button><span class="sp"></span><button type="button" class="btn" data-a="mclose">Cancel</button><button class="btn pri">Save</button></div></form>`,680)};
+ <div class="row mt"><button type="button" class="btn" data-a="tpq" data-p="${id}">Quiz this topic</button><button type="button" class="btn" data-a="tpedit" data-p="${id}|${sc}">Rename</button><span class="sp"></span><button type="button" class="btn" data-a="mclose">Cancel</button><button class="btn pri">Save</button></div></form>`,680)};
 F.topicsave=d=>{
  const old=tp(d.id);const patch={diff:d.diff,imp:d.imp,notes:d.notes,studyDate:d.studyDate,doneDate:d.doneDate};
  if(d.studyDate&&d.doneDate&&d.doneDate<d.studyDate){toast('Completion date cannot be before the study date.');return}
  const st=+d.status;if(st!==old.status){patch.status=st}
- setTp(d.id,patch);if(d.doneDate&&st>=2&&!S.revs.some(r=>r.tid===d.id))scheduleRevs(d.id,d.doneDate);closeModal();toast('Topic saved.');render()};
-A.tplog=id=>{const n=+$('#lpn').value,c=+$('#lpc').value||0,m=+$('#lpm').value||0;if(!(n>0)||c>n||c<0){toast('Check the numbers: correct answers cannot exceed questions.');return}logPractice({tid:id,n,c,sec:m*60});toast('Practice logged.');A.topic(id);render()};
+ setTp(d.id,patch,d.scope);if(d.doneDate&&st>=2&&!S.revs.some(r=>r.tid===d.id))scheduleRevs(d.id,d.doneDate);closeModal();toast('Topic saved ('+scopeLabel(d.scope)+').');render()};
+A.tplog=arg=>{const[id,sc]=String(arg||'').split('|');const n=+$('#lpn').value,c=+$('#lpc').value||0,m=+$('#lpm').value||0;if(!(n>0)||c>n||c<0){toast('Check the numbers: correct answers cannot exceed questions.');return}logPractice({tid:id,n,c,sec:m*60});toast('Practice logged.');A.topic(sc?id+'|'+sc:id);render()};
 C.revdone=(v,el,p,ch)=>{const r=S.revs.find(x=>x.id===p);if(r){r.done=ch?today():'';save();render()}};
 A.tpq=id=>{closeModal();startQuiz({tid:id})};
 /* ---- filters + topic lists ---- */
-UI.f={q:'',status:'',diff:'',imp:'',comp:''};
+UI.f={q:'',status:'',diff:'',imp:'',comp:'',subj:''};
 C.fil=(v,el,p)=>{UI.f[p]=v;UI.lim=60;render()};
-function filtBar(showSubj){return `<div class="card flat mb"><div class="frm"><label class="f">Search topic<input type="search" data-c="fil" data-p="q" value="${esc(UI.f.q)}" placeholder="Type and press Enter"></label>
- ${showSubj?`<label class="f">Subject<select data-c="fil" data-p="subj">${subjOpts(UI.f.subj,1)}</select></label>`:''}
+function filtBar(showSubj,allowedSubjs){
+ const sOpts=allowedSubjs?'<option value="">All subjects</option>'+allowedSubjs.map(k=>`<option value="${k}"${k===UI.f.subj?' selected':''}>${esc(SUBJ[k].s)}</option>`).join(''):subjOpts(UI.f.subj,1);
+ return `<div class="card flat mb"><div class="frm"><label class="f">Search topic<input id="filq" type="search" data-c="fil" data-p="q" value="${esc(UI.f.q)}" placeholder="Type topic name…"></label>
+ ${showSubj?`<label class="f">Subject<select data-c="fil" data-p="subj">${sOpts}</select></label>`:''}
  <label class="f">Status<select data-c="fil" data-p="status"><option value="">All</option>${STATUS.map((s,i)=>`<option value="${i}"${String(UI.f.status)===String(i)?' selected':''}>${s}</option>`).join('')}</select></label>
  <label class="f">Difficulty<select data-c="fil" data-p="diff">${opts([['','All'],'Easy','Medium','Hard'],UI.f.diff)}</select></label>
- <label class="f">Importance<select data-c="fil" data-p="imp">${opts([['','All'],'High','Medium','Low'],UI.f.imp)}</select></label>
+ <label class="f">Priority<select data-c="fil" data-p="imp">${opts([['','All'],'High','Medium','Low'],UI.f.imp)}</select></label>
  <label class="f">Chapter completion<select data-c="fil" data-p="comp">${opts([['','Any'],['0','Not started (0%)'],['mid','In progress'],['100','Complete (100%)']],UI.f.comp)}</select></label>
- <button class="btn" data-a="filclr">Clear</button></div></div>`}
-A.filclr=()=>{UI.f={q:'',status:'',diff:'',imp:'',comp:''};render()};
-const passes=t=>{const f=UI.f;return(!f.q||t.name.toLowerCase().includes(f.q.toLowerCase())||t.ch.toLowerCase().includes(f.q.toLowerCase()))&&(f.status===''||tp(t.id).status===+f.status)&&(!f.diff||diffOf(t)===f.diff)&&(!f.imp||impOf(t)===f.imp)&&(!f.subj||t.subj===f.subj)};
-function topicRow(t){const a=attOf(t.id);return `<div class="trow"><div class="nm" data-a="topic" data-p="${t.id}" tabindex="0" role="button">${esc(t.name)}<span class="sm mut"> ${a.n?'· '+pct(a.c/a.n)+'% of '+a.n:''}</span></div><div class="row" style="gap:6px">${chip(diffOf(t),'g')}${impOf(t)==='High'?chip('High','a'):''}${stSel(t.id,tp(t.id).status)}</div></div>`}
-function chapters(ts){
+ <div class="row" style="gap:6px"><button type="button" class="btn pri" data-a="filapply">Apply</button><button type="button" class="btn" data-a="filclr">Clear</button></div></div></div>`}
+A.filapply=()=>{const inp=$('#filq');if(inp)UI.f.q=inp.value||'';UI.lim=60;render()};
+A.filclr=()=>{UI.f={q:'',status:'',diff:'',imp:'',comp:'',subj:''};render()};
+const passes=(t,sc)=>{const f=UI.f;return(!f.q||t.name.toLowerCase().includes(f.q.toLowerCase())||t.ch.toLowerCase().includes(f.q.toLowerCase()))&&(f.status===''||tp(t.id).status===+f.status)&&(!f.diff||diffOf(t,sc)===f.diff)&&(!f.imp||impOf(t,sc)===f.imp)&&(!f.subj||t.subj===f.subj)};
+function topicRow(t,sc){const a=attOf(t.id),k=normScope(sc);return `<div class="trow"><div class="nm" data-a="topic" data-p="${t.id}|${k}" tabindex="0" role="button">${esc(t.name)}<span class="sm mut"> ${a.n?'· '+pct(a.c/a.n)+'% of '+a.n:''}</span></div><div class="row" style="gap:6px">${diffSel(t.id,diffOf(t,k),k)}${impSel(t.id,impOf(t,k),k)}${stSel(t.id,tp(t.id).status)}</div></div>`}
+function chapters(ts,sc){
+ const k=normScope(sc);
  const ch=[];ts.forEach(t=>{let c=ch.find(x=>x.k===t.subj+t.ch);if(!c){c={k:t.subj+t.ch,n:t.ch,sec:t.sec,subj:t.subj,all:[]};ch.push(c)}c.all.push(t)});
  const comp=UI.f.comp;let out='';
  ch.forEach(c=>{const p=progOf(c.all);if(comp==='0'&&p>0)return;if(comp==='100'&&p<.999)return;if(comp==='mid'&&(p===0||p>=.999))return;
-  const rows=c.all.filter(passes);if(!rows.length)return;
-  out+=`<details class="acc" data-id="${c.k}" ${isOpen(c.k)||UI.f.q?'open':''}><summary><span>${esc(c.n)}</span><span class="sp"></span><span class="sm mut">${doneCount(c.all)}/${c.all.length} done</span><span style="width:90px">${bar(p)}</span></summary><div class="inner">${rows.map(topicRow).join('')}</div></details>`});
+  const rows=c.all.filter(t=>passes(t,k));if(!rows.length)return;
+  out+=`<details class="acc" data-id="${c.k}" ${isOpen(c.k)||UI.f.q?'open':''}><summary><span class="acc-title">${esc(c.n)}</span><span class="acc-meta"><span class="sm mut">${doneCount(c.all)}/${c.all.length} done</span><span style="width:76px">${bar(p)}</span></span></summary><div class="inner">${rows.map(t=>topicRow(t,k)).join('')}</div></details>`});
  return out||empty('No topics match these filters','Clear a filter to see more.')}
-function subjHead(title,desc,ts,extra=''){const p=progOf(ts);return `<div class="ph"><div><h1>${title}</h1><p>${desc}</p></div><div class="row">${extra}</div></div><div class="grid g4 mb"><div class="card stat">${ring(p,76)}<span style="display:block;margin-top:6px">Syllabus progress</span></div><div class="card stat"><b>${doneCount(ts)}/${ts.length}</b><span>Topics with concepts completed</span></div><div class="card stat"><b>${masteredCount(ts)}</b><span>Mastered</span></div><div class="card stat">${(()=>{const a=totalAcc(S.attempts.filter(x=>ts.some(t=>t.subj===x.subj)));return `<b>${a.acc!=null?pct(a.acc)+'%':'—'}</b><span>Accuracy over ${a.n} questions</span>`})()}</div></div>`}
-function subjPage(sjs,title,desc,extra=''){const ts=TOPICS.filter(t=>sjs.includes(t.subj));UI.f.subj='';return subjHead(title,desc,ts,`<button class="btn" data-a="sq" data-p="${sjs.join(',')}">Quick quiz</button><button class="btn" data-a="logForm">Log practice</button>${extra}`)+filtBar(sjs.length>1)+chapters(sjs.length>1&&UI.f.subj?ts.filter(t=>t.subj===UI.f.subj):ts)}
+function subjScopeFor(sjs){const allowed=EXIDS.filter(e=>sjs.some(s=>EXAMS[e].subj.includes(s)));const active=(UI.sx&&allowed.includes(UI.sx))?UI.sx:'';return{allowed,active,sc:normScope(active)}}
+function scopeSelectHTML(allowed,active,label='Exam scope (isolated)'){return `<label class="f" style="min-width:170px">${label}<select data-c="sx">${opts([['','All exams'],...allowed.map(e=>[e,EXAMS[e].n])],active)}</select></label>`}
+function subjHead(title,desc,ts,extra=''){const p=progOf(ts);return `<div class="ph"><div><h1>${title}</h1><p>${desc}</p></div><div class="row">${extra}</div></div><div class="grid g4 mb"><div class="card stat">${ring(p,72)}<span style="display:block;margin-top:6px">Syllabus progress</span></div><div class="card stat"><b>${doneCount(ts)}/${ts.length}</b><span>Concepts completed</span></div><div class="card stat"><b>${masteredCount(ts)}</b><span>Mastered</span></div><div class="card stat">${(()=>{const a=totalAcc(S.attempts.filter(x=>ts.some(t=>t.subj===x.subj)));return `<b>${a.acc!=null?pct(a.acc)+'%':'—'}</b><span>Accuracy (${a.n} Q)</span>`})()}</div></div>`}
+function subjPage(sjs,title,desc,extra=''){const ts=TOPICS.filter(t=>sjs.includes(t.subj));if(sjs.length===1||(UI.f.subj&&!sjs.includes(UI.f.subj)))UI.f.subj='';const{allowed,active,sc}=subjScopeFor(sjs);return subjHead(title,desc,ts,`${scopeSelectHTML(allowed,active,'Exam scope')}<button class="btn" data-a="sq" data-p="${sjs.join(',')}">Quick quiz</button><button class="btn" data-a="logForm">Log practice</button>${extra}`)+filtBar(sjs.length>1,sjs.length>1?sjs:null)+chapters(sjs.length>1&&UI.f.subj?ts.filter(t=>t.subj===UI.f.subj):ts,sc)}
 A.sq=p=>startQuiz({subjs:p.split(',')});
 PAGES.quant=()=>subjPage(['qa'],'Quantitative Aptitude','Arithmetic, algebra, geometry, mensuration, trigonometry and data interpretation.','<button class="btn" data-a="go" data-p="formulas">Formula book</button>');
 PAGES.reasoning=()=>subjPage(['reason'],'Reasoning','Verbal, non-verbal and advanced reasoning.');
 PAGES.english=()=>subjPage(['eng'],'English','Grammar, vocabulary, comprehension and advanced practice.');
 PAGES.computer=()=>subjPage(['comp'],'Computer Knowledge','Fundamentals, MS Office, internet and cybersecurity.');
 PAGES.statfin=()=>subjPage(['stat','fin'],'Statistics & Economics','CGL Tier-II modules: Statistics, and Finance & Economics.');
-PAGES.gkgs=()=>{const ts=subjTopics('gk');UI.f.subj='';
- return subjHead('GK & GS','History, geography, polity, economy, science, static GK and current affairs.',ts,`<button class="btn" data-a="sq" data-p="gk">Quick quiz</button><button class="btn" data-a="go" data-p="current">Current affairs</button>`)+
- `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px">${SECS.map(s=>{const x=ts.filter(t=>t.sec===s),p=progOf(x);return `<div class="card" style="padding:14px"><div class="b">${s}</div><div class="sm mut">${doneCount(x)}/${x.length} topics</div><div class="mt">${bar(p)}</div></div>`}).join('')}</div>`+filtBar(false)+SECS.map(s=>{const rows=chapters(ts.filter(t=>t.sec===s));return `<h3 class="mb mt">${s}</h3>`+rows}).join('')};
+PAGES.gkgs=()=>{const ts=subjTopics('gk');UI.f.subj='';const{allowed,active,sc}=subjScopeFor(['gk']);
+ return subjHead('GK & GS','History, geography, polity, economy, science, static GK and current affairs.',ts,`${scopeSelectHTML(allowed,active,'Exam scope')}<button class="btn" data-a="sq" data-p="gk">Quick quiz</button><button class="btn" data-a="go" data-p="current">Current affairs</button>`)+
+ `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px">${SECS.map((s,idx)=>{const x=ts.filter(t=>t.sec===s),p=progOf(x);return `<button type="button" class="card subj-card" data-a="gkjump" data-p="${idx}" style="padding:13px"><div class="sc-hd"><span class="b sm">${s}</span><span class="sc-ar">›</span></div><div class="sm mut">${doneCount(x)}/${x.length} topics</div><div class="mt">${bar(p)}</div></button>`}).join('')}</div>`+filtBar(false)+SECS.map((s,idx)=>{const rows=chapters(ts.filter(t=>t.sec===s),sc);return `<h3 class="mb mt" id="gksec_${idx}">${s}</h3>`+rows}).join('')};
+A.gkjump=idx=>{const s=SECS[+idx];if(!s)return;const first=subjTopics('gk').find(t=>t.sec===s);UI.open=UI.open||{};if(first)UI.open[first.subj+first.ch]=true;render();const el=$('#gksec_'+idx);if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'start'})};
 /* ---- complete syllabus ---- */
 PAGES.syllabus=()=>{
- const tb=tabOf('syllabus','browse'),exf=UI.sx||'';const base=exf?examTopics(exf):TOPICS;
+ const tb=tabOf('syllabus','browse'),exf=UI.sx||'',sc=normScope(exf);const base=exf?examTopics(exf):TOPICS;
  const tabs=`<div class="tabs"><button class="${tb==='browse'?'on':''}" data-a="tab" data-p="syllabus|browse">Browse</button><button class="${tb==='table'?'on':''}" data-a="tab" data-p="syllabus|table">Tracker table</button></div>`;
- const head=`<div class="ph"><div><h1>Complete Syllabus</h1><p>${base.length} topics${exf?' for '+EXAMS[exf].n:' across all subjects'}. Click a topic to open its tracker. To add, edit or remove topics, use Manage Syllabus.</p></div><label class="f" style="min-width:200px">Show syllabus for<select data-c="sx">${opts([['','All exams'],...EXIDS.map(e=>[e,EXAMS[e].n])],exf)}</select></label></div>`;
- const sp=`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px">${Object.keys(SUBJ).filter(s=>base.some(t=>t.subj===s)).map(s=>{const x=base.filter(t=>t.subj===s);return `<div class="card" style="padding:14px"><div class="b sm">${SUBJ[s].s}</div><div class="sm mut">${doneCount(x)}/${x.length} topics</div><div class="mt">${bar(progOf(x))}</div></div>`}).join('')}</div>`;
- if(tb==='table'){const lim=UI.lim||60;const rows=base.filter(passes);
-  return head+tabs+filtBar(true)+`<div class="card"><div class="sc"><table class="tbl"><thead><tr><th>Topic</th><th>Subject</th><th>Chapter</th><th>Diff.</th><th>Imp.</th><th>Status</th><th>Studied</th><th>Completed</th><th>Att.</th><th>Correct</th><th>Wrong</th><th>Acc.</th><th>Time</th><th>Rev.</th></tr></thead><tbody>${rows.slice(0,lim).map(t=>{const a=attOf(t.id),r=tp(t.id),rv=S.revs.filter(x=>x.tid===t.id);return `<tr><td><a href="#" data-a="topic" data-p="${t.id}">${esc(t.name)}</a></td><td>${SUBJ[t.subj].s}</td><td class="sm">${esc(t.ch)}</td><td>${diffOf(t)}</td><td>${impOf(t)}</td><td>${stSel(t.id,r.status)}</td><td>${fmtD(r.studyDate)}</td><td>${fmtD(r.doneDate)}</td><td>${a.n}</td><td>${a.c}</td><td>${a.n-a.c}</td><td>${a.n?pct(a.c/a.n)+'%':'—'}</td><td>${a.sec?hm(a.sec/60):'—'}</td><td>${rv.filter(x=>x.done).length}/${rv.length}</td></tr>`}).join('')}</tbody></table></div>${rows.length>lim?`<div class="row mt"><button class="btn" data-a="more">Show more (${rows.length-lim} left)</button></div>`:''}${!rows.length?empty('No topics match','Clear a filter.'):''}</div>`}
+ const head=`<div class="ph"><div><h1>Complete Syllabus</h1><p>${base.length} topics${exf?' for '+EXAMS[exf].n:' across all subjects'}. Difficulty and Priority changes here apply only to <b>${esc(scopeLabel(sc))}</b>.</p></div><label class="f" style="min-width:200px">Show syllabus for<select data-c="sx">${opts([['','All exams'],...EXIDS.map(e=>[e,EXAMS[e].n])],exf)}</select></label></div>`;
+ const sp=`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px">${Object.keys(SUBJ).filter(s=>base.some(t=>t.subj===s)).map(s=>{const x=base.filter(t=>t.subj===s);const active=UI.f.subj===s;return `<button type="button" class="card subj-card${active?' on':''}" data-a="syljump" data-p="${s}" aria-pressed="${active}" style="padding:13px"><div class="sc-hd"><span class="b sm">${SUBJ[s].s}</span><span class="sc-ar">${active?'✓':'›'}</span></div><div class="sm mut">${doneCount(x)}/${x.length} topics</div><div class="mt">${bar(progOf(x))}</div></button>`}).join('')}</div>`;
+ if(tb==='table'){const lim=UI.lim||60;const rows=base.filter(t=>passes(t,sc));
+  return head+tabs+filtBar(true)+`<div class="card"><div class="sc"><table class="tbl wide"><thead><tr><th>Topic</th><th>Subject</th><th>Chapter</th><th>Difficulty</th><th>Priority</th><th>Status</th><th>Studied</th><th>Completed</th><th>Att.</th><th>Correct</th><th>Wrong</th><th>Acc.</th><th>Time</th><th>Rev.</th></tr></thead><tbody>${rows.slice(0,lim).map(t=>{const a=attOf(t.id),r=tp(t.id),rv=S.revs.filter(x=>x.tid===t.id);return `<tr><td><a href="#" data-a="topic" data-p="${t.id}|${sc}">${esc(t.name)}</a></td><td>${SUBJ[t.subj].s}</td><td class="sm">${esc(t.ch)}</td><td>${diffSel(t.id,diffOf(t,sc),sc)}</td><td>${impSel(t.id,impOf(t,sc),sc)}</td><td>${stSel(t.id,r.status)}</td><td>${fmtD(r.studyDate)}</td><td>${fmtD(r.doneDate)}</td><td>${a.n}</td><td>${a.c}</td><td>${a.n-a.c}</td><td>${a.n?pct(a.c/a.n)+'%':'—'}</td><td>${a.sec?hm(a.sec/60):'—'}</td><td>${rv.filter(x=>x.done).length}/${rv.length}</td></tr>`}).join('')}</tbody></table></div>${rows.length>lim?`<div class="row mt"><button class="btn" data-a="more">Show more (${rows.length-lim} left)</button></div>`:''}${!rows.length?empty('No topics match','Clear a filter.'):''}</div>`}
  const subs=Object.keys(SUBJ).filter(s=>base.some(t=>t.subj===s));
- return head+tabs+sp+filtBar(true)+subs.map(s=>{const ts=base.filter(t=>t.subj===s&&passes(t));if(!ts.length)return '';return `<details class="acc" data-id="S${s}" ${isOpen('S'+s)||UI.f.q?'open':''}><summary><span style="width:10px;height:10px;border-radius:50%;background:${SUBJ[s].c}"></span><span>${SUBJ[s].n}</span><span class="sp"></span><span class="sm mut">${doneCount(base.filter(t=>t.subj===s))}/${base.filter(t=>t.subj===s).length}</span></summary><div class="inner">${chapters(ts)}</div></details>`}).join('')};
-C.sx=v=>{UI.sx=v;render()};A.more=()=>{UI.lim=(UI.lim||60)+100;render()};
+ const list=subs.map(s=>{const ts=base.filter(t=>t.subj===s&&passes(t,sc));if(!ts.length)return '';return `<details class="acc" id="sylsec_${s}" data-id="S${s}" ${isOpen('S'+s)||UI.f.q||UI.f.subj===s?'open':''}><summary><span style="width:10px;height:10px;border-radius:50%;background:${SUBJ[s].c};flex:none"></span><span class="acc-title">${SUBJ[s].n}</span><span class="acc-meta"><span class="sm mut">${doneCount(base.filter(t=>t.subj===s))}/${base.filter(t=>t.subj===s).length}</span></span></summary><div class="inner">${chapters(ts,sc)}</div></details>`}).join('');
+ return head+tabs+sp+filtBar(true)+(list||`<div class="card">${empty('No topics match these filters','Tap Clear or choose another subject card.')}</div>`)};
+A.syljump=s=>{
+ if(!SUBJ[s])return;
+ UI.open=UI.open||{};
+ if(UI.f.subj===s){UI.f.subj='';render();return}
+ UI.f.subj=s;
+ UI.open['S'+s]=true;
+ const base=UI.sx?examTopics(UI.sx):TOPICS;
+ const first=base.find(t=>t.subj===s);
+ if(first&&!Object.keys(UI.open).some(k=>k.startsWith(s)&&UI.open[k]))UI.open[s+first.ch]=true;
+ render();
+ const scrollToSec=()=>{const el=$('#sylsec_'+s);if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'start'})};
+ if(typeof requestAnimationFrame==='function')requestAnimationFrame(scrollToSec);else scrollToSec();
+};
+C.sx=v=>{UI.sx=v;if(v&&EXAMS[v]&&UI.f.subj&&!EXAMS[v].subj.includes(UI.f.subj))UI.f.subj='';render()};A.more=()=>{UI.lim=(UI.lim||60)+100;render()};
 /* ---- exams ---- */
 PAGES.exams=()=>{
  const p=S.profile,cur=p.active,e=exm(cur),r=readiness(cur),W=p.weights,tw=sum(Object.values(W))||1;
@@ -882,7 +989,7 @@ PAGES.exams=()=>{
  const row=(k,v)=>`<tr><td class="b" style="width:34%">${k}</td><td>${esc(v||'—')}</td></tr>`;
  return `<div class="ph"><div><h1>My Exams</h1><p>Each exam keeps its own profile, pattern and readiness score.</p></div></div>
  <div class="tabs">${EXIDS.map(x=>`<button class="${x===cur?'on':''}" data-a="exact" data-p="${x}">${EXAMS[x].n.replace('SSC ','')}${p.exams.includes(x)?' ✓':''}</button>`).join('')}</div>
- <div class="grid g21"><div class="card"><div class="row mb"><div><h2>${esc(e.n)}</h2><div class="sm mut">${esc(e.full)}</div></div><span class="sp"></span>${chip('Priority: '+e.pri,e.pri==='Very High'||e.pri==='High'?'a':'g')}<button class="btn s" data-a="exedit" data-p="${cur}">Edit pattern</button><button class="btn s ${p.exams.includes(cur)?'dng':'pri'}" data-a="extoggle" data-p="${cur}">${p.exams.includes(cur)?'Remove from my targets':'Add to my targets'}</button></div>
+ <div class="grid g21"><div class="card"><div class="row mb"><div style="min-width:0;flex:1 1 180px"><h2>${esc(e.n)}</h2><div class="sm mut">${esc(e.full)}</div></div><select class="stsel priosel ${prioCls(e.pri)}" data-c="expri" data-p="${cur}" aria-label="Exam priority">${['Very High','High','Medium','Low'].map(x=>`<option value="${x}"${x===e.pri?' selected':''}>Priority: ${x}</option>`).join('')}</select><button type="button" class="btn s" data-a="exedit" data-p="${cur}">Edit pattern</button><button type="button" class="btn s ${p.exams.includes(cur)?'dng':'pri'}" data-a="extoggle" data-p="${cur}">${p.exams.includes(cur)?'Remove from my targets':'Add to my targets'}</button></div>
  <div class="row mb">${chip('Notification year: '+e.yr,'b')}${chip('Status: '+e.ver,e.ver==='Verified'?'':'e')}${days!=null?chip(days>=0?days+' days to exam':'Exam date passed','a'):''}</div>
  <p class="sm mut mb">Patterns below were entered from general knowledge and may be out of date. Check the latest official notification at <a href="https://ssc.gov.in" target="_blank" rel="noopener">ssc.gov.in</a>, then use Edit pattern to correct values and mark them verified.</p>
  <div class="sc"><table class="tbl"><tbody>${row('Eligibility',e.elig)}${row('Educational qualification',e.edu)}${row('Age criteria',e.age)}${row('Examination stages',e.stages)}${row('Subjects',e.subjects)}${row('Number of questions',e.q)}${row('Maximum marks',e.marks)}${row('Duration',e.dur)}${row('Negative marking',e.negTxt+' (used in mocks: '+e.neg+' per wrong answer)')}${row('Skill / physical tests',e.skill)}${row('Notes',e.note)}</tbody></table></div></div>
@@ -894,6 +1001,7 @@ PAGES.exams=()=>{
  <h3 class="mt">Previous year papers</h3><p class="sm mut mt">Official papers and answer keys are published on <a href="https://ssc.gov.in" target="_blank" rel="noopener">ssc.gov.in</a>. This app does not bundle them. Type or paste questions from papers you have downloaded, tagged with exam and year, then practise them in Mock Tests.</p>
  <p class="sm mt">${allQ().filter(q=>q.src==='PYQ').length} PYQ question(s) saved. <button class="btn s" data-a="qForm" data-p="PYQ">Add a PYQ question</button></p></div></div>`};
 A.exact=p=>{S.profile.active=p;save();render()};
+C.expri=(v,el,p)=>{if(!EXAMS[p])return;S.examEdits[p]={...(S.examEdits[p]||{}),pri:v};save();toast(EXAMS[p].n+' priority set to '+v+'.');render()};
 A.extoggle=p=>{const a=S.profile.exams;if(a.includes(p)){if(a.length===1){toast('Keep at least one target exam.');return}S.profile.exams=a.filter(x=>x!==p)}else S.profile.exams=[...a,p];save();render()};
 A.syl=p=>{UI.sx=p;UI.tab.syllabus='browse';go('syllabus')};
 A.exedit=p=>{const e=exm(p);const f=(k,l,t='text')=>`<label class="f" style="grid-column:1/-1">${l}<textarea name="${k}" style="min-height:44px">${esc(e[k]||'')}</textarea></label>`;
@@ -928,7 +1036,7 @@ PAGES.planner=()=>{
   return head+tabs+`<div class="card"><div class="row mb"><button class="btn s ic" data-a="cmon" data-p="-1" aria-label="Previous month">‹</button><h2>${first.toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</h2><button class="btn s ic" data-a="cmon" data-p="1" aria-label="Next month">›</button></div><div class="cal">${cells}</div>
   <div class="row sm mt"><span class="chip" style="background:color-mix(in srgb,var(--ok) 40%,var(--card))">All done</span><span class="chip" style="background:color-mix(in srgb,var(--warn) 38%,var(--card))">Partly done</span><span class="chip" style="background:color-mix(in srgb,var(--err) 30%,var(--card))">Missed</span><span class="chip" style="background:color-mix(in srgb,var(--sec) 30%,var(--card))">Studied (no tasks)</span><span class="chip g">Pending / future</span></div></div>`}
  if(tb==='sched'){const sc=S.profile.schedule,tot=sum(sc.map(s=>s.min));
-  return head+tabs+`<div class="card"><h2>Default daily schedule</h2><p class="sm mut mt">Sessions used to generate each day's plan. Total ${hm(tot)}.</p><table class="tbl mt"><thead><tr><th>Session</th><th>Subject</th><th>Minutes</th><th></th></tr></thead><tbody>${sc.map((s,i)=>`<tr><td>Session ${i+1}</td><td><select data-c="schsub" data-p="${s.id}">${Object.keys(SLAB).map(k=>`<option value="${k}"${k===s.subj?' selected':''}>${SLAB[k]}</option>`).join('')}</select></td><td><input type="number" min="5" max="480" step="5" value="${s.min}" data-c="schmin" data-p="${s.id}" style="width:80px"></td><td><button class="btn s dng" data-a="schdel" data-p="${s.id}">Remove</button></td></tr>`).join('')}</tbody></table>
+  return head+tabs+`<div class="card"><h2>Default daily schedule</h2><p class="sm mut mt">Sessions used to generate each day's plan. Total ${hm(tot)}.</p><div class="sc"><table class="tbl mt"><thead><tr><th>Session</th><th>Subject</th><th>Minutes</th><th></th></tr></thead><tbody>${sc.map((s,i)=>`<tr><td>Session ${i+1}</td><td><select data-c="schsub" data-p="${s.id}">${Object.keys(SLAB).map(k=>`<option value="${k}"${k===s.subj?' selected':''}>${SLAB[k]}</option>`).join('')}</select></td><td><input type="number" min="5" max="480" step="5" value="${s.min}" data-c="schmin" data-p="${s.id}" style="width:80px"></td><td><button class="btn s dng" data-a="schdel" data-p="${s.id}">Remove</button></td></tr>`).join('')}</tbody></table></div>
   <div class="row mt"><button class="btn" data-a="schadd">Add session</button><button class="btn" data-a="schreset">Reset to suggested</button><span class="sp"></span><label class="row sm">Start time <input type="time" value="${S.profile.startTime}" data-c="schstart"></label><label class="row sm"><input type="checkbox" data-c="autoplan" ${S.profile.autoPlan?'checked':''}> Create each day's tasks automatically</label></div></div>`}
  const ss=[...S.sessions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,80);
  return head+tabs+`<div class="grid g21"><div class="card"><h2>Study session history</h2>${ss.length?`<div class="sc"><table class="tbl mt"><thead><tr><th>Date</th><th>Subject</th><th>Type</th><th>Minutes</th><th></th></tr></thead><tbody>${ss.map(s=>`<tr><td>${fmtD(s.date)}</td><td>${SUBJ[s.subj]?SUBJ[s.subj].s:SLAB[s.subj]||'General'}</td><td>${chip(s.kind,'g')}</td><td>${s.min}</td><td><button class="btn s dng ic" data-a="sesdel" data-p="${s.id}" aria-label="Delete session">${ico('trash')}</button></td></tr>`).join('')}</tbody></table></div>`:empty('No sessions yet','Finish a focus block, complete a task or log time manually.')}</div>
@@ -939,18 +1047,18 @@ A.calday=p=>{UI.pd=p;UI.tab.planner='day';render()};
 A.genday=()=>{const n=genTasks(UI.pd,true);toast(n?'Added '+n+' tasks.':'Add sessions to the schedule first.');render()};
 A.tmove=p=>{const t=S.tasks.find(x=>x.id===p);if(t){t.date=today();save();render()}};
 C.tact=(v,el,p)=>{const t=S.tasks.find(x=>x.id===p);if(!t)return;t.actual=Math.max(0,Math.min(600,+v||0));if(t.done)setTaskDone(p,true,t.actual);save();render()};
-C.schsub=(v,el,p)=>{S.profile.schedule.find(s=>s.id===p).subj=v;save();render()};C.schmin=(v,el,p)=>{S.profile.schedule.find(s=>s.id===p).min=Math.max(5,Math.min(480,+v||30));save();render()};
+C.schsub=(v,el,p)=>{const s=S.profile.schedule.find(x=>x.id===p);if(!s)return;s.subj=v;save();render()};C.schmin=(v,el,p)=>{const s=S.profile.schedule.find(x=>x.id===p);if(!s)return;s.min=Math.max(5,Math.min(480,+v||30));save();render()};
 C.schstart=v=>{S.profile.startTime=v||'07:00';save()};C.autoplan=(v,el,p,ch)=>{S.profile.autoPlan=ch;save()};
 A.schdel=p=>{S.profile.schedule=S.profile.schedule.filter(s=>s.id!==p);save();render()};A.schadd=()=>{S.profile.schedule.push({id:uid(),subj:'qa',min:30});save();render()};
 A.schreset=()=>confirmBox('Replace your schedule with the suggested one for your exams and daily hours?',()=>{S.profile.schedule=buildSchedule(S.profile.hours,S.profile.level,S.profile.exams);save();render()},'Replace');
 A.sesdel=p=>{S.sessions=S.sessions.filter(s=>s.id!==p);save();render()};
 F.sesadd=d=>{if(d.date>today()){toast('Pick today or an earlier date.');return}addSession({min:d.min,subj:d.subj,date:d.date,kind:'manual'});toast('Session added.');render()};
-A.taskForm=id=>{const t=id?S.tasks.find(x=>x.id===id):{date:UI.pd||today(),title:'',subj:'qa',prio:'Medium',start:'07:00',end:'08:00',plan:60,notes:''};
+A.taskForm=id=>{const t=id?S.tasks.find(x=>x.id===id):{date:UI.pd||today(),title:'',subj:'qa',prio:'Medium',start:'07:00',end:'08:00',plan:60,notes:''};if(!t)return;
  modal(`<h2>${id?'Edit task':'Add task'}</h2><form data-f="tasksave" class="mt"><input type="hidden" name="id" value="${id||''}"><div class="frm"><label class="f" style="grid-column:1/-1">Task<input name="title" required maxlength="120" value="${esc(t.title)}" placeholder="e.g. Percentage: 20 questions"></label><label class="f">Date<input type="date" name="date" required value="${t.date}"></label><label class="f">Subject<select name="subj">${Object.keys(SLAB).map(k=>`<option value="${k}"${k===t.subj?' selected':''}>${SLAB[k]}</option>`).join('')}</select></label><label class="f">Priority<select name="prio">${opts(['High','Medium','Low'],t.prio)}</select></label><label class="f">Start<input type="time" name="start" required value="${t.start}"></label><label class="f">End<input type="time" name="end" required value="${t.end}"></label><label class="f" style="grid-column:1/-1">Notes<textarea name="notes">${esc(t.notes)}</textarea></label></div>
  <div class="row mt">${id?`<button type="button" class="btn dng" data-a="taskdel" data-p="${id}">Delete</button>`:''}<span class="sp"></span><button type="button" class="btn" data-a="mclose">Cancel</button><button class="btn pri">Save</button></div></form>`,560)};
 F.tasksave=d=>{const s=t2mins(d.start),e=t2mins(d.end);if(e<=s){toast('End time must be after the start time.');return}
  const o={title:d.title.trim(),date:d.date,subj:d.subj,prio:d.prio,start:d.start,end:d.end,plan:e-s,notes:d.notes};if(!o.title){toast('Give the task a title.');return}
- if(d.id){Object.assign(S.tasks.find(x=>x.id===d.id),o)}else{if(S.tasks.some(x=>x.date===o.date&&x.title.toLowerCase()===o.title.toLowerCase())){toast('A task with this title already exists on that date.');return}S.tasks.push({id:uid(),actual:0,done:false,...o})}
+ if(d.id){const cur=S.tasks.find(x=>x.id===d.id);if(!cur)return;Object.assign(cur,o)}else{if(S.tasks.some(x=>x.date===o.date&&x.title.toLowerCase()===o.title.toLowerCase())){toast('A task with this title already exists on that date.');return}S.tasks.push({id:uid(),actual:0,done:false,...o})}
  save();closeModal();toast('Task saved.');render()};
 A.taskdel=p=>confirmBox('Delete this task and its logged time?',()=>{S.tasks=S.tasks.filter(t=>t.id!==p);S.sessions=S.sessions.filter(s=>s.taskId!==p);save();closeModal();render()},'Delete');
 /* ---------- PAGES 2: practice, quiz, mocks, revision, current affairs ---------- */
@@ -976,7 +1084,7 @@ PAGES.practice=()=>{
   ${es.length?es.map(e=>`<details class="acc" data-id="e${e.id}" ${isOpen('e'+e.id)?'open':''}><summary><span class="sp" style="min-width:0">${esc(e.q.slice(0,90))}</span>${chip(e.status,e.status==='Mastered'||e.status==='Solved'?'':e.status==='Incorrect'?'e':'a')}</summary><div class="inner"><div class="sm mut">${SUBJ[e.subj]?SUBJ[e.subj].s:''}${e.tid&&TMAP[e.tid]?' · '+esc(TMAP[e.tid].name):''} · ${fmtD(e.date)}</div><p class="mt"><b>Question:</b> ${esc(e.q)}</p><p class="mt"><b>My answer:</b> ${esc(e.mine||'—')} &nbsp; <b>Correct:</b> ${esc(e.right||'—')}</p><p class="mt"><b>Reason for mistake:</b> ${esc(e.reason||'—')}</p><p class="mt"><b>Solution:</b> ${esc(e.sol||'—')}</p><p class="sm mut mt">Revise on: ${fmtD(e.rev)}</p><div class="row mt"><select data-c="errst" data-p="${e.id}" aria-label="Status">${MARKS.map(m=>`<option${m===e.status?' selected':''}>${m}</option>`).join('')}</select><button class="btn s" data-a="errForm" data-p="${e.id}">Edit</button><button class="btn s dng" data-a="errdel" data-p="${e.id}">Delete</button></div></div></details>`).join(''):empty('The notebook is empty','Add a question you got wrong. Wrong quiz and mock answers can be saved here too.')}</div>`}
  if(tb==='bank'){const b=allQ().filter(q=>(!UI.pr.sj||q.subj===UI.pr.sj));
   return head+tabs+`<div class="card"><div class="row mb"><h2>Question bank</h2><span class="chip g">${b.length} questions</span><span class="sp"></span><select data-c="prsj" aria-label="Filter subject">${subjOpts(UI.pr.sj,1)}</select><button class="btn pri" data-a="qForm">${ico('plus')} Add question</button></div><p class="sm mut mb">The built-in questions are original practice items written for this app. They are not official previous year questions. Your own questions are marked Custom, or PYQ when you add them from a paper.</p>
-  ${b.slice(0,(UI.lim||60)).map(q=>`<div class="trow"><div class="nm" style="cursor:default"><b>${esc(q.q.slice(0,110))}</b><div class="sm mut">${SUBJ[q.subj].s} · ${esc(q.topic)} · ${q.diff}</div></div><span class="row" style="gap:6px">${chip(q.src,q.src==='Original'?'g':'b')}<button class="btn s ic" data-a="bmq" data-p="${q.id}" aria-label="Bookmark">${S.bookmarks.includes(q.id)?'★':'☆'}</button>${q.id[0]==='c'?`<button class="btn s dng ic" data-a="qdel" data-p="${q.id}" aria-label="Delete question">${ico('trash')}</button>`:''}</span></div>`).join('')}${b.length>(UI.lim||60)?'<button class="btn mt" data-a="more">Show more</button>':''}</div>`}
+  ${b.slice(0,(UI.lim||60)).map(q=>`<div class="trow"><div class="nm" style="cursor:default"><b>${esc(q.q.slice(0,110))}</b><div class="sm mut">${SUBJ[q.subj]?SUBJ[q.subj].s:q.subj} · ${esc(q.topic)} · ${q.diff}</div></div><span class="row" style="gap:6px">${chip(q.src,q.src==='Original'?'g':'b')}<button class="btn s ic" data-a="bmq" data-p="${q.id}" aria-label="Bookmark">${S.bookmarks.includes(q.id)?'★':'☆'}</button>${q.id[0]==='c'?`<button class="btn s dng ic" data-a="qdel" data-p="${q.id}" aria-label="Delete question">${ico('trash')}</button>`:''}</span></div>`).join('')}${b.length>(UI.lim||60)?'<button class="btn mt" data-a="more">Show more</button>':''}</div>`}
  const bm=allQ().filter(q=>S.bookmarks.includes(q.id));
  return head+tabs+`<div class="card"><div class="row mb"><h2>Bookmarked questions</h2><span class="sp"></span>${bm.length?'<button class="btn pri" data-a="bmquiz">Quiz these</button>':''}</div>${bm.length?bm.map(q=>`<div class="trow"><div class="nm" style="cursor:default"><b>${esc(q.q)}</b><div class="sm mut">${q.o.map((o,i)=>String.fromCharCode(65+i)+'. '+esc(o)).join('  ')}<br>Answer: ${String.fromCharCode(65+q.a)}. ${esc(q.o[q.a])} · ${esc(q.exp)}</div></div><button class="btn s ic" data-a="bmq" data-p="${q.id}" aria-label="Remove bookmark">★</button></div>`).join(''):empty('No bookmarks','Star a question in the question bank or during a quiz.')}</div>`};
 C.prsj=v=>{UI.pr.sj=v;render()};C.prst=v=>{UI.pr.st=v;render()};
@@ -988,10 +1096,10 @@ A.errForm=id=>{const e=id?S.errors.find(x=>x.id===id):{q:'',subj:'qa',tid:'',min
  modal(`<h2>${id?'Edit entry':'Add to error notebook'}</h2><form data-f="errsave" class="mt"><input type="hidden" name="id" value="${id||''}"><div class="frm"><label class="f" style="grid-column:1/-1">Question<textarea name="q" required>${esc(e.q)}</textarea></label><label class="f">Subject<select name="subj" data-c="lsj2">${subjOpts(e.subj)}</select></label><label class="f">Topic<select name="tid" id="ltp2">${topicOptsFor(e.subj,e.tid)}</select></label><label class="f">My answer<input name="mine" value="${esc(e.mine)}"></label><label class="f">Correct answer<input name="right" value="${esc(e.right)}"></label><label class="f" style="grid-column:1/-1">Reason for mistake<input name="reason" value="${esc(e.reason)}" placeholder="Concept gap, calculation slip, misread…"></label><label class="f" style="grid-column:1/-1">Solution<textarea name="sol">${esc(e.sol)}</textarea></label><label class="f">Revision date<input type="date" name="rev" value="${e.rev||''}"></label><label class="f">Status<select name="status">${MARKS.map(m=>`<option${m===e.status?' selected':''}>${m}</option>`).join('')}</select></label></div><div class="row mt"><span class="sp"></span><button type="button" class="btn" data-a="mclose">Cancel</button><button class="btn pri">Save</button></div></form>`,640)};
 C.lsj2=v=>{$('#ltp2').innerHTML=topicOptsFor(v)};
 F.errsave=d=>{const q=d.q.trim();if(!q){toast('Enter the question.');return}
- if(d.id){Object.assign(S.errors.find(x=>x.id===d.id),{...d,q,date:undefined},{});S.errors.find(x=>x.id===d.id).date=S.errors.find(x=>x.id===d.id).date||today()}
+ if(d.id){const cur=S.errors.find(x=>x.id===d.id);if(!cur)return;Object.assign(cur,{q,subj:d.subj,tid:d.tid,mine:d.mine,right:d.right,reason:d.reason,sol:d.sol,rev:d.rev,status:d.status})}
  else{if(S.errors.some(e=>e.q.trim().toLowerCase()===q.toLowerCase())){toast('This question is already in the notebook.');return}S.errors.push({id:uid(),date:today(),...d,q})}
  save();closeModal();toast('Saved.');render()};
-A.qForm=src=>{modal(`<h2>${src==='PYQ'?'Add a previous year question':'Add a question'}</h2><p class="sm mut mt">${src==='PYQ'?'Only add questions from papers you are allowed to use, such as officially published papers. Note the exam and year.':'Your own questions are stored on this device only.'}</p><form data-f="qsave" class="mt"><input type="hidden" name="src" value="${src==='PYQ'?'PYQ':'Custom'}"><div class="frm"><label class="f" style="grid-column:1/-1">Question<textarea name="q" required></textarea></label>${[0,1,2,3].map(i=>`<label class="f">Option ${'ABCD'[i]}<input name="o${i}" required></label>`).join('')}<label class="f">Correct option<select name="a">${['A','B','C','D'].map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select></label><label class="f">Subject<select name="subj" data-c="lsj3">${subjOpts('qa')}</select></label><label class="f">Topic<select name="topic" id="ltp3">${subjTopics('qa').map(t=>`<option value="${esc(t.orig||t.name)}">${esc(t.name)}</option>`).join('')}</select></label><label class="f">Difficulty<select name="diff">${opts(['Beginner','Intermediate','Advanced','SSC examination level'],'Intermediate')}</select></label><label class="f" style="grid-column:1/-1">Explanation${src==='PYQ'?' / source (exam, year, shift)':''}<textarea name="exp"></textarea></label></div><div class="row mt"><span class="sp"></span><button type="button" class="btn" data-a="mclose">Cancel</button><button class="btn pri">Save</button></div></form>`,640)};
+A.qForm=src=>{modal(`<h2>${src==='PYQ'?'Add a previous year question':'Add a question'}</h2><p class="sm mut mt">${src==='PYQ'?'Only add questions from papers you are allowed to use, such as officially published papers. Note the exam and year.':'Your own questions sync automatically to your cloud account.'}</p><form data-f="qsave" class="mt"><input type="hidden" name="src" value="${src==='PYQ'?'PYQ':'Custom'}"><div class="frm"><label class="f" style="grid-column:1/-1">Question<textarea name="q" required></textarea></label>${[0,1,2,3].map(i=>`<label class="f">Option ${'ABCD'[i]}<input name="o${i}" required></label>`).join('')}<label class="f">Correct option<select name="a">${['A','B','C','D'].map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select></label><label class="f">Subject<select name="subj" data-c="lsj3">${subjOpts('qa')}</select></label><label class="f">Topic<select name="topic" id="ltp3">${subjTopics('qa').map(t=>`<option value="${esc(t.orig||t.name)}">${esc(t.name)}</option>`).join('')}</select></label><label class="f">Difficulty<select name="diff">${opts(['Beginner','Intermediate','Advanced','SSC examination level'],'Intermediate')}</select></label><label class="f" style="grid-column:1/-1">Explanation${src==='PYQ'?' / source (exam, year, shift)':''}<textarea name="exp"></textarea></label></div><div class="row mt"><span class="sp"></span><button type="button" class="btn" data-a="mclose">Cancel</button><button class="btn pri">Save</button></div></form>`,640)};
 C.lsj3=v=>{$('#ltp3').innerHTML=subjTopics(v).map(t=>`<option value="${esc(t.orig||t.name)}">${esc(t.name)}</option>`).join('')};
 F.qsave=d=>{const o=[0,1,2,3].map(i=>d['o'+i].trim());if(o.some(x=>!x)||new Set(o.map(x=>x.toLowerCase())).size<4){toast('Give four different, non-empty options.');return}
  const q=d.q.trim();if(allQ().some(x=>x.q.trim().toLowerCase()===q.toLowerCase())){toast('That question already exists.');return}
@@ -1006,32 +1114,32 @@ function startQuiz(o){
  let pool=allQ();
  if(o.ids)pool=pool.filter(q=>o.ids.includes(q.id));
  if(o.subjs)pool=pool.filter(q=>o.subjs.includes(q.subj));
- if(o.tid){const nm=TMAP[o.tid].orig||TMAP[o.tid].name;pool=pool.filter(q=>q.topic===nm&&q.subj===TMAP[o.tid].subj)}
+ if(o.tid){const tpObj=TMAP[o.tid];if(!tpObj){closeModal();toast('Topic not found in syllabus.');return}const nm=tpObj.orig||tpObj.name;pool=pool.filter(q=>q.topic===nm&&q.subj===tpObj.subj)}
  if(o.diff)pool=pool.filter(q=>q.diff===o.diff);
  if(!pool.length){closeModal();toast('No questions match yet. Add some in Practice → Question bank.');return}
  pool=pool.map(q=>[Math.random(),q]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,o.n||10);
  Q={qs:pool,i:0,ans:{},t:o.t==null?60:o.t,left:0,res:[],fin:false,start:Date.now(),qs0:Date.now(),retry:!!o.retry};Q.left=Q.t;closeModal();qzMount();
 }
-function qzMount(){let e=$('#qz');if(!e){e=document.createElement('div');e.id='qz';e.className='focus';e.style.overflow='auto';e.style.placeItems='start center';document.body.appendChild(e)}e.innerHTML=qzHTML()}
+function qzMount(){if(!Q)return;let e=$('#qz');if(!e){e=document.createElement('div');e.id='qz';e.className='focus';e.style.overflow='auto';e.style.placeItems='start center';document.body.appendChild(e)}e.innerHTML=qzHTML()}
 function qzHTML(){
  if(Q.fin){const c=Q.res.filter(r=>r.ok).length,n=Q.qs.length,w=Q.res.filter(r=>!r.ok&&r.sel!=null).length,sk=n-c-w;const secs=Math.round((Date.now()-Q.start)/1000);
   return `<div style="max-width:680px;width:100%;text-align:left"><h2 style="text-align:center">Quiz complete</h2><div style="text-align:center;margin:14px 0">${ring(n?c/n:0,110,c+'/'+n)}</div><div class="grid g3 mb"><div class="card stat"><b>${n?pct(c/n):0}%</b><span>Accuracy</span></div><div class="card stat"><b>${w} wrong · ${sk} skipped</b><span>Needs review</span></div><div class="card stat"><b>${hm(secs/60)||secs+'s'}</b><span>Time</span></div></div>
   ${Q.qs.map((q,i)=>{const r=Q.res[i];return `<div class="card flat mb"><div class="row"><b class="sp">${i+1}. ${esc(q.q)}</b>${chip(r.ok?'Correct':r.sel==null?'Skipped':'Wrong',r.ok?'':'e')}<button class="btn s ic" data-a="bmq" data-p="${q.id}" aria-label="Bookmark">${S.bookmarks.includes(q.id)?'★':'☆'}</button></div><p class="sm mt">Answer: <b>${esc(q.o[q.a])}</b>${r.sel!=null&&!r.ok?' · You chose: '+esc(q.o[r.sel]):''}</p><p class="sm mut">${esc(q.exp)}</p>${!r.ok?`<button class="btn s mt" data-a="qzerr" data-p="${i}">Save to error notebook</button>`:''}</div>`}).join('')}
   <div class="row mt"><button class="btn" data-a="qzclose">Close</button>${w+sk?'<button class="btn" data-a="qzretry">Retry incorrect questions</button>':''}<button class="btn pri" data-a="quizSetup2">New quiz</button></div></div>`}
  const q=Q.qs[Q.i],r=Q.res[Q.i],lv=q.diff;
- return `<div style="max-width:640px;width:100%;text-align:left"><div class="row"><span class="chip">${Q.i+1} / ${Q.qs.length}</span>${chip(lv,'g')}${chip(SUBJ[q.subj].s,'b')}<span class="sp"></span>${Q.t?`<b id="qt" class="chip a">${Q.left}s</b>`:''}<button class="btn s ic" data-a="bmq" data-p="${q.id}" aria-label="Bookmark">${S.bookmarks.includes(q.id)?'★':'☆'}</button><button class="btn s" data-a="qzquit">Quit</button></div>
+ return `<div style="max-width:640px;width:100%;text-align:left"><div class="row"><span class="chip">${Q.i+1} / ${Q.qs.length}</span>${chip(lv,'g')}${chip(SUBJ[q.subj]?SUBJ[q.subj].s:q.subj,'b')}<span class="sp"></span>${Q.t?`<b id="qt" class="chip a">${Q.left}s</b>`:''}<button class="btn s ic" data-a="bmq" data-p="${q.id}" aria-label="Bookmark">${S.bookmarks.includes(q.id)?'★':'☆'}</button><button class="btn s" data-a="qzquit">Quit</button></div>
  <div class="mt">${bar((Q.i+(r?1:0))/Q.qs.length)}</div><h2 class="mt" style="font-family:var(--bf);font-weight:600;font-size:19px">${esc(q.q)}</h2><div class="mt">${q.o.map((o,i)=>{let c='opt';if(r){if(i===q.a)c+=' ok';else if(i===r.sel)c+=' bad'}return `<button class="${c}" data-a="qzpick" data-p="${i}" ${r?'disabled':''}>${'ABCD'[i]}. ${esc(o)}</button>`}).join('')}</div>
  ${r?`<div class="card flat mt" style="animation:pg .3s"><b>${r.ok?'Correct.':r.sel==null?'Time is up.':'Not quite.'}</b><p class="sm mt">${esc(q.exp)}</p></div><div class="row mt"><span class="sp"></span><button class="btn pri" data-a="qznext">${Q.i+1<Q.qs.length?'Next question':'See results'}</button></div>`:''}</div>`}
-A.qzpick=p=>{if(Q.res[Q.i])return;const q=Q.qs[Q.i];Q.res[Q.i]={sel:+p,ok:+p===q.a};qzMount()};
-A.qznext=()=>{if(Q.i+1<Q.qs.length){Q.i++;Q.left=Q.t;qzMount()}else finishQuiz()};
-function finishQuiz(){Q.qs.forEach((q,i)=>{if(!Q.res[i])Q.res[i]={sel:null,ok:false}});Q.fin=true;
+A.qzpick=p=>{if(!Q||Q.fin||Q.res[Q.i])return;const q=Q.qs[Q.i];Q.res[Q.i]={sel:+p,ok:+p===q.a};qzMount()};
+A.qznext=()=>{if(!Q||Q.fin)return;if(Q.i+1<Q.qs.length){Q.i++;Q.left=Q.t;qzMount()}else finishQuiz()};
+function finishQuiz(){if(!Q||Q.fin)return;Q.qs.forEach((q,i)=>{if(!Q.res[i])Q.res[i]={sel:null,ok:false}});Q.fin=true;
  const by={};Q.qs.forEach((q,i)=>{const t=TOPICS.find(t=>t.subj===q.subj&&(t.orig||t.name)===q.topic);const k=q.subj+'|'+(t?t.id:'');by[k]=by[k]||{subj:q.subj,tid:t?t.id:'',n:0,c:0};by[k].n++;if(Q.res[i].ok)by[k].c++});
  const secs=Math.round((Date.now()-Q.start)/1000),tot=Q.qs.length;Object.values(by).forEach(b=>logPractice({tid:b.tid,subj:b.subj,n:b.n,c:b.c,sec:Math.round(secs*b.n/tot),src:'quiz'}));qzMount();render()}
 A.qzclose=()=>{const e=$('#qz');if(e)e.remove();Q=null;render()};
-A.qzquit=()=>{if(Q.res.some(Boolean))finishQuiz();else A.qzclose()};
+A.qzquit=()=>{if(!Q){A.qzclose();return}if(Q.res.some(Boolean))finishQuiz();else A.qzclose()};
 A.quizSetup2=()=>{A.qzclose();A.quizSetup()};
-A.qzretry=()=>{const ids=Q.qs.filter((q,i)=>!Q.res[i].ok).map(q=>q.id);const t=Q.t;Q=null;startQuiz({ids,n:50,t,retry:true})};
-A.qzerr=p=>{const q=Q.qs[+p],r=Q.res[+p];const t=TOPICS.find(t=>t.subj===q.subj&&(t.orig||t.name)===q.topic);
+A.qzretry=()=>{if(!Q)return;const ids=Q.qs.filter((q,i)=>!Q.res[i].ok).map(q=>q.id);const t=Q.t;Q=null;startQuiz({ids,n:50,t,retry:true})};
+A.qzerr=p=>{if(!Q||!Q.qs[+p])return;const q=Q.qs[+p],r=Q.res[+p]||{sel:null};const t=TOPICS.find(t=>t.subj===q.subj&&(t.orig||t.name)===q.topic);
  if(S.errors.some(e=>e.q===q.q)){toast('Already in your notebook.');return}
  S.errors.push({id:uid(),date:today(),q:q.q,subj:q.subj,tid:t?t.id:'',mine:r.sel!=null?q.o[r.sel]:'Skipped',right:q.o[q.a],reason:'',sol:q.exp,rev:addD(today(),1),status:'Incorrect'});save();toast('Saved to the error notebook.')};
 setInterval(()=>{if(!Q||Q.fin||!Q.t||Q.res[Q.i])return;Q.left--;const e=$('#qt');if(e)e.textContent=Q.left+'s';if(Q.left<=0){Q.res[Q.i]={sel:null,ok:false};qzMount()}},1000);
@@ -1045,12 +1153,12 @@ PAGES.mocks=()=>{
  <div class="card"><h3>About these tests</h3><p class="sm mut mt">Questions come from your own question bank: ${allQ().length} available. Built-in items are original practice questions, not official PYQs. Marks per correct answer are 2 for CGL, CHSL and Selection Post; 1 for others. Negative marking follows the exam profile you set in My Exams. Add more questions in Practice → Question bank.</p></div></div>
  <div class="card mt"><h2 class="mb">History</h2>${ms.length?`<div class="sc"><table class="tbl"><thead><tr><th>Date</th><th>Test</th><th>Score</th><th>Accuracy</th><th>Correct / Wrong / Skipped</th><th>Time</th><th>Change</th><th></th></tr></thead><tbody>${ms.map(m=>{const i=S.mocks.indexOf(m),pr=S.mocks[i-1],d=pr?pct(mockPct(m))-pct(mockPct(pr)):null;return `<tr><td>${fmtD(m.date)}</td><td>${esc(m.name)}</td><td><b>${+m.score.toFixed(2)}</b> / ${m.max}</td><td>${m.att?pct(m.c/m.att)+'%':'—'}</td><td>${m.c} / ${m.w} / ${m.sk}</td><td>${hm(m.sec/60)||m.sec+'s'}</td><td>${d==null?'—':`<span style="color:var(--${d>=0?'ok':'err'})">${d>=0?'▲':'▼'} ${Math.abs(d)}</span>`}</td><td><button class="btn s" data-a="mockview" data-p="${m.id}">Review</button> <button class="btn s dng ic" data-a="mockdel" data-p="${m.id}" aria-label="Delete">${ico('trash')}</button></td></tr>`}).join('')}</tbody></table></div>`:empty('Nothing here yet','Your results will be listed here.')}</div>`};
 A.mockSetup=()=>modal(`<h2>Set up a mock test</h2><form data-f="mockstart" class="mt"><div class="frm"><label class="f">Test type<select name="type" data-c="mtype">${opts(MOCKTYPES,'full')}</select></label><label class="f">Exam pattern<select name="exam">${opts(EXIDS.map(e=>[e,EXAMS[e].n]),S.profile.active)}</select></label><label class="f" id="mtsj" hidden>Subject<select name="subj" data-c="mtsj">${subjOpts('qa')}</select></label><label class="f" id="mttp" hidden>Topic<select name="tid" id="mttpsel"></select></label><label class="f">Questions<input type="number" name="n" min="1" max="100" value="20"></label><label class="f">Minutes<input type="number" name="min" min="1" max="240" value="20"></label></div><p class="sm mut mt" id="mtinfo">${allQ().length} questions available in total.</p><div class="row mt"><span class="sp"></span><button type="button" class="btn" data-a="mclose">Cancel</button><button class="btn pri">Begin</button></div></form>`,560);
-C.mtype=v=>{$('#mtsj').hidden=!(v==='subject'||v==='chapter'||v==='custom');$('#mttp').hidden=v!=='chapter';if(v==='chapter')C.mtsj($('#mtsj select').value)};
-C.mtsj=v=>{$('#mttpsel').innerHTML=subjTopics(v).map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')};
+C.mtype=v=>{const sjEl=$('#mtsj'),tpEl=$('#mttp');if(sjEl)sjEl.hidden=!(v==='subject'||v==='chapter'||v==='custom');if(tpEl)tpEl.hidden=v!=='chapter';if(v==='chapter'){const sel=$('#mtsj select');C.mtsj(sel?sel.value:'qa')}};
+C.mtsj=v=>{const sel=$('#mttpsel');if(sel)sel.innerHTML=subjTopics(v).map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')};
 F.mockstart=d=>{
  let pool=allQ();let name='Full-length mock';
- if(d.type==='subject'){pool=pool.filter(q=>q.subj===d.subj);name=SUBJ[d.subj].s+' test'}
- else if(d.type==='chapter'){const t=TMAP[d.tid];pool=pool.filter(q=>q.subj===t.subj&&q.topic===(t.orig||t.name));name=t.name+' test'}
+ if(d.type==='subject'){pool=pool.filter(q=>q.subj===d.subj);name=(SUBJ[d.subj]?SUBJ[d.subj].s:d.subj)+' test'}
+ else if(d.type==='chapter'){const t=TMAP[d.tid];if(!t){toast('Choose a topic first.');return}pool=pool.filter(q=>q.subj===t.subj&&q.topic===(t.orig||t.name));name=t.name+' test'}
  else if(d.type==='pyq'){pool=pool.filter(q=>q.src==='PYQ');name='PYQ practice'}
  else if(d.type==='custom'){if(d.subj)pool=pool.filter(q=>q.subj===d.subj);name='Custom test'}
  else{const ex=EXAMS[d.exam];pool=pool.filter(q=>ex.subj.includes(q.subj));name=ex.n+' full mock'}
@@ -1060,33 +1168,33 @@ F.mockstart=d=>{
  let qs;if(d.type==='full'){const by={};pool.forEach(q=>(by[q.subj]=by[q.subj]||[]).push(q));Object.values(by).forEach(a=>a.sort(()=>Math.random()-.5));qs=[];let i=0;const ks=Object.keys(by);while(qs.length<n&&ks.some(k=>by[k][i])){ks.forEach(k=>{if(by[k][i]&&qs.length<n)qs.push(by[k][i])});i++}}
  else qs=pool.sort(()=>Math.random()-.5).slice(0,n);
  const ex=exm(d.exam);const pos=['cgl','chsl','sel'].includes(d.exam)?2:1;
- M={name,exam:d.exam,qs,i:0,ans:{},rev:{},seen:{0:1},pos,neg:ex.neg,total:Math.max(1,+d.min||20)*60,end:Date.now()+Math.max(1,+d.min||20)*60000,start:Date.now(),fin:false,tstart:Date.now(),tq:{}};
+ M={name,exam:d.exam,qs,i:0,cur:0,ans:{},rev:{},seen:{0:1},pos,neg:ex.neg,total:Math.max(1,+d.min||20)*60,end:Date.now()+Math.max(1,+d.min||20)*60000,start:Date.now(),fin:false,tstart:Date.now(),tq:{}};
  closeModal();mkMount()};
-function mkMount(){let e=$('#mk');if(!e){e=document.createElement('div');e.id='mk';e.className='focus';e.style.overflow='auto';e.style.placeItems='start center';document.body.appendChild(e)}e.innerHTML=mkHTML()}
+function mkMount(){if(!M)return;let e=$('#mk');if(!e){e=document.createElement('div');e.id='mk';e.className='focus';e.style.overflow='auto';e.style.placeItems='start center';document.body.appendChild(e)}e.innerHTML=mkHTML()}
 function mkHTML(){
- if(M.fin)return '';
+ if(!M||M.fin)return '';
  const q=M.qs[M.i];const left=Math.max(0,Math.round((M.end-Date.now())/1000));
  return `<div style="max-width:980px;width:100%;text-align:left"><div class="row mb"><h3>${esc(M.name)}</h3><span class="sp"></span><span class="chip a" id="mkt" style="font-size:15px">${mmss(left)}</span><button class="btn pri" data-a="mksubmit">Submit test</button></div>
- <div class="grid mkgrid"><div class="card"><div class="row"><span class="chip">Q ${M.i+1} of ${M.qs.length}</span>${chip(SUBJ[q.subj].s,'b')}<span class="sp"></span><span class="sm mut">+${M.pos} / −${M.neg}</span></div><h2 class="mt" style="font-family:var(--bf);font-weight:600;font-size:18px">${esc(q.q)}</h2><div class="mt">${q.o.map((o,i)=>`<button class="opt${M.ans[M.i]===i?' sel':''}" data-a="mkpick" data-p="${i}">${'ABCD'[i]}. ${esc(o)}</button>`).join('')}</div>
+ <div class="grid mkgrid"><div class="card"><div class="row"><span class="chip">Q ${M.i+1} of ${M.qs.length}</span>${chip(SUBJ[q.subj]?SUBJ[q.subj].s:q.subj,'b')}<span class="sp"></span><span class="sm mut">+${M.pos} / −${M.neg}</span></div><h2 class="mt" style="font-family:var(--bf);font-weight:600;font-size:18px">${esc(q.q)}</h2><div class="mt">${q.o.map((o,i)=>`<button class="opt${M.ans[M.i]===i?' sel':''}" data-a="mkpick" data-p="${i}">${'ABCD'[i]}. ${esc(o)}</button>`).join('')}</div>
  <div class="row mt"><button class="btn" data-a="mkgo" data-p="${M.i-1}" ${M.i===0?'disabled':''}>Previous</button><button class="btn" data-a="mkclear">Clear response</button><button class="btn" data-a="mkrev">${M.rev[M.i]?'Unmark review':'Mark for review'}</button><span class="sp"></span><button class="btn pri" data-a="mkgo" data-p="${M.i+1}" ${M.i===M.qs.length-1?'disabled':''}>Next</button></div></div>
  <div class="card"><h3 class="mb">Question palette</h3><div class="pal">${M.qs.map((_,i)=>`<button class="${M.ans[i]!=null?'ans':''}${M.rev[i]?' rev':''}${i===M.i?' cur':''}" data-a="mkgo" data-p="${i}" aria-label="Question ${i+1}">${i+1}</button>`).join('')}</div><div class="sm mut mt">Answered ${Object.keys(M.ans).length} · Marked ${Object.values(M.rev).filter(Boolean).length} · Left ${M.qs.length-Object.keys(M.ans).length}</div></div></div></div>`}
-function mkTrack(){if(M.cur!=null)M.tq[M.cur]=(M.tq[M.cur]||0)+(Date.now()-M.tstart)/1000;M.tstart=Date.now();M.cur=M.i}
-A.mkpick=p=>{M.ans[M.i]=+p;mkMount()};A.mkclear=()=>{delete M.ans[M.i];mkMount()};A.mkrev=()=>{M.rev[M.i]=!M.rev[M.i];mkMount()};
-A.mkgo=p=>{mkTrack();M.i=Math.max(0,Math.min(M.qs.length-1,+p));M.cur=M.i;mkMount()};
-A.mksubmit=()=>{const un=M.qs.length-Object.keys(M.ans).length;modal(`<h3>Submit the test?</h3><p class="mt">You answered ${Object.keys(M.ans).length} of ${M.qs.length} questions${un?`; ${un} unanswered`:''}. You cannot change answers after submitting.</p><div class="row mt"><span class="sp"></span><button class="btn" data-a="mclose">Keep working</button><button class="btn pri" data-a="mkfinal">Submit</button></div>`,420);$('#modal').style.zIndex=120};
-A.mkfinal=()=>{closeModal();mkTrack();let c=0,w=0,sk=0;const items=M.qs.map((q,i)=>{const sel=M.ans[i];const ok=sel===q.a;if(sel==null)sk++;else if(ok)c++;else w++;return{id:q.id,sel:sel==null?null:sel,t:Math.round(M.tq[i]||0)}});
+function mkTrack(){if(!M)return;if(M.cur!=null)M.tq[M.cur]=(M.tq[M.cur]||0)+(Date.now()-M.tstart)/1000;M.tstart=Date.now();M.cur=M.i}
+A.mkpick=p=>{if(!M||M.fin)return;M.ans[M.i]=+p;mkMount()};A.mkclear=()=>{if(!M||M.fin)return;delete M.ans[M.i];mkMount()};A.mkrev=()=>{if(!M||M.fin)return;M.rev[M.i]=!M.rev[M.i];mkMount()};
+A.mkgo=p=>{if(!M||M.fin)return;mkTrack();M.i=Math.max(0,Math.min(M.qs.length-1,+p));M.cur=M.i;mkMount()};
+A.mksubmit=()=>{if(!M||M.fin)return;const un=M.qs.length-Object.keys(M.ans).length;modal(`<h3>Submit the test?</h3><p class="mt">You answered ${Object.keys(M.ans).length} of ${M.qs.length} questions${un?`; ${un} unanswered`:''}. You cannot change answers after submitting.</p><div class="row mt"><span class="sp"></span><button class="btn" data-a="mclose">Keep working</button><button class="btn pri" data-a="mkfinal">Submit</button></div>`,420);$('#modal').style.zIndex=120};
+A.mkfinal=()=>{if(!M||M.fin)return;M.fin=true;closeModal();mkTrack();let c=0,w=0,sk=0;const items=M.qs.map((q,i)=>{const sel=M.ans[i];const ok=sel===q.a;if(sel==null)sk++;else if(ok)c++;else w++;return{id:q.id,sel:sel==null?null:sel,t:Math.round(M.tq[i]||0)}});
  const score=c*M.pos-w*M.neg,sec=Math.round((Date.now()-M.start)/1000);const by={};M.qs.forEach((q,i)=>{const b=by[q.subj]=by[q.subj]||{n:0,c:0,w:0};b.n++;if(M.ans[i]===q.a)b.c++;else if(M.ans[i]!=null)b.w++});
  const rec={id:uid(),date:today(),name:M.name,examId:M.exam,score,max:M.qs.length*M.pos,att:c+w,c,w,sk,sec,by,items,pos:M.pos,neg:M.neg,snap:M.qs.map(q=>({id:q.id,subj:q.subj,topic:q.topic,q:q.q,o:q.o,a:q.a,exp:q.exp}))};
  S.mocks.push(rec);Object.entries(by).forEach(([sj,b])=>{if(b.c+b.w)logPractice({subj:sj,n:b.c+b.w,c:b.c,sec:0,src:'mock'})});
  addSession({min:Math.max(1,Math.round(sec/60)),subj:'',kind:'mock'},true);checkAch();save();const e=$('#mk');if(e)e.remove();M=null;mockView(rec.id)};
-setInterval(()=>{if(!M||M.fin)return;const l=Math.max(0,Math.round((M.end-Date.now())/1000));const e=$('#mkt');if(e)e.textContent=mmss(l);if(l<=0&&!$('#mkforce')){toast('Time is up. Submitting your test.');A.mkfinal()}},1000);
+setInterval(()=>{if(!M||M.fin)return;const l=Math.max(0,Math.round((M.end-Date.now())/1000));const e=$('#mkt');if(e)e.textContent=mmss(l);if(l<=0){toast('Time is up. Submitting your test.');A.mkfinal()}},1000);
 function mockView(id){const m=S.mocks.find(x=>x.id===id);if(!m)return;
  const rows=m.snap.map((q,i)=>{const it=m.items[i],ok=it.sel===q.a;return `<details class="acc" data-id="m${id}${i}"><summary><span class="sp" style="min-width:0">${i+1}. ${esc(q.q.slice(0,80))}</span>${chip(ok?'Correct':it.sel==null?'Skipped':'Wrong',ok?'':'e')}</summary><div class="inner">${q.o.map((o,j)=>`<div class="opt ${j===q.a?'ok':j===it.sel?'bad':''}" style="cursor:default">${'ABCD'[j]}. ${esc(o)}${j===q.a?' ✓':''}${j===it.sel&&!ok?' (your answer)':''}</div>`).join('')}<p class="sm mt">${esc(q.exp)}</p><p class="sm mut">Time on question: ${it.t}s</p></div></details>`}).join('');
  modal(`<div class="row"><h2>${esc(m.name)}</h2><span class="sp"></span><button class="btn s ic" data-a="mclose" aria-label="Close">${ico('x')}</button></div><div class="sm mut">${fmtDY(m.date)} · Marking +${m.pos} / −${m.neg}</div><div class="grid g4 mt" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px"><div class="stat"><b>${+m.score.toFixed(2)}/${m.max}</b><span>Score</span></div><div class="stat"><b>${m.att?pct(m.c/m.att)+'%':'—'}</b><span>Accuracy</span></div><div class="stat"><b>${m.c}/${m.w}/${m.sk}</b><span>Right / Wrong / Skipped</span></div><div class="stat"><b>${hm(m.sec/60)||m.sec+'s'}</b><span>Time</span></div></div>
- <h3 class="mt">Subject-wise</h3>${Object.entries(m.by).map(([s,b])=>`<div class="mb"><div class="row sm"><span class="b">${SUBJ[s].s}</span><span class="sp"></span><span>${b.c}/${b.n} correct</span></div>${bar(b.n?b.c/b.n:0)}</div>`).join('')}
+ <h3 class="mt">Subject-wise</h3>${Object.entries(m.by).map(([s,b])=>`<div class="mb"><div class="row sm"><span class="b">${SUBJ[s]?SUBJ[s].s:s}</span><span class="sp"></span><span>${b.c}/${b.n} correct</span></div>${bar(b.n?b.c/b.n:0)}</div>`).join('')}
  <h3 class="mt mb">Answers and explanations</h3>${rows}<div class="row mt"><button class="btn" data-a="mockerr" data-p="${id}">Save wrong answers to error notebook</button><span class="sp"></span><button class="btn pri" data-a="mclose">Done</button></div>`,760);render()}
 A.mockview=p=>mockView(p);
-A.mockerr=p=>{const m=S.mocks.find(x=>x.id===p);let n=0;m.snap.forEach((q,i)=>{const it=m.items[i];if(it.sel===q.a||S.errors.some(e=>e.q===q.q))return;const t=TOPICS.find(t=>t.subj===q.subj&&(t.orig||t.name)===q.topic);S.errors.push({id:uid(),date:today(),q:q.q,subj:q.subj,tid:t?t.id:'',mine:it.sel!=null?q.o[it.sel]:'Skipped',right:q.o[q.a],reason:'',sol:q.exp,rev:addD(today(),1),status:'Incorrect'});n++});save();toast(n?'Saved '+n+' questions.':'Nothing new to save.')};
+A.mockerr=p=>{const m=S.mocks.find(x=>x.id===p);if(!m)return;let n=0;m.snap.forEach((q,i)=>{const it=m.items[i];if(it.sel===q.a||S.errors.some(e=>e.q===q.q))return;const t=TOPICS.find(t=>t.subj===q.subj&&(t.orig||t.name)===q.topic);S.errors.push({id:uid(),date:today(),q:q.q,subj:q.subj,tid:t?t.id:'',mine:it.sel!=null?q.o[it.sel]:'Skipped',right:q.o[q.a],reason:'',sol:q.exp,rev:addD(today(),1),status:'Incorrect'});n++});save();toast(n?'Saved '+n+' questions.':'Nothing new to save.')};
 A.mockdel=p=>confirmBox('Delete this mock test result?',()=>{S.mocks=S.mocks.filter(m=>m.id!==p);save();render()},'Delete');
 /* ---- revision ---- */
 PAGES.revision=()=>{
@@ -1107,6 +1215,7 @@ function rvSel(){const subjs=Object.keys(SUBJ).filter(k=>subjTopics(k).length);l
 C.rv=(v,el,p)=>{UI.rv[p]=v;if(p==='s'){UI.rv.c='';UI.rv.t=''}if(p==='c')UI.rv.t='';render()};
 A.rvadd=()=>{const v=rvSel();const ids=v.t==='*'?v.ts.map(t=>t.id):(v.t?[v.t]:[]);if(!ids.length){toast('Choose a topic first.');return}
  let n=0,dup=0;ids.forEach(id=>{if(S.revs.some(r=>r.tid===id&&!r.done)){dup++;return}S.profile.intervals.forEach((d,i)=>S.revs.push({id:uid(),tid:id,n:i+1,due:addD(today(),d),done:''}));n++});
+ if(n)save();
  toast(n?(n+' topic'+(n>1?'s':'')+' added to the revision cycle'+(dup?'; '+dup+' already in it.':'.')):'Already in the revision cycle.');render()};
 A.errsolve=p=>{const e=S.errors.find(x=>x.id===p);if(e){e.status='Solved';save();render()}};A.errlater=p=>{const e=S.errors.find(x=>x.id===p);if(e){e.rev=addD(today(),3);save();render()}};
 /* ---- current affairs ---- */
@@ -1130,7 +1239,7 @@ A.cadel=p=>confirmBox('Delete this entry?',()=>{S.ca=S.ca.filter(c=>c.id!==p);sa
 A.caForm=id=>{const c=id?S.ca.find(x=>x.id===id):{date:today(),cat:'National',text:'',src:''};
  modal(`<h2>${id?'Edit entry':'Add current affairs entry'}</h2><form data-f="casave" class="mt"><input type="hidden" name="id" value="${id||''}"><div class="frm"><label class="f" style="grid-column:1/-1">What happened<textarea name="text" required maxlength="400">${esc(c.text)}</textarea></label><label class="f">Date of the news<input type="date" name="date" required max="${today()}" value="${c.date}"></label><label class="f">Category<select name="cat">${CAT.map(k=>`<option${k===c.cat?' selected':''}>${k}</option>`).join('')}</select></label><label class="f" style="grid-column:1/-1">Source link (optional)<input type="url" name="src" placeholder="https://" value="${esc(c.src)}"></label></div><div class="row mt"><span class="sp"></span><button type="button" class="btn" data-a="mclose">Cancel</button><button class="btn pri">Save</button></div></form>`,560)};
 F.casave=d=>{const text=d.text.trim();if(!text){toast('Describe the news item.');return}
- if(d.id){Object.assign(S.ca.find(x=>x.id===d.id),{text,date:d.date,cat:d.cat,src:d.src})}
+ if(d.id){const cur=S.ca.find(x=>x.id===d.id);if(!cur)return;Object.assign(cur,{text,date:d.date,cat:d.cat,src:d.src})}
  else{if(S.ca.some(c=>c.date===d.date&&c.text.toLowerCase()===text.toLowerCase())){toast('This entry already exists for that date.');return}S.ca.push({id:uid(),text,date:d.date,cat:d.cat,src:d.src,read:false})}
  save();closeModal();toast('Saved.');render()};
 /* ---------- SYLLABUS MANAGER: add / edit / remove main topics (chapters) and subtopics ---------- */
@@ -1144,9 +1253,10 @@ function addTopicTo(sj,ch,sec,name){const id='u.'+uid();S.syl.add.push({id,subj:
 PAGES.manage=()=>{
  const sj=UI.mg.subj,chs=chaptersOf(sj),total=sum(chs.map(c=>c.ts.length));
  const changed=Object.keys(S.syl.ov).length+S.syl.add.length;
- return `<div class="ph"><div><h1>Manage Syllabus</h1><p>Add, rename, move or remove main topics and subtopics. Progress on topics you keep is never touched.</p></div><div class="row"><button class="btn" data-a="go" data-p="syllabus">Open Complete Syllabus</button><button class="btn" data-a="go" data-p="prefs">Back to Settings</button><button class="btn pri" data-a="mgAddMain" data-p="${sj}">${ico('plus')} Add main topic</button></div></div>
- <div class="card flat mb"><div class="row"><label class="f" style="min-width:220px">Subject<select data-c="mgsubj">${subjOpts(sj)}</select></label><span class="chip">${chs.length} main topics</span><span class="chip">${total} subtopics</span><span class="sp"></span>${changed?`<button class="btn dng" data-a="mgrestore">Restore default syllabus</button>`:''}</div></div>
- ${chs.length?chs.map(c=>`<details class="acc" data-id="mg${sj}${c.ch}" ${isOpen('mg'+sj+c.ch)?'open':''}><summary><span>${esc(c.ch)}</span><span class="sp"></span><span class="sm mut">${c.ts.length} subtopics</span></summary><div class="inner"><div class="row mb"><button class="btn s" data-a="mgAddSub" data-p="${sj}|${esc(c.ch)}">${ico('plus')} Add subtopic</button><button class="btn s" data-a="mgRenCh" data-p="${sj}|${esc(c.ch)}">Rename main topic</button><button class="btn s dng" data-a="mgDelCh" data-p="${sj}|${esc(c.ch)}">Remove main topic</button></div>${c.ts.map(t=>`<div class="trow"><div class="nm" style="cursor:default">${esc(t.name)}${t.custom?' '+chip('Yours','b'):''}${t.name!==t.orig&&!t.custom?` <span class="sm mut">(was ${esc(t.orig)})</span>`:''}</div><span class="row" style="gap:6px"><button class="btn s" data-a="mgEdit" data-p="${t.id}">Edit</button><button class="btn s dng" data-a="mgDel" data-p="${t.id}">Remove</button></span></div>`).join('')}</div></details>`).join(''):`<div class="card">${empty('No main topics in this subject','Add a main topic to start building it.')}</div>`}`};
+ const{allowed,active,sc}=subjScopeFor([sj]);
+ return `<div class="ph"><div><h1>Manage Syllabus</h1><p>Add, rename, move or remove main topics and subtopics. Difficulty and Priority apply only to <b>${esc(scopeLabel(sc))}</b>.</p></div><div class="row"><button class="btn" data-a="go" data-p="syllabus">Open Complete Syllabus</button><button class="btn" data-a="go" data-p="prefs">Back to Settings</button><button class="btn pri" data-a="mgAddMain" data-p="${sj}">${ico('plus')} Add main topic</button></div></div>
+ <div class="card flat mb"><div class="row"><label class="f" style="min-width:200px">Subject<select data-c="mgsubj">${subjOpts(sj)}</select></label>${scopeSelectHTML(allowed,active,'Exam scope')}<span class="chip">${chs.length} main topics</span><span class="chip">${total} subtopics</span><span class="sp"></span>${changed?`<button class="btn dng" data-a="mgrestore">Restore default syllabus</button>`:''}</div></div>
+ ${chs.length?chs.map(c=>`<details class="acc" data-id="mg${sj}${c.ch}" ${isOpen('mg'+sj+c.ch)?'open':''}><summary><span class="acc-title">${esc(c.ch)}</span><span class="acc-meta"><span class="sm mut">${c.ts.length} subtopics</span></span></summary><div class="inner"><div class="row mb"><button class="btn s" data-a="mgAddSub" data-p="${sj}|${esc(c.ch)}">${ico('plus')} Add subtopic</button><button class="btn s" data-a="mgRenCh" data-p="${sj}|${esc(c.ch)}">Rename main topic</button><button class="btn s dng" data-a="mgDelCh" data-p="${sj}|${esc(c.ch)}">Remove main topic</button></div>${c.ts.map(t=>`<div class="trow"><div class="nm" style="cursor:default">${esc(t.name)}${t.custom?' '+chip('Yours','b'):''}${t.name!==t.orig&&!t.custom?` <span class="sm mut">(was ${esc(t.orig)})</span>`:''}</div><span class="row" style="gap:6px">${diffSel(t.id,diffOf(t,sc),sc)}${impSel(t.id,impOf(t,sc),sc)}<button class="btn s" data-a="mgEdit" data-p="${t.id}|${sc}">Edit</button><button class="btn s dng" data-a="mgDel" data-p="${t.id}">Remove</button></span></div>`).join('')}</div></details>`).join(''):`<div class="card">${empty('No main topics in this subject','Add a main topic to start building it.')}</div>`}`};
 C.mgsubj=v=>{UI.mg.subj=v;render()};
 A.mgopen=p=>{UI.mg.subj=p&&SUBJ[p]?p:UI.mg.subj;go('manage')};
 /* add main topic */
@@ -1162,12 +1272,12 @@ A.mgAddSub=p=>{const[sj,ch]=p.split('|');modal(`<h2>Add subtopic</h2><p class="s
 F.mgsub=d=>{const nm=d.name.trim();if(!nm){toast('Enter a name.');return}if(dupIn(d.subj,d.ch,nm)){toast('That subtopic already exists here.');return}
  const sec=(TOPICS.find(t=>t.subj===d.subj&&t.ch===d.ch)||{}).sec;addTopicTo(d.subj,d.ch,sec,nm);UI.open=UI.open||{};UI.open[d.subj+d.ch]=true;UI.open['S'+d.subj]=true;UI.open['mg'+d.subj+d.ch]=true;closeModal();sylApply('Subtopic added.')};
 /* edit subtopic */
-A.mgEdit=id=>{const t=TMAP[id];if(!t)return;closeModal();const chs=chaptersOf(t.subj);
- modal(`<h2>Edit subtopic</h2><form data-f="mgedit" class="mt"><input type="hidden" name="id" value="${id}"><div class="frm"><label class="f" style="grid-column:1/-1">Name<input name="name" required maxlength="100" value="${esc(t.name)}"></label><label class="f">Main topic<select name="ch">${chs.map(c=>`<option${c.ch===t.ch?' selected':''}>${esc(c.ch)}</option>`).join('')}</select></label><label class="f">Or move to a new main topic<input name="newch" maxlength="80" placeholder="Optional"></label><label class="f">Difficulty<select name="diff">${opts(['Easy','Medium','Hard'],diffOf(t))}</select></label><label class="f">Importance<select name="imp">${opts(['Low','Medium','High'],impOf(t))}</select></label></div><div class="row mt"><button type="button" class="btn dng" data-a="mgDel" data-p="${id}">Remove</button><span class="sp"></span><button type="button" class="btn" data-a="mclose">Cancel</button><button class="btn pri">Save</button></div></form>`,560)};
+A.mgEdit=arg=>{const parts=String(arg||'').split('|');const id=parts[0];const t=TMAP[id];if(!t)return;const rawSc=parts[1]||(UI.sx&&EXAMS[UI.sx]&&EXAMS[UI.sx].subj.includes(t.subj)?UI.sx:'all');const sc=normScope(rawSc);closeModal();const chs=chaptersOf(t.subj);
+ modal(`<h2>Edit subtopic</h2><form data-f="mgedit" class="mt"><input type="hidden" name="id" value="${id}"><input type="hidden" name="scope" value="${sc}"><div class="frm"><label class="f" style="grid-column:1/-1">Name<input name="name" required maxlength="100" value="${esc(t.name)}"></label><label class="f">Main topic<select name="ch">${chs.map(c=>`<option${c.ch===t.ch?' selected':''}>${esc(c.ch)}</option>`).join('')}</select></label><label class="f">Or move to a new main topic<input name="newch" maxlength="80" placeholder="Optional"></label><label class="f">Difficulty (${esc(scopeLabel(sc))})<select name="diff">${opts(['Easy','Medium','Hard'],diffOf(t,sc))}</select></label><label class="f">Priority (${esc(scopeLabel(sc))})<select name="imp">${opts(['Low','Medium','High'],impOf(t,sc))}</select></label></div><div class="row mt"><button type="button" class="btn dng" data-a="mgDel" data-p="${id}">Remove</button><span class="sp"></span><button type="button" class="btn" data-a="mclose">Cancel</button><button class="btn pri">Save</button></div></form>`,560)};
 F.mgedit=d=>{const t=TMAP[d.id];if(!t)return;const nm=d.name.trim(),ch=((d.newch||'').trim().replace(/\|/g,'/'))||d.ch;if(!nm){toast('Enter a name.');return}
  if(dupIn(t.subj,ch,nm,t.id)){toast('A subtopic with that name already exists in that main topic.');return}
  const sec=ch===t.ch?t.sec:((TOPICS.find(x=>x.subj===t.subj&&x.ch===ch)||{}).sec||ch);
- setOv(t.id,{name:nm,ch,sec});setTp(t.id,{diff:d.diff,imp:d.imp});closeModal();sylApply('Subtopic updated.')};
+ setOv(t.id,{name:nm,ch,sec});setTp(t.id,{diff:d.diff,imp:d.imp},d.scope);closeModal();sylApply('Subtopic updated.')};
 /* remove subtopic */
 A.mgDel=id=>{const t=TMAP[id];if(!t)return;confirmBox(`Remove "${esc(t.name)}"? Its progress, notes and revisions will be deleted. You can bring default topics back with "Restore default syllabus".`,()=>{dropTopic(id);closeModal();sylApply('Topic removed.')},'Remove')};
 /* rename / remove main topic */
@@ -1297,13 +1407,13 @@ PAGES.notes=()=>{
  <div class="card flat mb"><div class="frm"><label class="f">Search<input type="search" value="${esc(UI.nq||'')}" data-c="nq" placeholder="Search notes"></label><label class="f">Type<select data-c="nk"><option value="">All types</option>${NKINDS.map(k=>`<option${k===UI.nk?' selected':''}>${k}</option>`).join('')}</select></label><label class="f">Subject<select data-c="nsj">${subjOpts(UI.nsj,1)}</select></label></div></div>
  ${ns.length?`<div class="grid g3">${ns.map(n=>`<div class="card" style="display:flex;flex-direction:column;gap:6px"><div class="row">${chip(n.kind,'b')}${n.subj?chip(SUBJ[n.subj].s,'g'):''}<span class="sp"></span><button class="btn s ic" data-a="notepin" data-p="${n.id}" aria-label="Pin">${n.pin?'★':'☆'}</button></div><h3>${esc(n.title)}</h3><div class="sm" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.body)}</div>${n.url?`<a class="sm" href="${esc(/^https?:\/\//.test(n.url)?n.url:'#')}" target="_blank" rel="noopener">${esc(n.url.slice(0,48))}</a>`:''}${n.tags?`<div class="sm mut">${esc(n.tags)}</div>`:''}<div class="row mt" style="margin-top:auto"><span class="sm mut sp">${fmtD(n.date)}</span><button class="btn s" data-a="noteForm" data-p="${n.id}">Edit</button><button class="btn s dng ic" data-a="notedel" data-p="${n.id}" aria-label="Delete">${ico('trash')}</button></div></div>`).join('')}</div>`:`<div class="card">${empty('No notes yet','Add a formula, a new word, a trick or a link to a PDF or video.')}</div>`}`};
 C.nq=v=>{UI.nq=v;render()};C.nk=v=>{UI.nk=v;render()};C.nsj=v=>{UI.nsj=v;render()};
-A.notepin=p=>{const n=S.notes.find(x=>x.id===p);n.pin=!n.pin;save();render()};
+A.notepin=p=>{const n=S.notes.find(x=>x.id===p);if(!n)return;n.pin=!n.pin;save();render()};
 A.notedel=p=>confirmBox('Delete this note?',()=>{S.notes=S.notes.filter(n=>n.id!==p);save();render()},'Delete');
 A.noteForm=p=>{let id=p,kind='Subject note';if(p&&p.includes('|')){const x=p.split('|');id=x[0];kind=x[1]}
- const n=id?S.notes.find(x=>x.id===id):{title:'',body:'',kind,subj:'',url:'',tags:''};
+ const n=id?S.notes.find(x=>x.id===id):{title:'',body:'',kind,subj:'',url:'',tags:''};if(!n)return;
  modal(`<h2>${id?'Edit note':'New note'}</h2><form data-f="notesave" class="mt"><input type="hidden" name="id" value="${id||''}"><div class="frm"><label class="f">Type<select name="kind">${NKINDS.map(k=>`<option${k===n.kind?' selected':''}>${k}</option>`).join('')}</select></label><label class="f">Subject<select name="subj">${subjOpts(n.subj,1)}</select></label><label class="f" style="grid-column:1/-1">Title<input name="title" required maxlength="120" value="${esc(n.title)}"></label><label class="f" style="grid-column:1/-1">Content<textarea name="body" style="min-height:110px">${esc(n.body)}</textarea></label><label class="f" style="grid-column:1/-1">Link (for PDF, video or book resources)<input type="url" name="url" placeholder="https://" value="${esc(n.url||'')}"></label><label class="f" style="grid-column:1/-1">Tags (comma separated)<input name="tags" value="${esc(n.tags||'')}"></label></div><div class="row mt"><span class="sp"></span><button type="button" class="btn" data-a="mclose">Cancel</button><button class="btn pri">Save</button></div></form>`,600)};
 F.notesave=d=>{const title=d.title.trim();if(!title){toast('Add a title.');return}
- if(d.id){Object.assign(S.notes.find(x=>x.id===d.id),{kind:d.kind,subj:d.subj,title,body:d.body,url:d.url,tags:d.tags})}
+ if(d.id){const cur=S.notes.find(x=>x.id===d.id);if(!cur)return;Object.assign(cur,{kind:d.kind,subj:d.subj,title,body:d.body,url:d.url,tags:d.tags})}
  else{if(S.notes.some(n=>n.title.toLowerCase()===title.toLowerCase()&&n.kind===d.kind)){toast('A note with this title and type already exists.');return}S.notes.push({id:uid(),date:today(),kind:d.kind,subj:d.subj,title,body:d.body,url:d.url,tags:d.tags,pin:false})}
  save();closeModal();toast('Note saved.');render()};
 /* ---- settings ---- */
@@ -1322,14 +1432,15 @@ F.profsave=d=>{const p=S.profile,h=+d.hours,g=+d.dailyGoal;if(!(h>=1&&h<=12)||!(
  Object.assign(p,{name:d.name.trim(),year:d.year,hours:h,dailyGoal:g,level:d.level,lang:d.lang,support:d.support,theme:d.theme,goal:d.goal,exams:ex});if(!ex.includes(p.active))p.active=ex[0];applyTheme();save();toast('Profile saved.');shell();render()};
 F.wsave=d=>{const w={};Object.keys(S.profile.weights).forEach(k=>w[k]=clamp(+d[k]||0,0,100));if(!sum(Object.values(w))){toast('At least one weight must be above zero.');return}S.profile.weights=w;save();toast('Weights saved.');render()};
 A.wreset=()=>{S.profile.weights=DEF().profile.weights;save();render()};
-F.isave=d=>{const a=d.iv.split(',').map(x=>+x.trim());if(!a.length||a.some(x=>!Number.isInteger(x)||x<0||x>365)){toast('Use whole numbers from 0 to 365, separated by commas.');return}S.profile.intervals=[...new Set(a)].sort((x,y)=>x-y);save();toast('Intervals saved.');render()};
-A.export=()=>{const txt=JSON.stringify(S,null,2);$('#exarea').hidden=false;$('#extext').value=txt;
- try{const b=new Blob([txt],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='ssc-hub-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(e){}toast('Backup ready.')};
-A.excopy=()=>{const t=$('#extext');t.select();try{navigator.clipboard.writeText(t.value).then(()=>toast('Copied.'),()=>{document.execCommand&&document.execCommand('copy');toast('Selected. Press copy.')})}catch(e){toast('Selected. Press Ctrl+C.')}};
-C.import=(v,el)=>{const f=el.files[0];if(!f)return;if(f.size>15e6){toast('That file is too large.');return}const r=new FileReader();r.onload=()=>{try{const o=validate(JSON.parse(r.result));confirmBox('Replace all current data with this backup ('+o.topics&&Object.keys(o.topics).length+' tracked topics, '+o.attempts.length+' practice entries)?',()=>{S=o;applySyl(S.syl);saveNow();applyTheme();shell();render();toast('Backup restored.')},'Restore')}catch(e){toast('Could not import: '+e.message)}};r.onerror=()=>toast('Could not read the file.');r.readAsText(f);el.value=''};
+F.isave=d=>{const parts=String(d.iv||'').split(',').map(x=>x.trim()).filter(Boolean);const a=parts.map(Number);if(!a.length||a.some(x=>!Number.isInteger(x)||x<0||x>365)){toast('Use whole numbers from 0 to 365, separated by commas.');return}S.profile.intervals=[...new Set(a)].sort((x,y)=>x-y);save();toast('Intervals saved.');render()};
+A.export=()=>{const txt=JSON.stringify(S,null,2);const fname='ssc-hub-backup-'+today()+'.json';const exa=$('#exarea'),ext=$('#extext');if(exa)exa.hidden=false;if(ext)ext.value=txt;
+ if(CLOUD.isAndroid()&&window.AndroidBridge&&typeof window.AndroidBridge.exportBackup==='function'){try{window.AndroidBridge.exportBackup(fname,txt);toast('Choose where to save your backup.');return}catch(e){}}
+ try{const b=new Blob([txt],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(e){}toast('Backup ready.')};
+A.excopy=()=>{const t=$('#extext');if(!t)return;t.select();const fallback=()=>{try{if(document.execCommand&&document.execCommand('copy')){toast('Copied.');return}}catch(e){}toast('Selected. Press Copy.')};if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function'){navigator.clipboard.writeText(t.value).then(()=>toast('Copied.'),fallback)}else fallback()};
+C.import=(v,el)=>{const f=el.files[0];if(!f)return;if(f.size>15e6){toast('That file is too large.');return}const r=new FileReader();r.onload=()=>{try{const o=validate(JSON.parse(r.result));confirmBox('Replace all current data with this backup ('+Object.keys(o.topics||{}).length+' tracked topics, '+o.attempts.length+' practice entries)?',()=>{S=o;applySyl(S.syl);saveNow();applyTheme();shell();render();toast('Backup restored.')},'Restore')}catch(e){toast('Could not import: '+e.message)}};r.onerror=()=>toast('Could not read the file.');r.readAsText(f);el.value=''};
 A.redo=()=>{OB={step:0,name:S.profile.name,exams:[...S.profile.exams],hours:S.profile.hours,level:S.profile.level,start:S.profile.startTime};obMount()};
 A.resetprog=()=>confirmBox('Erase all topic progress, practice, sessions, mocks, revisions, tasks and errors? Notes, current affairs and settings are kept.',()=>{Object.assign(S,{topics:{},tasks:[],sessions:[],attempts:[],errors:[],mocks:[],revs:[],genDays:{},ach:{}});saveNow();toast('Progress reset.');render()},'Reset progress');
-A.resetall=()=>confirmBox('Erase everything, including notes, settings and your profile? This cannot be undone. Export a backup first if unsure.',()=>{S=DEF();applySyl(S.syl);saveNow();applyTheme();location.hash='#home';shell();obMount()},'Erase everything');
+A.resetall=()=>confirmBox('Erase everything, including notes, settings and your profile? This cannot be undone. Export a backup first if unsure.',()=>{S=DEF();applySyl(S.syl);saveNow();applyTheme();route='home';OB={step:0,name:(AUTH.user&&AUTH.user.displayName?AUTH.user.displayName.slice(0,40):''),exams:['cgl'],hours:4,level:'Beginner',start:'07:00'};location.hash='#home';shell();render(true);obMount()},'Erase everything');
 /* ---- Google Authentication & Cloud Firestore Persistence ---- */
 const ARRAY_BUCKETS=['tasks','sessions','attempts','errors','mocks','revs','ca','notes','customQ'];
 const AUTH={
@@ -1780,6 +1891,7 @@ window.__sscReceiveCloudState=function(payloadJson){
  }catch(e){console.error('Bridge hydrate error:',e)}
 };
 window.__sscReceiveSyncStatus=function(code,msg){CLOUD.setSync(code,msg)};
+window.__sscToast=function(msg){if(msg)toast(msg)};
 
 /* ---- boot ---- */
 (async function boot(){

@@ -1,18 +1,22 @@
 package com.example.ui
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,12 +26,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -69,7 +71,38 @@ fun SscHubWebScreen(
   var webReady by remember { mutableStateOf(false) }
   var webViewRef by remember { mutableStateOf<WebView?>(null) }
   var lastPushedState by remember { mutableStateOf<String?>(null) }
+  var pendingFileChooserCallback by remember { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
+  var pendingExportJson by remember { mutableStateOf<String?>(null) }
   val mainHandler = remember { Handler(Looper.getMainLooper()) }
+
+  val importFileLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+      val callback = pendingFileChooserCallback
+      pendingFileChooserCallback = null
+      callback?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
+    }
+
+  val exportFileLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+      val content = pendingExportJson
+      pendingExportJson = null
+      if (uri != null && content != null) {
+        val result =
+          runCatching {
+            context.contentResolver.openOutputStream(uri)?.use { stream ->
+              stream.write(content.toByteArray(Charsets.UTF_8))
+              stream.flush()
+            } ?: error("Unable to open destination file.")
+          }
+        val msg =
+          if (result.isSuccess) "Backup file saved."
+          else "Could not save backup: ${result.exceptionOrNull()?.localizedMessage ?: "write error"}"
+        webViewRef?.evaluateJavascript(
+          "if (window.__sscToast) { window.__sscToast(${JSONObject.quote(msg)}); }",
+          null,
+        )
+      }
+    }
 
   fun pushSnapshotToWeb(wv: WebView, snapshot: SyncedHubSnapshot, isNew: Boolean) {
     if (lastPushedState != null && viewModel.isEchoFromLocalSave(snapshot.stateJson)) {
@@ -135,14 +168,17 @@ fun SscHubWebScreen(
     wv.evaluateJavascript(
       "(function(){ return window.__sscNavigateBack ? window.__sscNavigateBack() : 'exit'; })()"
     ) { result ->
-      if (result?.contains("exit") == true && wv.canGoBack()) {
-        wv.goBack()
+      if (result?.contains("exit") == true) {
+        (context as? Activity)?.finish()
       }
     }
   }
 
   DisposableEffect(Unit) {
     onDispose {
+      pendingFileChooserCallback?.onReceiveValue(null)
+      pendingFileChooserCallback = null
+      pendingExportJson = null
       webViewRef?.apply {
         removeJavascriptInterface("AndroidBridge")
         stopLoading()
@@ -174,13 +210,33 @@ fun SscHubWebScreen(
             settings.loadWithOverviewMode = false
             settings.textZoom = 100
             settings.allowFileAccess = false
-            settings.allowContentAccess = false
+            settings.allowContentAccess = true
             settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             settings.setSupportZoom(false)
             settings.builtInZoomControls = false
             settings.displayZoomControls = false
 
-            webChromeClient = WebChromeClient()
+            webChromeClient =
+              object : WebChromeClient() {
+                override fun onShowFileChooser(
+                  webView: WebView?,
+                  filePathCallback: ValueCallback<Array<Uri>>?,
+                  fileChooserParams: FileChooserParams?,
+                ): Boolean {
+                  if (filePathCallback == null) return false
+                  pendingFileChooserCallback?.onReceiveValue(null)
+                  pendingFileChooserCallback = filePathCallback
+                  return runCatching {
+                    importFileLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                    true
+                  }.getOrElse {
+                    pendingFileChooserCallback = null
+                    filePathCallback.onReceiveValue(null)
+                    false
+                  }
+                }
+              }
+
             webViewClient =
               object : WebViewClient() {
                 override fun onPageFinished(view: WebView?, url: String?) {
@@ -228,6 +284,23 @@ fun SscHubWebScreen(
                     if (url?.startsWith("file:///android_asset/") == true) {
                       lastPushedState = stateJson
                       viewModel.persistStateFromWeb(stateJson)
+                    }
+                  }
+                }
+
+                @JavascriptInterface
+                fun exportBackup(fileName: String?, jsonContent: String?) {
+                  if (jsonContent.isNullOrBlank()) return
+                  mainHandler.post {
+                    if (url?.startsWith("file:///android_asset/") == true) {
+                      val safeName =
+                        fileName
+                          ?.trim()
+                          ?.takeIf { it.isNotEmpty() && it.endsWith(".json") }
+                          ?: "ssc-hub-backup.json"
+                      pendingExportJson = jsonContent
+                      runCatching { exportFileLauncher.launch(safeName) }
+                        .onFailure { pendingExportJson = null }
                     }
                   }
                 }
@@ -290,7 +363,12 @@ fun SscHubWebScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
               OutlinedButton(onClick = onSignOutRequested) { Text("Sign out") }
               Spacer(Modifier.width(4.dp))
-              Button(onClick = { webViewRef?.reload() }) { Text("Retry") }
+              Button(
+                onClick = { viewModel.retrySync() },
+                modifier = Modifier.testTag("firestore_retry_button"),
+              ) {
+                Text("Retry")
+              }
             }
           }
         }
