@@ -1,7 +1,9 @@
 package com.example
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
@@ -36,6 +38,12 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.auth.GoogleAuthManager
 import com.example.data.SscHubRepository
+import com.example.focus.FocusBlockerService
+import com.example.focus.FocusPrefs
+import com.example.focus.InstalledAppsProvider
+import com.example.notifications.DailyReminderScheduler
+import com.example.notifications.TaskAlarmService
+import com.example.ui.PermissionsSetupScreen
 import com.example.ui.SscHubViewModel
 import com.example.ui.SscHubWebScreen
 import com.example.ui.StartupSplashScreen
@@ -48,17 +56,79 @@ import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
 
+data class AlarmFocusLaunch(
+  val seq: Int,
+  val taskId: String,
+  val subjectKey: String,
+  val durationMin: Int,
+)
+
 class MainActivity : ComponentActivity() {
+  private var routeSeq = 0
+  private var openRouteRequest by mutableStateOf<Pair<Int, String>?>(null)
+  private var alarmFocusLaunch by mutableStateOf<AlarmFocusLaunch?>(null)
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
-    setContent { MyApplicationTheme { AppContent() } }
+    handleIncomingIntent(intent)
+    setContent {
+      MyApplicationTheme {
+        AppContent(
+          openRouteRequest = openRouteRequest,
+          alarmFocusLaunch = alarmFocusLaunch,
+        )
+      }
+    }
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+    handleIncomingIntent(intent)
+  }
+
+  private fun handleIncomingIntent(intent: Intent?) {
+    if (intent == null) return
+    val alarmSubjKey = intent.getStringExtra(TaskAlarmService.EXTRA_TASK_SUBJECT_KEY)?.trim()
+    val alarmDuration = intent.getIntExtra(TaskAlarmService.EXTRA_TASK_DURATION, 0)
+    if (!alarmSubjKey.isNullOrEmpty() && alarmDuration > 0) {
+      routeSeq += 1
+      alarmFocusLaunch =
+        AlarmFocusLaunch(
+          seq = routeSeq,
+          taskId = intent.getStringExtra(TaskAlarmService.EXTRA_TASK_ID).orEmpty(),
+          subjectKey = alarmSubjKey,
+          durationMin = alarmDuration.coerceIn(5, 360),
+        )
+      return
+    }
+    val explicitRoute = intent.getStringExtra(DailyReminderScheduler.EXTRA_OPEN_ROUTE)?.trim()
+    val openFocus = intent.getBooleanExtra(FocusBlockerService.EXTRA_OPEN_FOCUS_PAGE, false)
+    val route =
+      when {
+        !explicitRoute.isNullOrEmpty() -> explicitRoute
+        openFocus -> "focus"
+        else -> null
+      }
+    if (route != null) {
+      routeSeq += 1
+      openRouteRequest = routeSeq to route
+    }
   }
 }
 
 @Composable
-fun AppContent() {
+fun AppContent(
+  openRouteRequest: Pair<Int, String>? = null,
+  alarmFocusLaunch: AlarmFocusLaunch? = null,
+) {
   val context = LocalContext.current
+
+  LaunchedEffect(context) {
+    DailyReminderScheduler.rescheduleAll(context)
+  }
+
   val firebaseAuth =
     remember(context) {
       runCatching {
@@ -100,6 +170,14 @@ fun AppContent() {
 
   var currentUser by remember { mutableStateOf<FirebaseUser?>(firebaseAuth.currentUser) }
   var isCheckingSession by remember { mutableStateOf(firebaseAuth.currentUser == null) }
+  var needsOnboardingPermissions by
+    remember {
+      mutableStateOf(
+        !FocusPrefs.hasCompletedPermissionSetup(context) &&
+          !InstalledAppsProvider.hasAllRecommendedPermissions(context)
+      )
+    }
+  var showSettingsPermissions by remember { mutableStateOf(false) }
 
   // AuthStateListener is the single source of truth for Firebase Authentication sessions
   DisposableEffect(firebaseAuth) {
@@ -142,9 +220,38 @@ fun AppContent() {
     } else {
       WelcomeAuthScreen(
         isCheckingSession = false,
-        onAuthSuccess = { currentUser = firebaseAuth.currentUser },
+        onAuthSuccess = {
+          currentUser = firebaseAuth.currentUser
+          if (
+            !FocusPrefs.hasCompletedPermissionSetup(context) &&
+              !InstalledAppsProvider.hasAllRecommendedPermissions(context)
+          ) {
+            needsOnboardingPermissions = true
+          }
+        },
       )
     }
+  } else if (needsOnboardingPermissions) {
+    PermissionsSetupScreen(
+      userDisplayName = user.displayName.orEmpty(),
+      isFromSettings = false,
+      onComplete = {
+        FocusPrefs.setCompletedPermissionSetup(context, true)
+        needsOnboardingPermissions = false
+        DailyReminderScheduler.rescheduleAll(context)
+      },
+    )
+  } else if (showSettingsPermissions) {
+    BackHandler { showSettingsPermissions = false }
+    PermissionsSetupScreen(
+      userDisplayName = user.displayName.orEmpty(),
+      isFromSettings = true,
+      onComplete = {
+        FocusPrefs.setCompletedPermissionSetup(context, true)
+        showSettingsPermissions = false
+        DailyReminderScheduler.rescheduleAll(context)
+      },
+    )
   } else {
     val uid = user.uid
     key(uid) {
@@ -172,6 +279,9 @@ fun AppContent() {
         )
       SscHubWebScreen(
         viewModel = hubViewModel,
+        openRouteRequest = openRouteRequest,
+        alarmFocusLaunch = alarmFocusLaunch,
+        onOpenPermissionsSetup = { showSettingsPermissions = true },
         onSignOutRequested = {
           GoogleAuthManager.signOut(
             credentialManager = credentialManager,

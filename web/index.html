@@ -32,17 +32,28 @@ a{color:var(--pri)}
 .nav.on{background:var(--mint);color:var(--pri);font-weight:600}
 .nav svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nav .cnt{margin-left:auto;font-size:11px;background:var(--err);color:#fff;border-radius:99px;padding:0 7px}
+.nav .cnt.foc{background:var(--pri);color:var(--onpri);font-variant-numeric:tabular-nums}
+.nav-sync{margin-top:6px;border:1px solid var(--bd);background:var(--soft);font-weight:500}
+.nav-sync .sync-st{margin-left:auto;font-size:11px;color:var(--mut);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.nav-sync.saving .sync-st{color:var(--warn)}
+.nav-sync.error .sync-st{color:var(--err)}
 .grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);padding:12px 10px 4px;display:flex;justify-content:space-between;cursor:pointer;border:0;background:none;width:100%}
 .grpbody{overflow:hidden;transition:max-height .25s ease}
 .main{min-width:0;display:flex;flex-direction:column}
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px;padding-block:10px;padding-left:24px;padding-right:max(20px,env(safe-area-inset-right,0px))}
-.search{position:relative;flex:1;max-width:520px}
-.search input{width:100%;padding:9px 12px 9px 36px;border-radius:12px;border:1px solid var(--bd);background:var(--card)}
-.search svg{position:absolute;left:11px;top:10px;width:16px;height:16px;stroke:var(--mut);fill:none;stroke-width:2}
-.sres{position:absolute;top:44px;left:0;right:0;background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--sh);max-height:60vh;overflow:auto;z-index:30}
-.sres button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;cursor:pointer}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px;padding-block:10px;padding-left:24px;padding-right:max(20px,env(safe-area-inset-right,0px))}
+.search{position:relative;flex:1 1 220px;min-width:0;max-width:680px}
+.search input{width:100%;height:40px;padding:8px 36px 8px 38px;border-radius:12px;border:1px solid var(--bd);background:var(--card);transition:border-color .15s,box-shadow .15s}
+.search input:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 16%,transparent)}
+.search>svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;stroke:var(--mut);fill:none;stroke-width:2;pointer-events:none}
+.search .sclr{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;background:transparent;color:var(--mut);border-radius:8px;cursor:pointer;display:grid;place-items:center;padding:0}
+.search .sclr:hover{background:var(--soft);color:var(--tx)}
+.search .sclr svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2}
+.sres{position:absolute;top:46px;left:0;right:0;background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:var(--sh);max-height:65vh;overflow:auto;z-index:35}
+.sres-hd{padding:8px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);border-bottom:1px solid var(--bd);background:var(--soft);font-weight:600}
+.sres button{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;border:0;border-top:1px solid var(--bd);background:none;padding:10px 12px;cursor:pointer}
+.sres button:first-of-type{border-top:0}
 .sres button:hover{background:var(--soft)}
-.sres small{color:var(--mut);display:block}
+.sres small{color:var(--mut);display:block;font-size:12px}
 .page{padding-block:24px 80px;padding-left:24px;padding-right:max(20px,env(safe-area-inset-right,0px));max-width:1320px;width:100%;margin-inline:auto;animation:pg .35s ease both}
 @keyframes pg{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .ph{display:flex;gap:12px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
@@ -58,17 +69,25 @@ a{color:var(--pri)}
 .mt{margin-top:14px}.mb{margin-bottom:12px}
 .btn{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:500;transition:transform .1s,background .15s,box-shadow .15s;display:inline-flex;align-items:center;gap:6px}
 .btn:hover{background:var(--soft)}.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed;pointer-events:none}
 .btn.pri{background:var(--pri);color:var(--onpri);border-color:var(--pri)}.btn.pri:hover{filter:brightness(1.08)}
 .btn.dng{color:var(--err);border-color:color-mix(in srgb,var(--err) 40%,var(--bd))}
+.btn.dng-pri{background:#C62828;color:#FFFFFF;border-color:#C62828;font-weight:600}.btn.dng-pri:hover{filter:brightness(1.08)}
 .btn.s{padding:4px 10px;font-size:12px;border-radius:8px}
 .btn.ic{padding:8px;width:36px;height:36px;justify-content:center}
 .btn svg,.ic svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .chip{display:inline-block;font-size:11px;padding:2px 9px;border-radius:99px;background:var(--mint);color:var(--pri);font-weight:600;white-space:nowrap}
 .chip.a{background:color-mix(in srgb,var(--amber) 28%,transparent);color:var(--tx)}.chip.e{background:color-mix(in srgb,var(--err) 22%,transparent);color:var(--tx)}.chip.b{background:color-mix(in srgb,var(--blue) 28%,transparent);color:var(--tx)}.chip.g{background:var(--soft);color:var(--mut)}
-input,select,textarea{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:8px 10px;max-width:100%}
+input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:8px 10px;max-width:100%}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:20px;height:20px;min-width:20px;min-height:20px;padding:0;margin:0;border:2px solid var(--mut);border-radius:6px;background:var(--card);display:inline-grid;place-items:center;flex:none;cursor:pointer;vertical-align:middle;transition:background .15s,border-color .15s,transform .1s}
+input[type=checkbox]:hover{border-color:var(--pri)}
+input[type=checkbox]:active{transform:scale(.92)}
+input[type=checkbox]:checked{background:var(--pri);border-color:var(--pri)}
+input[type=checkbox]:checked::after{content:'';width:5px;height:10px;border:solid var(--onpri);border-width:0 2.4px 2.4px 0;transform:rotate(45deg) translate(-1px,-1px);display:block}
+input[type=radio]{width:18px;height:18px;padding:0;margin:0;accent-color:var(--pri);cursor:pointer;vertical-align:middle;flex:none}
 textarea{width:100%;min-height:70px;resize:vertical}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);min-width:0}
-label.f input,label.f select,label.f textarea{color:var(--tx);font-size:14px;width:100%}
+label.f input:not([type=checkbox]):not([type=radio]),label.f select,label.f textarea{color:var(--tx);font-size:14px;width:100%}
 .frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
 .bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--sec),var(--pri));width:var(--w);animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
@@ -101,10 +120,14 @@ details.acc>.inner{padding:2px 14px 12px;animation:pg .25s ease}
 .sc{overflow-x:auto}
 .st0{background:var(--soft);color:var(--mut)}.st1{background:color-mix(in srgb,var(--blue) 30%,transparent)}.st2{background:color-mix(in srgb,var(--sec) 28%,transparent)}.st3{background:color-mix(in srgb,var(--amber) 30%,transparent)}.st4{background:color-mix(in srgb,var(--err) 22%,transparent)}.st5{background:color-mix(in srgb,var(--ok) 35%,transparent)}
 select.stsel{border:0;font-size:12px;font-weight:600;border-radius:99px;padding:4px 8px}
-.modal{position:fixed;inset:0;background:rgba(10,20,16,.5);z-index:70;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));animation:fd .2s ease}
+.modal{position:fixed;inset:0;background:rgba(10,20,16,.55);z-index:120;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));animation:fd .2s ease}
 @keyframes fd{from{opacity:0}}
 .mbox{overscroll-behavior:contain;background:var(--card);border-radius:18px;padding:22px;max-width:640px;width:100%;max-height:90vh;overflow:auto;box-shadow:var(--sh);animation:pg .25s ease}
-.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 32px);text-align:center;left:50%;transform:translateX(-50%);background:var(--pri);color:var(--onpri);padding:10px 18px;border-radius:12px;z-index:90;box-shadow:var(--sh);animation:pg .3s ease}
+.danger-box{background:color-mix(in srgb,var(--err) 14%,var(--card));border:1px solid color-mix(in srgb,var(--err) 48%,var(--bd));border-radius:12px;padding:12px 14px;margin-top:12px}
+.danger-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.danger-input{width:100%;margin-top:6px;font-weight:600;letter-spacing:.04em}
+.danger-input.ok{border-color:var(--ok);box-shadow:0 0 0 2px color-mix(in srgb,var(--ok) 25%,transparent)}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 32px);text-align:center;left:50%;transform:translateX(-50%);background:var(--pri);color:var(--onpri);padding:10px 18px;border-radius:12px;z-index:150;box-shadow:var(--sh);animation:pg .3s ease}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .cal button{aspect-ratio:1.15;border:1px solid var(--bd);border-radius:10px;background:var(--card);cursor:pointer;font-size:12px;position:relative;min-height:36px}
 .cal button.sel{outline:2px solid var(--pri)}
@@ -121,7 +144,19 @@ select.stsel{border:0;font-size:12px;font-weight:600;border-radius:99px;padding:
 .pal button{height:36px;border-radius:9px;border:1px solid var(--bd);background:var(--card);cursor:pointer;font-weight:600}
 .pal .ans{background:color-mix(in srgb,var(--ok) 40%,var(--card))}.pal .rev{background:color-mix(in srgb,var(--blue) 45%,var(--card))}.pal .cur{outline:2px solid var(--pri)}
 .focus{position:fixed;inset:0;background:var(--bg);z-index:80;display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));text-align:center}
-.focus .t{font-family:var(--hd);font-size:min(24vw,128px);letter-spacing:-.02em;line-height:1}
+.focus .t,.foc-time{font-family:var(--hd);font-size:min(18vw,86px);letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.foc-hero{text-align:center;padding:22px 18px;border-radius:16px;background:radial-gradient(circle at 20% 10%,color-mix(in srgb,var(--mint) 70%,transparent),transparent 55%),var(--soft);border:1px solid var(--bd)}
+.foc-perm{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg)}
+.foc-perm+.foc-perm{margin-top:8px}
+.foc-apps{max-height:380px;overflow:auto;border:1px solid var(--bd);border-radius:12px;background:var(--bg)}
+.foc-app{display:flex;align-items:center;gap:12px;padding:10px 12px;border-top:1px solid var(--bd);cursor:pointer;transition:background .12s}
+.foc-app:first-child{border-top:0}
+.foc-app:hover{background:var(--soft)}
+.foc-app.on{background:color-mix(in srgb,var(--mint) 55%,var(--card))}
+.foc-app.locked{cursor:not-allowed;opacity:.88}
+.foc-app.locked input[type=checkbox]{cursor:not-allowed;opacity:.75}
+.foc-app .an{font-weight:600;line-height:1.25}
+.foc-app .ap{font-size:11px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ach{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--bd);border-radius:12px}
 .ach.lock{opacity:.5}
 .ach .ic2{width:34px;height:34px;border-radius:50%;background:var(--mint);display:grid;place-items:center;color:var(--pri);flex:none}
@@ -137,9 +172,9 @@ select.stsel{border:0;font-size:12px;font-weight:600;border-radius:99px;padding:
 .skb{display:flex;gap:2px;height:16px;background:var(--soft);border-radius:5px;overflow:hidden}.skb i{display:block;min-width:2px;animation:fd .6s ease both}
 .rg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:8px}.rg span{display:inline-flex;gap:6px;align-items:center}.rg i{width:11px;height:11px;border-radius:3px;display:inline-block}
 .radar{width:100%;max-width:460px;height:auto;display:block;margin-inline:auto}
-@media (pointer:coarse){.btn,.nav,select,input:not([type=checkbox]):not([type=radio]):not([type=range]){min-height:42px}.btn.s{min-height:36px}input[type=checkbox],input[type=radio]{width:20px;height:20px}.trow{padding:10px 0}.tabs button{padding:10px 14px}}
+@media (pointer:coarse){.btn,.nav,select,input:not([type=checkbox]):not([type=radio]):not([type=range]){min-height:42px}.btn.s{min-height:36px}input[type=checkbox]{width:22px;height:22px;min-width:22px;min-height:22px}input[type=radio]{width:20px;height:20px}.trow{padding:10px 0}.tabs button{padding:10px 14px}}
 @media (min-width:1700px){body{font-size:15px}.page{max-width:1480px}}
-@media (max-width:980px){input,select,textarea{font-size:16px}
+@media (max-width:980px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px}
  .side{padding-top:max(18px,env(safe-area-inset-top,0px));padding-left:max(12px,env(safe-area-inset-left,0px));padding-bottom:max(18px,env(safe-area-inset-bottom,0px))}
  .top{padding-left:max(16px,env(safe-area-inset-left,0px))}.page{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:max(80px,calc(40px + env(safe-area-inset-bottom,0px)))}.top{padding-right:max(16px,env(safe-area-inset-right,0px))}
  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.g21{grid-template-columns:minmax(0,1fr)}
@@ -505,11 +540,13 @@ const hm=m=>{m=Math.round(m);return m>=60?Math.floor(m/60)+'h '+(m%60?pad(m%60)+
 const sum=a=>a.reduce((x,y)=>x+y,0);
 const mins2t=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);
 const t2mins=t=>{const[a,b]=(t||'00:00').split(':').map(Number);return a*60+b};
+const DEF_NOTIF=()=>({enabled:true,morning:true,morningTime:'07:00',tasks:true,leadMin:10,rev:true,revTime:'14:00',evening:true,eveningTime:'20:30'});
 const DEF=()=>({v:1,profile:{name:'',year:'2026–2027',hours:4,level:'Beginner',lang:'English',support:'Hindi',goal:'Complete the syllabus, improve accuracy and speed, and become exam-ready.',exams:['cgl'],active:'cgl',theme:'system',startTime:'07:00',autoPlan:true,onboarded:false,
- schedule:[],intervals:[0,1,3,7,15,30],weights:{syl:30,prac:15,acc:15,mock:20,rev:10,cons:10},dailyGoal:4},
+ schedule:[],intervals:[0,1,3,7,15,30],weights:{syl:30,prac:15,acc:15,mock:20,rev:10,cons:10},dailyGoal:4,notif:DEF_NOTIF()},
  topics:{},tasks:[],sessions:[],attempts:[],errors:[],mocks:[],revs:[],ca:[],notes:[],customQ:[],bookmarks:[],examEdits:{},genDays:{},ach:{},ui:{grp:{subjects:true,plan:true,lib:true},sx:''},qstat:{},syl:{ov:{},add:[]}});
 let S=DEF();
 let memOnly=false;
+function normTimeHm(v,fb){return typeof v==='string'&&/^\d{2}:\d{2}$/.test(v.trim())?v.trim():fb}
 function validate(o){
  if(!o||typeof o!=='object'||Array.isArray(o))throw new Error('File is not a valid backup object.');
  const d=DEF();const out={...d,...o,profile:{...d.profile,...(o.profile||{})}};
@@ -522,6 +559,18 @@ function validate(o){
  else{const w={};Object.keys(d.profile.weights).forEach(k=>{const v=+out.profile.weights[k];w[k]=Number.isFinite(v)?clamp(v,0,100):d.profile.weights[k]});out.profile.weights=sum(Object.values(w))>0?w:{...d.profile.weights}}
  const hrs=+out.profile.hours;out.profile.hours=Number.isFinite(hrs)&&hrs>=1&&hrs<=12?hrs:d.profile.hours;
  const dg=+out.profile.dailyGoal;out.profile.dailyGoal=Number.isFinite(dg)&&dg>=0.5&&dg<=12?dg:d.profile.dailyGoal;
+ const dn=DEF_NOTIF(),rn=(o.profile&&o.profile.notif&&typeof o.profile.notif==='object'&&!Array.isArray(o.profile.notif))?o.profile.notif:{};
+ out.profile.notif={
+  enabled:rn.enabled!==undefined?!!rn.enabled:dn.enabled,
+  morning:rn.morning!==undefined?!!rn.morning:dn.morning,
+  morningTime:normTimeHm(rn.morningTime,dn.morningTime),
+  tasks:rn.tasks!==undefined?!!rn.tasks:dn.tasks,
+  leadMin:Number.isFinite(+rn.leadMin)?clamp(Math.round(+rn.leadMin),0,60):dn.leadMin,
+  rev:rn.rev!==undefined?!!rn.rev:dn.rev,
+  revTime:normTimeHm(rn.revTime,dn.revTime),
+  evening:rn.evening!==undefined?!!rn.evening:dn.evening,
+  eveningTime:normTimeHm(rn.eveningTime,dn.eveningTime)
+ };
  if(!out.syl.ov||typeof out.syl.ov!=='object')out.syl.ov={};if(!Array.isArray(out.syl.add))out.syl.add=[];
  if(!out.ui.grp||typeof out.ui.grp!=='object')out.ui.grp=d.ui.grp;
  if(typeof out.ui.sx!=='string'||(out.ui.sx&&!EXAMS[out.ui.sx]))out.ui.sx='';
@@ -529,9 +578,40 @@ function validate(o){
  return out;
 }
 function load(){applySyl(S.syl)}
+let notifSyncT=null;
+function syncNativeNotifications(){
+ if(!CLOUD.isAndroid()||!window.AndroidBridge||typeof window.AndroidBridge.syncNotificationSchedule!=='function')return;
+ try{
+  const td=today(),maxDay=addD(td,7);
+  const upcomingTasks=(S.tasks||[])
+   .filter(t=>!t.done&&t.date>=td&&t.date<=maxDay&&t.start)
+   .sort((a,b)=>(a.date+' '+a.start).localeCompare(b.date+' '+b.start))
+   .slice(0,25)
+   .map(t=>({id:t.id,title:t.title,subject:SUBJ[t.subj]?SUBJ[t.subj].s:(SLAB[t.subj]||'General'),subjectKey:SUBJ[t.subj]?t.subj:'qa',date:t.date,start:t.start,end:t.end||'',durationMin:t.plan||45,alarm:t.alarm!==false,autoFocus:t.autoFocus!==false}));
+  const normSched=normalizeSchedule(S.profile.schedule||[],S.profile.startTime||'07:00');
+  const dailySchedule=normSched.map(s=>({id:s.id,subject:SUBJ[s.subj]?SUBJ[s.subj].s:(SLAB[s.subj]||'General'),subjectKey:SUBJ[s.subj]?s.subj:'qa',start:s.start,end:s.end,durationMin:s.min||45,alarm:s.alarm!==false,autoFocus:s.autoFocus!==false}));
+  const todayPendingCount=(S.tasks||[]).filter(t=>t.date===td&&!t.done).length;
+  const overdueTaskCount=(S.tasks||[]).filter(t=>t.date<td&&!t.done).length;
+  const dueRevisionCount=(S.revs||[]).filter(r=>!r.done&&r.due<=td).length;
+  const payload={
+   config:S.profile.notif||DEF_NOTIF(),
+   tasks:upcomingTasks,
+   autoPlan:S.profile.autoPlan!==false,
+   dailySchedule,
+   todayPendingCount,
+   todayMinutesLogged:Math.round(dayMin(td)),
+   dailyGoalMin:Math.round((S.profile.dailyGoal||4)*60),
+   dueRevisionCount,
+   overdueTaskCount,
+   streakDays:typeof streak==='function'?streak():0
+  };
+  window.AndroidBridge.syncNotificationSchedule(JSON.stringify(payload));
+ }catch(e){console.error('syncNativeNotifications error:',e)}
+}
+function scheduleNotifSync(){clearTimeout(notifSyncT);notifSyncT=setTimeout(()=>{notifSyncT=null;syncNativeNotifications()},220)}
 let saveT=null;
-function save(){clearTimeout(saveT);if(!AUTH.user||!CLOUD.hydrated)return;saveT=setTimeout(()=>{saveT=null;CLOUD.persist(S)},CLOUD.isAndroid()?120:40)}
-function saveNow(){clearTimeout(saveT);saveT=null;if(!AUTH.user||!CLOUD.hydrated)return;CLOUD.persist(S,true)}
+function save(){clearTimeout(saveT);if(!AUTH.user||!CLOUD.hydrated)return;scheduleNotifSync();saveT=setTimeout(()=>{saveT=null;CLOUD.persist(S)},CLOUD.isAndroid()?120:40)}
+function saveNow(){clearTimeout(saveT);saveT=null;if(!AUTH.user||!CLOUD.hydrated)return;syncNativeNotifications();CLOUD.persist(S,true)}
 document.addEventListener('visibilitychange',()=>{
  if(document.visibilityState==='hidden'&&AUTH.user&&CLOUD.hydrated&&(saveT||CLOUD.queued||CLOUD.lastFailedSnap))saveNow();
  else if(document.visibilityState==='visible'&&AUTH.user&&CLOUD.hydrated&&!CLOUD.isAndroid()&&!saveT&&!CLOUD.saving&&!CLOUD.queued&&!CLOUD.lastFailedSnap&&typeof CLOUD.pullLatestWeb==='function')CLOUD.pullLatestWeb(false);
@@ -623,7 +703,18 @@ function readiness(e){
 }
 /* ---- plan generation ---- */
 const SLAB={qa:'Quantitative Aptitude',reason:'Reasoning',eng:'English',gk:'GK & GS',comp:'Computer Knowledge',stat:'Statistics',fin:'Finance & Economics',spec:'Skill / physical practice',rev:'Revision and practice',mock:'Sectional test / mock'};
-function buildSchedule(hours,level,exams){
+function normalizeSchedule(list,startTime){
+ let cur=t2mins(startTime||'07:00');
+ return (list||[]).map(s=>{
+  let st=s.start&&/^\d{2}:\d{2}$/.test(s.start)?s.start:mins2t(cur);
+  let stMin=t2mins(st);
+  let en=s.end&&/^\d{2}:\d{2}$/.test(s.end)&&t2mins(s.end)>stMin?s.end:mins2t(Math.min(23*60+55,stMin+(s.min||45)));
+  let dur=Math.max(5,Math.min(360,t2mins(en)-stMin));
+  cur=Math.min(23*60+45,stMin+dur+10);
+  return {id:s.id||uid(),subj:s.subj||'qa',start:st,end:en,min:dur,alarm:s.alarm!==false,autoFocus:s.autoFocus!==false};
+ });
+}
+function buildSchedule(hours,level,exams,startTime){
  const set=new Set();exams.forEach(e=>EXAMS[e].subj.forEach(s=>set.add(s)));
  const base=[];
  ['qa','reason','eng','gk'].forEach(s=>{if(set.has(s))base.push([s,s==='qa'||s==='gk'?25:19])});
@@ -631,7 +722,8 @@ function buildSchedule(hours,level,exams){
  if(set.has('spec'))base.push(['spec',10]);
  base.push([level==='Advanced'?'mock':'rev',level==='Advanced'?18:12]);
  const tot=sum(base.map(b=>b[1]));const total=hours*60;
- return base.map(([s,w])=>({id:uid(),subj:s,min:Math.max(15,Math.round(total*w/tot/5)*5)}));
+ const raw=base.map(([s,w])=>({id:uid(),subj:s,min:Math.max(15,Math.round(total*w/tot/5)*5),alarm:true,autoFocus:true}));
+ return normalizeSchedule(raw,startTime||(typeof S!=='undefined'&&S&&S.profile?S.profile.startTime:'07:00'));
 }
 function nextTopic(sj){
  const ts=subjTopics(sj);
@@ -642,16 +734,19 @@ function nextTopic(sj){
 }
 function genTasks(k,force){
  if(!force&&(S.genDays[k]||S.tasks.some(t=>t.date===k)))return 0;
- S.genDays[k]=true;let cur=t2mins(S.profile.startTime||'07:00');let n=0;
- S.profile.schedule.forEach((s,i)=>{
+ S.genDays[k]=true;
+ const slots=normalizeSchedule(S.profile.schedule||[],S.profile.startTime||'07:00');
+ S.profile.schedule=slots;
+ let n=0;
+ slots.forEach((s,i)=>{
   let title=SLAB[s.subj]||s.subj;
   if(s.subj==='rev'){const d=revDue().length;title+=d?': '+d+' revision'+(d>1?'s':'')+' due':': error notebook and mixed practice'}
   else if(s.subj==='mock')title+=': timed practice and review';
   else{const nt=nextTopic(s.subj);if(nt)title+=': '+nt.name}
-  S.tasks.push({id:uid(),date:k,title,subj:s.subj,prio:i===0?'High':'Medium',start:mins2t(cur),end:mins2t(cur+s.min),plan:s.min,actual:0,done:false,notes:''});
-  cur+=s.min+10;n++;
+  S.tasks.push({id:uid(),date:k,title,subj:s.subj,prio:i===0?'High':'Medium',start:s.start,end:s.end,plan:s.min,actual:0,done:false,alarm:s.alarm!==false,autoFocus:s.autoFocus!==false,notes:''});
+  n++;
  });
- save();return n;
+ saveNow();return n;
 }
 function setTaskDone(id,done,actualMin){
  const t=S.tasks.find(x=>x.id===id);if(!t)return;
@@ -691,9 +786,9 @@ const ACH=[['q100','First 100 questions','Attempt 100 practice questions',()=>to
 function checkAch(){let n=0;ACH.forEach(([id,t,d,f])=>{if(!S.ach[id]&&f()){S.ach[id]=today();n++;setTimeout(()=>toast('Achievement unlocked: '+t),50)}});return n}
 /* ---------- UI: helpers, shell, router, modals, search, focus, onboarding ---------- */
 const $=s=>document.querySelector(s);
-const IC={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',puzzle:'<path d="M9 3h6v4a2 2 0 1 0 0 4v4H9v-4a2 2 0 1 1 0-4z"/><path d="M5 17h14v4H5z"/>',type:'<path d="M4 7V5h16v2M12 5v14M9 19h6"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',news:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2M8 9h6M8 13h6"/>',cpu:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',clip:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12l2 2 4-4"/>',refresh:'<path d="M20 11a8 8 0 0 0-14.5-4M4 13a8 8 0 0 0 14.5 4M20 4v7h-7M4 20v-7h7"/>',book:'<path d="M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M4 16a4 4 0 0 1 4-4h10"/>',note:'<path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 13h8M8 17h6"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',plus:'<path d="M12 5v14M5 12h14"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',check:'<path d="M5 12l5 5 9-10"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',flame:'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/>',down:'<path d="M12 4v12M6 12l6 6 6-6"/>',up:'<path d="M12 20V8M6 12l6-6 6 6"/>'};
+const IC={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',puzzle:'<path d="M9 3h6v4a2 2 0 1 0 0 4v4H9v-4a2 2 0 1 1 0-4z"/><path d="M5 17h14v4H5z"/>',type:'<path d="M4 7V5h16v2M12 5v14M9 19h6"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',news:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2M8 9h6M8 13h6"/>',cpu:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',clip:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12l2 2 4-4"/>',refresh:'<path d="M20 11a8 8 0 0 0-14.5-4M4 13a8 8 0 0 0 14.5 4M20 4v7h-7M4 20v-7h7"/>',book:'<path d="M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M4 16a4 4 0 0 1 4-4h10"/>',note:'<path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 13h8M8 17h6"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',plus:'<path d="M12 5v14M5 12h14"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',bell:'<path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',shield:'<path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9.5 12l2 2 3.5-3.5"/>',cloud:'<path d="M7 18h10a4 4 0 0 0 .8-7.9A5.5 5.5 0 0 0 7.2 8.2 3.5 3.5 0 0 0 7 18z"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',check:'<path d="M5 12l5 5 9-10"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',flame:'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/>',down:'<path d="M12 4v12M6 12l6 6 6-6"/>',up:'<path d="M12 20V8M6 12l6-6 6 6"/>'};
 const ico=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(IC[n]||'')+'</svg>';
-const NAV=[['home','Home','home'],['exams','My Exams','target'],['syllabus','Complete Syllabus','list'],['G','Subjects','subjects'],['quant','Quantitative Aptitude','calc','subjects'],['reasoning','Reasoning','puzzle','subjects'],['english','English','type','subjects'],['gkgs','GK & GS','globe','subjects'],['current','Current Affairs','news','subjects'],['computer','Computer Knowledge','cpu','subjects'],['statfin','Statistics & Economics','chart','subjects'],['G','Practice & planning','plan'],['planner','Daily Planner','cal','plan'],['practice','Practice Questions','edit','plan'],['mocks','Mock Tests','clip','plan'],['revision','Revision Centre','refresh','plan'],['G','Library','lib'],['formulas','Formula Book','book','lib'],['notes','Notes & Resources','note','lib'],['analytics','Analytics','chart'],['manage','Manage Syllabus','edit'],['prefs','Settings','gear']];
+const NAV=[['home','Home','home'],['exams','My Exams','target'],['syllabus','Complete Syllabus','list'],['G','Subjects','subjects'],['quant','Quantitative Aptitude','calc','subjects'],['reasoning','Reasoning','puzzle','subjects'],['english','English','type','subjects'],['gkgs','GK & GS','globe','subjects'],['current','Current Affairs','news','subjects'],['computer','Computer Knowledge','cpu','subjects'],['statfin','Statistics & Economics','chart','subjects'],['G','Practice & planning','plan'],['planner','Daily Planner','cal','plan'],['focus','Focus Mode','timer','plan'],['practice','Practice Questions','edit','plan'],['mocks','Mock Tests','clip','plan'],['revision','Revision Centre','refresh','plan'],['G','Library','lib'],['formulas','Formula Book','book','lib'],['notes','Notes & Resources','note','lib'],['analytics','Analytics','chart'],['manage','Manage Syllabus','edit'],['prefs','Settings','gear']];
 const PAGES={};let route='home';let UI={tab:{}};
 const tabOf=(p,d)=>UI.tab[p]||d;
 function ring(p,size=84,label,stroke=9){p=clamp(p);const r=(size-stroke)/2,c=2*Math.PI*r;return `<div class="ring" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--soft)" stroke-width="${stroke}"/><circle class="v" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--pri)" stroke-width="${stroke}" stroke-linecap="round" style="--c:${c.toFixed(1)};--o:${(c*(1-p)).toFixed(1)}"/></svg><b style="font-size:${Math.round(size/4.6)}px">${label!=null?label:pct(p)+'%'}</b></div>`}
@@ -735,10 +830,56 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal'))clos
 document.addEventListener('focusout',()=>{setTimeout(()=>{if(typeof CLOUD!=='undefined'&&CLOUD.pendingRender&&!CLOUD.isEditing()){CLOUD.pendingRender=false;render(false)}},0)});
 function toast(m){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 let cfmCb=null;
-function modal(html,w){closeModal();const d=document.createElement('div');d.className='modal';d.id='modal';d.innerHTML=`<div class="mbox" role="dialog" aria-modal="true"${w?` style="max-width:${w}px"`:''}>${html}</div>`;d.addEventListener('mousedown',e=>{if(e.target===d)closeModal()});document.body.appendChild(d);const isTouch=(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)||CLOUD.isAndroid();const f=d.querySelector('input:not([type="hidden"]),select,textarea');if(f&&!isTouch)setTimeout(()=>f.focus(),30)}
-function closeModal(){const m=$('#modal');if(m)m.remove();if(typeof CLOUD!=='undefined'&&CLOUD.pendingRender&&!CLOUD.isEditing()){CLOUD.pendingRender=false;render(false)}}
-function confirmBox(msg,yes,label='Confirm'){cfmCb=yes;modal(`<h3>Please confirm</h3><p class="mt">${msg}</p><div class="row mt"><span class="sp"></span><button class="btn" data-a="mclose">Cancel</button><button class="btn pri" data-a="cfm">${label}</button></div>`,420)}
-A.mclose=()=>closeModal();A.cfm=()=>{const f=cfmCb;cfmCb=null;closeModal();if(f)f()};
+function modal(html,w){closeModal();const d=document.createElement('div');d.className='modal';d.id='modal';d.innerHTML=`<div class="mbox" role="dialog" aria-modal="true"${w?` style="max-width:${w}px"`:''}>${html}</div>`;d.addEventListener('mousedown',e=>{if(e.target===d)closeModal()});document.body.appendChild(d);const isTouch=(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)||CLOUD.isAndroid();const f=d.querySelector('input:not([type="hidden"]):not([type="checkbox"]),select,textarea');if(f&&!isTouch)setTimeout(()=>f.focus(),30)}
+function closeModal(){cfmCb=null;if(typeof stopWebAlarmTone==='function')stopWebAlarmTone();const m=$('#modal');if(m)m.remove();if(typeof CLOUD!=='undefined'&&CLOUD.pendingRender&&!CLOUD.isEditing()){CLOUD.pendingRender=false;render(false)}}
+function confirmBox(msg,yes,label='Confirm',danger=false,title='Please confirm'){
+ const btnCls=danger?'btn dng-pri':'btn pri';
+ modal(`<h3>${esc(title)}</h3><p class="mt">${msg}</p><div class="row mt" style="margin-top:18px"><span class="sp"></span><button type="button" class="btn" data-a="mclose">Cancel</button><button type="button" class="${btnCls}" data-a="cfm">${esc(label)}</button></div>`,440);
+ cfmCb=yes;
+}
+function dangerConfirmBox({title,message,summary=[],keyword='',buttonLabel='Confirm',showBackupBtn=false,onConfirm}){
+ const kw=String(keyword||'').trim().toUpperCase();
+ const summaryHTML=summary.length?`<div class="danger-chips">${summary.map(x=>chip(x,'e')).join('')}</div>`:'';
+ const kwHTML=kw?`<label class="f mt">Type <b style="color:var(--tx)">${esc(kw)}</b> to confirm<input id="dcfm_txt" class="danger-input" type="text" autocomplete="off" spellcheck="false" placeholder="Type ${esc(kw)} here"></label>`:'';
+ const bkpHTML=showBackupBtn?`<div class="row mt"><button type="button" class="btn s" data-a="export">${ico('down')} Export JSON backup first</button><span class="sm mut">Recommended before wiping data</span></div>`:'';
+ modal(`<h3 style="color:var(--err)">${esc(title||'Confirm destructive action')}</h3>
+  <div class="danger-box"><p class="sm">${message}</p>${summaryHTML}</div>
+  ${bkpHTML}
+  <label class="row mt" style="gap:10px;cursor:pointer;align-items:flex-start"><input id="dcfm_chk" type="checkbox"><span class="sm">I understand this action is permanent and will sync across my devices.</span></label>
+  ${kwHTML}
+  <div class="row mt" style="margin-top:18px"><span class="sp"></span><button type="button" class="btn" data-a="mclose">Cancel</button><button type="button" id="dcfm_go" class="btn dng-pri" data-a="dcfm" disabled>${esc(buttonLabel)}</button></div>`,480);
+ cfmCb=onConfirm;
+ const chk=$('#dcfm_chk'),txt=$('#dcfm_txt'),goBtn=$('#dcfm_go');
+ const syncReady=()=>{
+  const kwOk=!kw||(txt&&txt.value.trim().toUpperCase()===kw);
+  if(txt)txt.classList.toggle('ok',kwOk&&txt.value.trim().length>0);
+  if(goBtn)goBtn.disabled=!(chk&&chk.checked&&kwOk);
+ };
+ if(chk)chk.addEventListener('change',syncReady);
+ if(txt)txt.addEventListener('input',syncReady);
+ if(txt)txt.addEventListener('keydown',e=>{if(e.key==='Enter'&&goBtn&&!goBtn.disabled){e.preventDefault();A.dcfm()}});
+}
+function dataSummaryItems(includeAll){
+ const out=[];
+ const tc=Object.keys(S.topics||{}).length;if(tc)out.push(tc+' tracked topic'+(tc===1?'':'s'));
+ if(S.tasks.length)out.push(S.tasks.length+' task'+(S.tasks.length===1?'':'s'));
+ if(S.sessions.length)out.push(S.sessions.length+' study session'+(S.sessions.length===1?'':'s'));
+ if(S.attempts.length)out.push(S.attempts.length+' practice log'+(S.attempts.length===1?'':'s'));
+ if(S.mocks.length)out.push(S.mocks.length+' mock test'+(S.mocks.length===1?'':'s'));
+ if(S.revs.length)out.push(S.revs.length+' revision'+(S.revs.length===1?'':'s'));
+ if(S.errors.length)out.push(S.errors.length+' error book item'+(S.errors.length===1?'':'s'));
+ if(includeAll){
+  if(S.notes.length)out.push(S.notes.length+' note'+(S.notes.length===1?'':'s'));
+  if(S.ca.length)out.push(S.ca.length+' current affairs');
+  if(S.customQ.length)out.push(S.customQ.length+' custom question'+(S.customQ.length===1?'':'s'));
+  const sylCh=Object.keys(S.syl?.ov||{}).length+(S.syl?.add?.length||0);
+  if(sylCh)out.push(sylCh+' syllabus edit'+(sylCh===1?'':'s'));
+ }
+ return out.length?out:['Current saved workspace data'];
+}
+A.mclose=()=>closeModal();
+A.cfm=()=>{const f=cfmCb;cfmCb=null;closeModal();if(f)f()};
+A.dcfm=()=>{const goBtn=$('#dcfm_go');if(!goBtn||goBtn.disabled)return;const f=cfmCb;cfmCb=null;closeModal();if(f)f()};
 /* router */
 let _navHashLock=false;
 function go(id){
@@ -773,14 +914,21 @@ function render(top){
  const y=window.scrollY;v.innerHTML=PAGES[route]();
  document.querySelectorAll('.nav[data-p]').forEach(n=>n.classList.toggle('on',n.dataset.p===route));
  const rd=revOver().length;const c=$('#navrev');if(c){c.textContent=rd;c.hidden=!rd}
- document.title='SSC Master Preparation Hub';
+ tickChip();
+ document.title=FT?(mmss(ftLeft())+' · '+(FT.mode==='focus'?'Focus':'Break')+' — SSC Master Hub'):'SSC Master Preparation Hub';
  window.scrollTo(0,top?0:y);
 }
+function navSyncLabel(){
+ return CLOUD.syncCode==='saving'?'Saving…':CLOUD.syncCode==='error'?'Sync issue':'Synced';
+}
 function navHTML(){
- let h='',open=true;
+ let h='';
  NAV.forEach(n=>{
   if(n[0]==='G'){h+=`</div><button type="button" class="grp" data-a="grp" data-p="${n[2]}" aria-expanded="${S.ui.grp[n[2]]!==false}"><span>${n[1]}</span><span>${S.ui.grp[n[2]]===false?'+':'–'}</span></button><div class="grpbody" ${S.ui.grp[n[2]]===false?'hidden':''}>`;return}
-  h+=`<button type="button" class="nav${route===n[0]?' on':''}" data-a="nav" data-p="${n[0]}">${ico(n[2])}<span>${n[1]}</span>${n[0]==='revision'?'<span class="cnt" id="navrev" hidden></span>':''}</button>`});
+  const extra=n[0]==='revision'?'<span class="cnt" id="navrev" hidden></span>':n[0]==='focus'?'<span class="cnt foc" id="navfocus" hidden></span>':'';
+  h+=`<button type="button" class="nav${route===n[0]?' on':''}" data-a="nav" data-p="${n[0]}">${ico(n[2])}<span>${n[1]}</span>${extra}</button>`});
+ const sc=CLOUD.syncCode==='saving'?'saving':CLOUD.syncCode==='error'?'error':'';
+ h+=`</div><div style="margin-top:8px;padding-top:6px;border-top:1px solid var(--bd)"><button type="button" class="nav nav-sync ${sc}" id="navsync" data-a="syncnow" title="Tap to sync with Cloud Firestore">${ico('cloud')}<span>Cloud Sync</span><span class="sync-st"><span class="sync-dot"></span><span id="navsyncmsg">${esc(navSyncLabel())}</span></span></button>`;
  return '<div>'+h+'</div>';
 }
 A.nav=p=>go(p);
@@ -790,61 +938,447 @@ A.menu=(p,el,e)=>{if(e)e.stopPropagation();const m=$('#qm');if(m)m.hidden=true;c
 function applyTheme(){const t=S.profile.theme;if(t==='system')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t)}
 A.theme=()=>{const o=['system','light','dark'];S.profile.theme=o[(o.indexOf(S.profile.theme)+1)%3];applyTheme();save();toast('Theme: '+S.profile.theme);$('#thl').textContent=S.profile.theme[0].toUpperCase()+S.profile.theme.slice(1)};
 function shell(){
- const sc=CLOUD.syncCode==='saving'?'saving':CLOUD.syncCode==='error'?'error':'';
  document.getElementById('root').innerHTML=`<div class="app"><aside class="side" id="side" aria-label="Main navigation"><div class="brand"><div class="logo">S</div><div><b>SSC Master Hub</b><span>Preparation ${esc(S.profile.year)}</span></div></div><div id="nav">${navHTML()}</div>${accountFooterHTML()}</aside><div class="scrim" id="scrim" data-a="menu"></div>
  <div class="main"><header class="top"><button type="button" class="btn ic mbtn" data-a="menu" aria-label="Open menu">${ico('menu')}</button>
- <div class="search">${ico('search')}<input id="gs" type="search" placeholder="Search topics, notes, formulas, current affairs…" autocomplete="off" aria-label="Global search"><div class="sres" id="sres" hidden></div></div>
- <span class="sp"></span><button type="button" class="sync-pill ${sc}" id="topsyncpill" data-a="syncnow" title="Cloud Sync status (Sync v5)" style="border:1px solid var(--bd);background:var(--card);padding:4px 9px;border-radius:99px;cursor:pointer;flex:none"><span class="sync-dot"></span><span>${esc(CLOUD.syncMsg)}</span></button><button type="button" class="btn s" id="ftchip" data-a="focus" hidden></button>
+ <div class="search" role="search">${ico('search')}<input id="gs" type="search" placeholder="Search topics, tasks, exams, notes, formulas, questions…" autocomplete="off" aria-label="Global search"><button type="button" class="sclr" id="gsclr" data-a="gsclr" aria-label="Clear search" hidden>${ico('x')}</button><div class="sres" id="sres" hidden></div></div>
+ <span class="sp"></span><button type="button" class="btn s pri" id="ftchip" data-a="focus" hidden></button>
  <div style="position:relative;flex:none"><button type="button" class="btn pri" data-a="qmenu" aria-label="Quick add" aria-expanded="false">${ico('plus')}<span class="hd-t">Quick add</span></button>
- <div class="sres qmenu" id="qm" hidden style="left:auto;right:0;top:42px;width:230px"><button type="button" data-a="qa" data-p="task">Add a task</button><button type="button" data-a="qa" data-p="practice">Log practice</button><button type="button" data-a="qa" data-p="error">Add to error notebook</button><button type="button" data-a="qa" data-p="note">Add a note</button><button type="button" data-a="qa" data-p="ca">Add current affairs</button><button type="button" data-a="qa" data-p="focus">Start focus timer</button></div></div>
+ <div class="sres qmenu" id="qm" hidden style="left:auto;right:0;top:42px;width:230px"><button type="button" data-a="qa" data-p="task">Add a task</button><button type="button" data-a="qa" data-p="practice">Log practice</button><button type="button" data-a="qa" data-p="error">Add to error notebook</button><button type="button" data-a="qa" data-p="note">Add a note</button><button type="button" data-a="qa" data-p="ca">Add current affairs</button><button type="button" data-a="qa" data-p="focus">Open Focus Mode</button></div></div>
  <button type="button" class="btn" data-a="theme" aria-label="Change theme">${ico('moon')}<span class="hd-t" id="thl">${S.profile.theme[0].toUpperCase()+S.profile.theme.slice(1)}</span></button></header>
  <div id="syncerrbar" role="alert" ${CLOUD.lastError?'':'hidden'} style="background:rgba(220,38,38,.12);border-bottom:1px solid rgba(220,38,38,.35);color:var(--err);padding:8px 16px;font-size:13px;display:${CLOUD.lastError?'flex':'none'};align-items:center;gap:10px;flex-wrap:wrap"><b style="flex:1;min-width:200px">Cloud save failed: <span id="syncerrmsg">${esc(CLOUD.lastError)}</span></b><button type="button" class="btn s pri" data-a="retrysave">Retry save</button></div>
  <main class="page" id="view"></main></div></div>`;
- $('#gs').addEventListener('input',e=>gsearch(e.target.value));
- $('#gs').addEventListener('focus',e=>{if(e.target.value.length>1)gsearch(e.target.value)});
+ const gs=$('#gs');
+ gs.addEventListener('input',e=>gsearch(e.target.value));
+ gs.addEventListener('focus',e=>{if(e.target.value.trim().length>=2)gsearch(e.target.value)});
+ gs.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){const first=$('#sres button[data-a="sgo"]');if(first){e.preventDefault();first.click()}}
+  else if(e.key==='Escape'){sres(false);gs.blur()}
+ });
+ tickChip();
 }
 A.qmenu=(p,el,e)=>{if(e)e.stopPropagation();const m=$('#qm');if(!m)return;closeSide();sres(false);m.hidden=!m.hidden;if(el)el.setAttribute('aria-expanded',String(!m.hidden))};
 A.qa=p=>{const m=$('#qm');if(m)m.hidden=true;({task:()=>A.taskForm(),practice:()=>A.logForm(),error:()=>A.errForm(),note:()=>A.noteForm(),ca:()=>A.caForm(),focus:()=>A.focus()})[p]()};
 /* global search */
 function sres(show){const r=$('#sres');if(r)r.hidden=!show}
-function gsearch(q){
- q=q.trim().toLowerCase();const r=$('#sres');if(q.length<2){r.hidden=true;return}
+A.gsclr=()=>{const gs=$('#gs');if(gs){gs.value='';gs.focus()}const c=$('#gsclr');if(c)c.hidden=true;sres(false)};
+function gsearch(raw){
+ const q=String(raw||'').trim().toLowerCase();
+ const clr=$('#gsclr');if(clr)clr.hidden=!q.length;
+ const r=$('#sres');if(!r)return;
+ if(q.length<2){r.hidden=true;return}
  const out=[];
- TOPICS.forEach(t=>{if(out.length<40&&(t.name.toLowerCase().includes(q)||t.ch.toLowerCase().includes(q)))out.push(['Topic',t.name,SUBJ[t.subj].s+' · '+t.ch,'topic:'+t.id])});
- S.notes.forEach(n=>{if((n.title+' '+n.body).toLowerCase().includes(q))out.push(['Note',n.title,n.kind,'note:'+n.id])});
- S.ca.forEach(c=>{if((c.text+' '+c.cat).toLowerCase().includes(q))out.push(['Current affairs',c.text.slice(0,70),fmtD(c.date)+' · '+c.cat,'ca:'+c.id])});
+ EXIDS.forEach(e=>{const ex=exm(e);if((ex.n+' '+ex.full).toLowerCase().includes(q))out.push(['Exam',ex.n,ex.full,'exam:'+e])});
+ S.tasks.forEach(t=>{if(out.length<12&&(t.title+' '+(SUBJ[t.subj]?SUBJ[t.subj].s:'')).toLowerCase().includes(q))out.push(['Task',t.title,(t.done?'Done':'Pending')+' · '+fmtD(t.date),'task:'+t.date])});
+ TOPICS.forEach(t=>{if(out.length<45&&(t.name.toLowerCase().includes(q)||t.ch.toLowerCase().includes(q)||SUBJ[t.subj].s.toLowerCase().includes(q)))out.push(['Topic',t.name,SUBJ[t.subj].s+' · '+t.ch,'topic:'+t.id])});
+ S.notes.forEach(n=>{if((n.title+' '+n.body+' '+(n.tags||'')).toLowerCase().includes(q))out.push(['Note',n.title,n.kind,'note:'+n.id])});
+ S.ca.forEach(c=>{if((c.text+' '+c.cat).toLowerCase().includes(q))out.push(['Current affairs',c.text.slice(0,75),fmtD(c.date)+' · '+c.cat,'ca:'+c.id])});
  Object.entries(FORM).forEach(([k,v])=>v.forEach(f=>{if(f.toLowerCase().includes(q))out.push(['Formula',f.slice(0,80),k,'formula:Quant formulas|'+q])}));
  Object.entries(SHORT).forEach(([k,v])=>v.forEach(f=>{if(f.toLowerCase().includes(q))out.push(['Shortcut',f.slice(0,80),k,'formula:'+k+'|'+q])}));
- allQ().forEach(x=>{if(out.length<80&&x.q.toLowerCase().includes(q))out.push(['Question',x.q.slice(0,80),(SUBJ[x.subj]?SUBJ[x.subj].s:x.subj)+' · '+x.topic,'q:'+x.id])});
- r.innerHTML=out.length?out.slice(0,14).map(o=>`<button data-a="sgo" data-p="${esc(o[3])}"><b>${esc(o[1])}</b><small>${o[0]} · ${esc(o[2])}</small></button>`).join(''):'<div class="mut" style="padding:14px">No matches.</div>';r.hidden=false}
-A.sgo=p=>{sres(false);const i=p.indexOf(':'),k=p.slice(0,i),v=p.slice(i+1);$('#gs').value='';
- if(k==='topic')A.topic(v);else if(k==='note'){UI.q=v;go('notes')}else if(k==='ca')go('current');else if(k==='formula'){const barIdx=v.indexOf('|');if(barIdx>=0){UI.tab.formulas=v.slice(0,barIdx);UI.fq=v.slice(barIdx+1)}else{UI.fq=v;UI.tab.formulas=null}go('formulas')}else if(k==='q'){UI.tab.practice='bank';go('practice')}};
-/* focus timer */
-let FT=null;let fsel={min:25,brk:5,label:'Focus'};
-function ftLeft(){return FT?Math.max(0,FT.paused?FT.pausedLeft:Math.round((FT.end-Date.now())/1000)):0}
-const mmss=s=>pad(Math.floor(s/60))+':'+pad(s%60);
-function focusHTML(){
+ allQ().forEach(x=>{if(out.length<90&&x.q.toLowerCase().includes(q))out.push(['Question',x.q.slice(0,80),(SUBJ[x.subj]?SUBJ[x.subj].s:x.subj)+' · '+x.topic,'q:'+x.id])});
+ const shown=out.slice(0,18);
+ r.innerHTML=shown.length
+  ?`<div class="sres-hd">${out.length} match${out.length===1?'':'es'} for "${esc(String(raw||'').trim())}"</div>`+shown.map(o=>`<button type="button" data-a="sgo" data-p="${esc(o[3])}"><b>${esc(o[1])}</b><small>${esc(o[0])} · ${esc(o[2])}</small></button>`).join('')
+  :`<div class="mut" style="padding:16px;text-align:center">No matches for "${esc(String(raw||'').trim())}". Try a topic, task, exam, formula, or note.</div>`;
+ r.hidden=false;
+}
+A.sgo=p=>{sres(false);const i=p.indexOf(':'),k=p.slice(0,i),v=p.slice(i+1);const gs=$('#gs');if(gs)gs.value='';const clr=$('#gsclr');if(clr)clr.hidden=true;
+ if(k==='topic')A.topic(v);
+ else if(k==='exam'){S.profile.active=v;save();go('exams')}
+ else if(k==='task'){UI.pd=v;UI.tab.planner='day';go('planner')}
+ else if(k==='note'){UI.q=v;go('notes')}
+ else if(k==='ca'){UI.tab.current='daily';UI.ca.cat='';UI.caPick=v;go('current')}
+ else if(k==='formula'){const barIdx=v.indexOf('|');if(barIdx>=0){UI.tab.formulas=v.slice(0,barIdx);UI.fq=v.slice(barIdx+1)}else{UI.fq=v;UI.tab.formulas=null}go('formulas')}
+ else if(k==='q'){UI.tab.practice='bank';UI.pr.sj='';UI.pq=v;go('practice')}
+};
+/* focus timer + Android persistent app blocker + 5-min Emergency Unlock (3x/day) */
+const MAX_DAILY_EMERGENCIES=3;
+const EMERGENCY_DURATION_SEC=5*60;
+let FT=null;let fsel={min:45,subj:'qa',task:''};
+const NFOCUS={apps:[],appsLoaded:false,perms:{usageAccess:false,overlay:false,notifications:true,batteryUnrestricted:false},appQuery:'',appTab:'all',blockedCount:0,emergencyUsedToday:0,emergencyRemainingToday:MAX_DAILY_EMERGENCIES,emergencyMaxPerDay:MAX_DAILY_EMERGENCIES};
+function getWebEmUsage(){
+ try{const raw=JSON.parse(localStorage.getItem('ssc_focus_em_daily')||'{}');return raw&&raw.date===today()?Math.min(MAX_DAILY_EMERGENCIES,Math.max(0,+raw.count||0)):0}catch(e){return 0}
+}
+function consumeWebEmPass(){
+ const used=getWebEmUsage();if(used>=MAX_DAILY_EMERGENCIES)return false;
+ try{localStorage.setItem('ssc_focus_em_daily',JSON.stringify({date:today(),count:used+1}))}catch(e){}
+ return true;
+}
+function emergencyRemainingToday(){
+ return CLOUD.isAndroid()?Math.max(0,NFOCUS.emergencyRemainingToday):Math.max(0,MAX_DAILY_EMERGENCIES-getWebEmUsage());
+}
+function ftLeft(){return FT?Math.max(0,(FT.paused||FT.emergencyActive)?FT.pausedLeft:Math.ceil((FT.end-Date.now())/1000)):0}
+function ftEmLeft(){return FT&&FT.emergencyActive?Math.max(0,Math.ceil((FT.emergencyEnd-Date.now())/1000)):0}
+const mmss=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),r=s%60;return h>0?h+':'+pad(m)+':'+pad(r):pad(m)+':'+pad(r)};
+function loadNativeFocusApps(force){
+ if(!CLOUD.isAndroid()||!window.AndroidBridge)return;
+ if(!force&&NFOCUS.appsLoaded)return;
+ try{
+  if(typeof window.AndroidBridge.getInstalledAppsJson==='function'){
+   const parsed=JSON.parse(window.AndroidBridge.getInstalledAppsJson()||'[]');
+   NFOCUS.apps=Array.isArray(parsed)?parsed:[];
+   NFOCUS.appsLoaded=true;
+   NFOCUS.blockedCount=NFOCUS.apps.filter(a=>a.blocked).length;
+  }
+  if(typeof window.AndroidBridge.getFocusPermissionsJson==='function'){
+   NFOCUS.perms=Object.assign({usageAccess:false,overlay:false,notifications:true,batteryUnrestricted:false},JSON.parse(window.AndroidBridge.getFocusPermissionsJson()||'{}'));
+  }
+  if(typeof window.AndroidBridge.getFocusStateJson==='function'){
+   const st=JSON.parse(window.AndroidBridge.getFocusStateJson()||'{}');
+   if(typeof st.emergencyUsedToday==='number')NFOCUS.emergencyUsedToday=st.emergencyUsedToday;
+   if(typeof st.emergencyRemainingToday==='number')NFOCUS.emergencyRemainingToday=st.emergencyRemainingToday;
+  }
+ }catch(e){console.error('Focus apps load error:',e)}
+}
+function saveNativeBlockedApps(){
+ if(!CLOUD.isAndroid()||!window.AndroidBridge||typeof window.AndroidBridge.setBlockedApps!=='function')return;
+ const pkgs=NFOCUS.apps.filter(a=>a.blocked).map(a=>a.pkg);
+ NFOCUS.blockedCount=pkgs.length;
+ try{window.AndroidBridge.setBlockedApps(JSON.stringify(pkgs))}catch(e){console.error('setBlockedApps error:',e)}
+}
+function drainPendingNativeFocusLogs(){
+ if(!CLOUD.isAndroid()||!AUTH.user||!CLOUD.hydrated||!window.AndroidBridge||typeof window.AndroidBridge.consumePendingFocusLogsJson!=='function')return;
+ try{
+  const raw=window.AndroidBridge.consumePendingFocusLogsJson();
+  const logs=JSON.parse(raw||'[]');
+  if(!Array.isArray(logs)||!logs.length)return;
+  let totalMin=0;
+  logs.forEach(item=>{
+   const m=Math.max(0,Math.round(Number(item.minutes)||0));
+   if(m<1)return;
+   totalMin+=m;
+   const subjKey=SUBJ[item.subj]?item.subj:(Object.keys(SUBJ).find(k=>SUBJ[k].s===item.subj)||'qa');
+   const tid=String(item.taskId||'');
+   if(tid){
+    const t=S.tasks.find(x=>x.id===tid);
+    if(t){t.actual=(t.actual||0)+m;S.sessions=S.sessions.filter(s=>!(s.taskId===t.id&&s.kind==='task'));addSession({min:t.actual,subj:t.subj,taskId:t.id,kind:'task',date:t.date},true)}
+    else addSession({min:m,subj:subjKey,kind:'focus'},true);
+   }else addSession({min:m,subj:subjKey,kind:'focus'},true);
+  });
+  if(totalMin>0){
+   checkAch();save();
+   toast('Logged '+totalMin+' min from background Focus Mode.');
+   if(route==='home'||route==='planner'||route==='analytics'||route==='focus')render();
+  }
+ }catch(e){console.error('drainPendingNativeFocusLogs error:',e)}
+}
+function refreshNativeFocusPerms(){
+ if(!CLOUD.isAndroid()||!window.AndroidBridge||typeof window.AndroidBridge.getFocusPermissionsJson!=='function')return;
+ try{
+  NFOCUS.perms=Object.assign({usageAccess:false,overlay:false,notifications:true,batteryUnrestricted:false},JSON.parse(window.AndroidBridge.getFocusPermissionsJson()||'{}'));
+ }catch(e){}
+}
+function applyNativeFocusState(stateObj,permsObj){
+ const prevPerms=JSON.stringify(NFOCUS.perms);
+ if(permsObj&&typeof permsObj==='object'){
+  NFOCUS.perms=Object.assign(NFOCUS.perms,permsObj);
+ }
+ const permsChanged=JSON.stringify(NFOCUS.perms)!==prevPerms;
+ let stateChanged=false;
+ if(stateObj&&typeof stateObj==='object'){
+  if(typeof stateObj.blockedCount==='number')NFOCUS.blockedCount=stateObj.blockedCount;
+  if(typeof stateObj.emergencyUsedToday==='number')NFOCUS.emergencyUsedToday=stateObj.emergencyUsedToday;
+  if(typeof stateObj.emergencyRemainingToday==='number')NFOCUS.emergencyRemainingToday=stateObj.emergencyRemainingToday;
+  const prevKey=FT?(FT.mode+'|'+FT.paused+'|'+!!FT.emergencyActive+'|'+FT.cycles):'off';
+  if(stateObj.active&&(stateObj.paused||stateObj.emergencyActive||stateObj.left>0)){
+   const subjKey=SUBJ[stateObj.subj]?stateObj.subj:(Object.keys(SUBJ).find(k=>SUBJ[k].s===stateObj.subj)||fsel.subj||'qa');
+   fsel.min=stateObj.focusMin||fsel.min;
+   fsel.subj=subjKey;
+   FT={
+    mode:'focus',
+    total:stateObj.totalSec||(fsel.min*60),
+    end:(stateObj.paused||stateObj.emergencyActive)?0:(stateObj.endTimeMillis||(Date.now()+(stateObj.left||0)*1000)),
+    paused:!!stateObj.paused,
+    pausedLeft:stateObj.left||0,
+    emergencyActive:!!stateObj.emergencyActive,
+    emergencyEnd:stateObj.emergencyActive?(stateObj.emergencyEndTimeMillis||(Date.now()+(stateObj.emergencyLeft||0)*1000)):0,
+    subj:subjKey,
+    task:stateObj.taskId||'',
+    cycles:stateObj.cycles||0,
+    native:true
+   };
+  }else if(FT&&FT.native){
+   FT=null;
+  }
+  const nextKey=FT?(FT.mode+'|'+FT.paused+'|'+!!FT.emergencyActive+'|'+FT.cycles):'off';
+  stateChanged=prevKey!==nextKey;
+  tickChip();
+  const ftEl=$('#ft');
+  if(ftEl&&FT)ftEl.textContent=mmss(ftLeft());
+  const emEl=$('#ftem');
+  if(emEl&&FT&&FT.emergencyActive)emEl.textContent=mmss(ftEmLeft());
+ }
+ if(route==='focus'&&(stateChanged||permsChanged))render();
+ drainPendingNativeFocusLogs();
+}
+const isFocusLockActive=()=>!!(FT&&FT.mode==='focus');
+function focusAppsListHTML(){
+ const q=NFOCUS.appQuery.trim().toLowerCase();
+ const tab=NFOCUS.appTab||'all';
+ const locked=isFocusLockActive();
+ const list=NFOCUS.apps.filter(a=>{
+  if(tab==='ent'&&!a.isEntertainment)return false;
+  if(tab==='sel'&&!a.blocked)return false;
+  if(q&&!(a.name.toLowerCase().includes(q)||a.pkg.toLowerCase().includes(q)))return false;
+  return true;
+ });
+ if(!NFOCUS.apps.length)return '<div class="mut sm" style="padding:18px;text-align:center">No launchable apps detected yet. Tap Refresh apps above.</div>';
+ if(!list.length)return '<div class="mut sm" style="padding:18px;text-align:center">No apps match this filter.</div>';
+ return list.map(a=>{
+  const isLockedApp=locked&&a.blocked;
+  return `<label class="foc-app${a.blocked?' on':''}${isLockedApp?' locked':''}"><input type="checkbox" data-c="fapptog" data-p="${esc(a.pkg)}" ${a.blocked?'checked':''}${isLockedApp?' disabled':''}><div style="min-width:0;flex:1"><div class="an">${esc(a.name)}</div><div class="ap">${esc(a.pkg)}</div></div>${isLockedApp?chip('Locked','e'):a.isEntertainment?chip('Entertainment','a'):''}</label>`;
+ }).join('');
+}
+PAGES.focus=()=>{
+ if(CLOUD.isAndroid()){loadNativeFocusApps(false);refreshNativeFocusPerms()}
  const tk=S.tasks.filter(t=>t.date===today()&&!t.done);
- if(!FT)return `<div style="max-width:460px;width:100%"><h2>Focus mode</h2><p class="mut mt">One timer, no distractions. Time you finish is saved to your study history.</p>
- <div class="row mt" style="justify-content:center"><button class="btn${fsel.min===25?' pri':''}" data-a="fpre" data-p="25,5">25 / 5</button><button class="btn${fsel.min===50?' pri':''}" data-a="fpre" data-p="50,10">50 / 10</button></div>
- <form class="frm mt" data-f="fstart" style="text-align:left"><label class="f">Focus (minutes)<input type="number" name="min" min="1" max="240" value="${fsel.min}" required></label><label class="f">Break (minutes)<input type="number" name="brk" min="0" max="60" value="${fsel.brk}"></label>
- <label class="f">Subject<select name="subj">${subjOpts(fsel.subj||'qa')}</select></label><label class="f">Link to today's task<select name="task"><option value="">None</option>${tk.map(t=>`<option value="${t.id}">${esc(t.title.slice(0,40))}</option>`).join('')}</select></label>
- <button class="btn pri" style="grid-column:1/-1;justify-content:center">Start</button></form><button class="btn mt" data-a="fclose">Close</button><p class="sm mut mt">Studied today: ${hm(dayMin(today()))||'0m'}</p></div>`;
- return `<div><div class="chip">${esc(FT.mode==='focus'?'Focus · '+(SUBJ[FT.subj]?SUBJ[FT.subj].s:''):'Break')}</div><div class="t mt" id="ft" aria-live="off">${mmss(ftLeft())}</div><p class="mut mt">Session ${FT.cycles+1}${FT.paused?' · paused':''}</p>
- <div class="row mt" style="justify-content:center"><button class="btn" data-a="fpause">${FT.paused?'Resume':'Pause'}</button><button class="btn pri" data-a="fstop">Stop and save</button><button class="btn" data-a="fclose">Minimise</button></div></div>`}
-function focusMount(){let el=$('#focus');if(!el){el=document.createElement('div');el.id='focus';el.className='focus';document.body.appendChild(el)}el.innerHTML=focusHTML()}
-A.focus=()=>focusMount();A.fclose=()=>{const e=$('#focus');if(e)e.remove()};
-A.fpre=p=>{const[a,b]=p.split(',').map(Number);fsel.min=a;fsel.brk=b;focusMount()};
-F.fstart=d=>{fsel={min:Math.max(1,+d.min||25),brk:Math.max(0,+d.brk||0),subj:d.subj};FT={mode:'focus',total:fsel.min*60,end:Date.now()+fsel.min*60000,paused:false,subj:d.subj,task:d.task,cycles:0,logged:0};focusMount();tickChip()};
-A.fpause=()=>{if(!FT)return;if(FT.paused){FT.end=Date.now()+FT.pausedLeft*1000;FT.paused=false}else{FT.pausedLeft=ftLeft();FT.paused=true}focusMount()};
+ const isAnd=CLOUD.isAndroid();
+ const selCount=isAnd?NFOCUS.apps.filter(a=>a.blocked).length:0;
+ const entCount=isAnd?NFOCUS.apps.filter(a=>a.isEntertainment).length:0;
+ const blockerReady=isAnd&&NFOCUS.perms.usageAccess&&NFOCUS.perms.overlay;
+ const focusLocked=isFocusLockActive();
+ const emRem=emergencyRemainingToday();
+ const left=ftLeft();
+ const emLeft=ftEmLeft();
+ const prog=FT&&FT.total?clamp(1-left/FT.total):0;
+ const fHrs=Math.floor((fsel.min||45)/60),fMins=(fsel.min||45)%60;
+ const permWarn=isAnd&&!blockerReady?`<div class="mt" style="background:color-mix(in srgb,var(--warn) 18%,var(--card));border:1px solid color-mix(in srgb,var(--warn) 50%,var(--bd));border-radius:12px;padding:10px 12px;font-size:12px;text-align:left"><b>Action needed for app blocking:</b> Enable ${!NFOCUS.perms.usageAccess?'<b>Usage Access</b>':''}${!NFOCUS.perms.usageAccess&&!NFOCUS.perms.overlay?' and ':''}${!NFOCUS.perms.overlay?'<b>Focus Shield (Display over apps)</b>':''} on the right so selected apps cannot open.</div>`:'';
+ const timerCard=FT?(FT.emergencyActive
+  ?`<div class="card" style="border-color:color-mix(in srgb,var(--warn) 65%,var(--bd))"><div class="foc-hero">
+   <div class="row" style="justify-content:center;gap:8px">${chip('Emergency Unlock · 5 Min','a')}${chip(emRem+'/'+MAX_DAILY_EMERGENCIES+' left today','g')}</div>
+   <div class="foc-time mt" id="ftem" aria-live="off" style="color:var(--warn)">${mmss(emLeft)}</div>
+   <p class="sm mut mt">Selected apps are temporarily unlocked. Your remaining <b>${mmss(left)}</b> focus timer is safely paused and will <b>automatically resume &amp; re-lock apps</b> when 5:00 ends.</p>
+   <div class="row mt" style="justify-content:center;margin-top:18px;gap:10px">
+    <button type="button" class="btn pri" data-a="femresume">${ico('shield')} Resume Focus Now</button>
+    <button type="button" class="btn dng" data-a="fstop">Stop &amp; save</button>
+   </div>
+  </div><p class="sm mut mt" style="text-align:center">Studied today: <b>${hm(dayMin(today()))||'0m'}</b></p></div>`
+  :`<div class="card"><div class="foc-hero">
+   <div class="row" style="justify-content:center;gap:8px">${chip('Focus · '+(SUBJ[FT.subj]?SUBJ[FT.subj].s:'Study'),'')}${FT.paused?chip('Paused','a'):''}${isAnd&&selCount?chip((blockerReady?'Blocking ':'Selected ')+selCount+' app'+(selCount===1?'':'s'),blockerReady?'e':'a'):''}</div>
+   <div class="foc-time mt" id="ft" aria-live="off">${mmss(left)}</div>
+   <div class="mt" style="max-width:340px;margin-inline:auto">${bar(prog)}</div>
+   <p class="sm mut mt">Manual Focus Timer · Stops cleanly when finished (no automatic break)${isAnd?(FT.paused?' · Selected apps stay locked while paused':' · Active in background even if app is closed'):''}</p>
+   ${permWarn}
+   <div class="row mt" style="justify-content:center;margin-top:18px;gap:8px;flex-wrap:wrap">
+    <button type="button" class="btn" data-a="fpause">${FT.paused?'Resume':'Pause'}</button>
+    <button type="button" class="btn" data-a="femstart" ${emRem<=0?'disabled':''} style="${emRem>0?'border-color:color-mix(in srgb,var(--warn) 65%,var(--bd));color:var(--warn)':''}">${emRem>0?'Emergency Unlock (5 min · '+emRem+'/'+MAX_DAILY_EMERGENCIES+' left)':'Emergency Unlock Used Up (0/'+MAX_DAILY_EMERGENCIES+')'}</button>
+    <button type="button" class="btn dng" data-a="fstop">Stop &amp; save</button>
+   </div>
+  </div><p class="sm mut mt" style="text-align:center">Studied today: <b>${hm(dayMin(today()))||'0m'}</b></p></div>`)
+ :`<div class="card"><div class="row mb"><h2>Manual Focus Timer</h2><span class="sp"></span><span class="sm mut">Today: <b>${hm(dayMin(today()))||'0m'}</b></span></div>
+  <p class="sm mut">Set any duration manually. When the timer finishes, your study minutes are logged, blocked apps unlock, and Focus Mode stops cleanly — no automatic break or forced next session.</p>
+  ${permWarn}
+  <div class="row mt" style="gap:6px;flex-wrap:wrap">${[15,25,45,60,90,120].map(m=>`<button type="button" class="btn s${fsel.min===m?' pri':''}" data-a="fpre" data-p="${m}">${m>=60?(m%60?Math.floor(m/60)+'h '+(m%60)+'m':(m/60)+' hr'):m+' min'}</button>`).join('')}</div>
+  <form class="frm mt" data-f="fstart">
+   <label class="f">Hours (0–6)<input type="number" name="hrs" min="0" max="6" value="${fHrs}"></label>
+   <label class="f">Minutes (0–59)<input type="number" name="mins" min="0" max="59" value="${fMins}"></label>
+   <label class="f">Subject<select name="subj">${subjOpts(fsel.subj||'qa')}</select></label>
+   <label class="f">Link to today's task<select name="task"><option value="">None</option>${tk.map(t=>`<option value="${t.id}"${t.id===fsel.task?' selected':''}>${esc(t.title.slice(0,42))}</option>`).join('')}</select></label>
+   <button id="fstartbtn" class="btn pri" style="grid-column:1/-1;justify-content:center;min-height:44px">${ico('shield')} Start Focus Mode${isAnd&&selCount?' (Block '+selCount+' app'+(selCount===1?'':'s')+')':''}</button>
+  </form>
+  <p class="sm mut mt">Emergency Unlock safety pass: <b>5 minutes</b>, up to <b>${MAX_DAILY_EMERGENCIES} times/day</b> (<b>${emRem}/${MAX_DAILY_EMERGENCIES}</b> remaining today).</p></div>`;
+
+ const blockerCard=isAnd?`<div class="card">
+  <div class="row mb"><div><h2>App Blocker</h2><p class="sm mut">Choose entertainment apps or any other apps to block during active focus sessions.</p></div><span class="sp"></span><span id="fappcnt">${chip(selCount+' blocked',selCount?'e':'g')}</span></div>
+  ${focusLocked&&selCount?`<div class="mb" style="background:color-mix(in srgb,var(--err) 14%,var(--card));border:1px solid color-mix(in srgb,var(--err) 40%,var(--bd));border-radius:12px;padding:9px 12px;font-size:12px;font-weight:600">Focus lock active — blocked apps cannot be removed until this focus timer finishes or is stopped. You can still add more apps.</div>`:blockerReady&&selCount?`<div class="mb" style="background:var(--mint);color:var(--pri);border-radius:12px;padding:9px 12px;font-size:12px;font-weight:600">Blocker ready — ${selCount} selected app${selCount===1?'':'s'} will be locked immediately while Focus Mode runs.</div>`:''}
+  <div class="mb">
+   <div class="foc-perm"><div style="flex:1;min-width:0"><div class="b sm">1. Usage Access</div><div class="sm mut">Select SSC Master Hub and allow usage access to detect blocked apps</div></div>${NFOCUS.perms.usageAccess?chip('Enabled',''):'<button type="button" class="btn s pri" data-a="fpermusage">Enable</button>'}</div>
+   <div class="foc-perm"><div style="flex:1;min-width:0"><div class="b sm">2. Focus Shield (Display over apps)</div><div class="sm mut">Select SSC Master Hub and allow display over other apps for instant locking</div></div>${NFOCUS.perms.overlay?chip('Enabled',''):'<button type="button" class="btn s pri" data-a="fpermover">Enable</button>'}</div>
+   <div class="foc-perm"><div style="flex:1;min-width:0"><div class="b sm">3. Timer &amp; Daily Notifications</div><div class="sm mut">Keeps live countdown and daily study reminders active</div></div>${NFOCUS.perms.notifications?chip('Enabled',''):'<button type="button" class="btn s" data-a="fpermnotif">Allow</button>'}</div>
+   <div class="foc-perm"><div style="flex:1;min-width:0"><div class="b sm">4. Background Battery (Recommended)</div><div class="sm mut">Set SSC Master Hub to Unrestricted so Android 11+ never pauses blocking</div></div>${NFOCUS.perms.batteryUnrestricted?chip('Unrestricted',''):'<button type="button" class="btn s" data-a="fpermbat">Set up</button>'}</div>
+  </div>
+  <div class="row mb" style="gap:8px;flex-wrap:wrap">
+   <button type="button" class="btn s pri" data-a="fappent">Select Entertainment (${entCount})</button>
+   <button type="button" class="btn s" data-a="fappclr" ${focusLocked||!selCount?'disabled':''}>Clear all</button>
+   <button type="button" class="btn s" data-a="fappref">${ico('refresh')} Refresh</button>
+   <button type="button" class="btn s" data-a="openperms">Permissions Setup</button>
+  </div>
+  <div class="row mb" style="gap:8px"><input id="fappq" type="search" value="${esc(NFOCUS.appQuery)}" placeholder="Search installed apps (YouTube, Instagram, games…)" style="flex:1;min-width:160px"></div>
+  <div class="tabs" style="margin-bottom:10px">
+   <button type="button" class="${NFOCUS.appTab==='all'?'on':''}" data-a="fapptab" data-p="all">All (${NFOCUS.apps.length})</button>
+   <button type="button" class="${NFOCUS.appTab==='ent'?'on':''}" data-a="fapptab" data-p="ent">Entertainment (${entCount})</button>
+   <button type="button" class="${NFOCUS.appTab==='sel'?'on':''}" data-a="fapptab" data-p="sel">Blocked (${selCount})</button>
+  </div>
+  <div class="foc-apps" id="fapplist">${focusAppsListHTML()}</div>
+ </div>`:`<div class="card">
+  <div class="row mb"><h2>App Blocker (Android)</h2><span class="sp"></span>${chip('Android App Feature','b')}</div>
+  <p class="sm mut">System-level app blocking (blocking YouTube, Instagram, games, or any installed app even after closing the app) is available in the <b>SSC Master Hub Android App</b>.</p>
+  <p class="sm mut mt">On Web, your Manual Focus Timer runs with live browser-tab countdown, supports the 5-minute Emergency Unlock (3×/day), and syncs all completed study minutes to Cloud Firestore.</p>
+ </div>`;
+
+ return `<div class="ph"><div><h1>Focus Mode</h1><p>Manual study timer with persistent background app blocking and 5-minute emergency unlock passes.</p></div></div>
+  <div class="grid g2">${timerCard}${blockerCard}</div>`;
+};
+document.addEventListener('input',e=>{
+ if(e.target&&e.target.id==='fappq'){
+  NFOCUS.appQuery=e.target.value||'';
+  const box=$('#fapplist');if(box)box.innerHTML=focusAppsListHTML();
+ }
+});
+A.focus=()=>go('focus');
+A.fclose=()=>{const e=$('#focus');if(e)e.remove()};
+A.fpre=p=>{const m=Math.min(360,Math.max(1,Math.round(Number(p)||25)));fsel.min=m;render()};
+A.fpermusage=()=>{if(window.AndroidBridge&&window.AndroidBridge.openUsageAccessSettings)window.AndroidBridge.openUsageAccessSettings()};
+A.fpermover=()=>{if(window.AndroidBridge&&window.AndroidBridge.openOverlaySettings)window.AndroidBridge.openOverlaySettings()};
+A.fpermnotif=()=>{if(window.AndroidBridge&&window.AndroidBridge.requestNotificationPermission)window.AndroidBridge.requestNotificationPermission()};
+A.fpermbat=()=>{if(window.AndroidBridge&&window.AndroidBridge.openBatterySettings)window.AndroidBridge.openBatterySettings()};
+A.openperms=()=>{if(window.AndroidBridge&&typeof window.AndroidBridge.openPermissionsSetup==='function')window.AndroidBridge.openPermissionsSetup();else toast('Mobile permissions are managed inside the Android app.')};
+A.fapptab=p=>{NFOCUS.appTab=p;render()};
+A.fappref=()=>{loadNativeFocusApps(true);refreshNativeFocusPerms();render();toast('App list & permissions refreshed.')};
+A.fappent=()=>{
+ let n=0;
+ NFOCUS.apps.forEach(a=>{if(a.isEntertainment){a.blocked=true;n++}});
+ saveNativeBlockedApps();render();
+ toast(n?'Selected '+n+' entertainment app'+(n===1?'':'s')+'.':'No entertainment apps detected automatically — pick any apps below.');
+};
+A.fappclr=()=>{
+ if(isFocusLockActive()){toast('Blocked apps cannot be cleared while Focus Mode is active.');return}
+ const sel=NFOCUS.apps.filter(a=>a.blocked).length;
+ if(!sel)return;
+ confirmBox(`Remove all <b>${sel}</b> app${sel===1?'':'s'} from your Focus Mode block list?`,()=>{
+  NFOCUS.apps.forEach(a=>a.blocked=false);saveNativeBlockedApps();render();toast('Cleared blocked app list.');
+ },'Clear all',true,'Clear blocked apps?');
+};
+C.fapptog=(v,el,p,ch)=>{
+ const app=NFOCUS.apps.find(a=>a.pkg===p);
+ if(!app)return;
+ if(isFocusLockActive()&&!ch&&app.blocked){
+  el.checked=true;
+  toast('Blocked apps stay locked until Focus Mode ends.');
+  return;
+ }
+ app.blocked=!!ch;
+ saveNativeBlockedApps();
+ const row=el.closest('.foc-app');if(row)row.classList.toggle('on',app.blocked);
+ if(route==='focus'&&(NFOCUS.appTab==='sel'||isFocusLockActive())){render();return}
+ const sel=NFOCUS.apps.filter(a=>a.blocked).length;
+ const tabSel=document.querySelector('[data-a="fapptab"][data-p="sel"]');if(tabSel)tabSel.textContent='Blocked ('+sel+')';
+ const cnt=$('#fappcnt');if(cnt)cnt.innerHTML=chip(sel+' blocked',sel?'e':'g');
+ const sb=$('#fstartbtn');if(sb)sb.innerHTML=ico('shield')+' Start Focus Mode'+(sel?' (Block '+sel+' app'+(sel===1?'':'s')+')':'');
+};
+function startFocusTimerDirect(totalMin,subjKey,taskId){
+ const dur=Math.min(360,Math.max(1,Math.round(Number(totalMin)||45)));
+ const subj=(subjKey&&SUBJ[subjKey])?subjKey:'qa';
+ const tid=taskId?String(taskId):'';
+ fsel={min:dur,subj,task:tid};
+ if(FT)return false;
+ if(CLOUD.isAndroid()&&window.AndroidBridge&&typeof window.AndroidBridge.startNativeFocus==='function'){
+  refreshNativeFocusPerms();
+  saveNativeBlockedApps();
+  const selCount=NFOCUS.apps.filter(a=>a.blocked).length;
+  if(selCount>0&&(!NFOCUS.perms.usageAccess||!NFOCUS.perms.overlay)){
+   toast('Enable Usage Access & Focus Shield so selected apps stay blocked!');
+  }
+  const cfg={focusMin:fsel.min,breakMin:0,subj:SUBJ[fsel.subj]?SUBJ[fsel.subj].s:'Quant',taskId:fsel.task,mode:'focus'};
+  try{window.AndroidBridge.startNativeFocus(JSON.stringify(cfg))}catch(e){console.error('startNativeFocus error:',e)}
+  FT={mode:'focus',total:fsel.min*60,end:Date.now()+fsel.min*60000,paused:false,pausedLeft:fsel.min*60,emergencyActive:false,emergencyEnd:0,subj:fsel.subj,task:fsel.task,cycles:0,native:true};
+  tickChip();render();return true;
+ }
+ FT={mode:'focus',total:fsel.min*60,end:Date.now()+fsel.min*60000,paused:false,pausedLeft:fsel.min*60,emergencyActive:false,emergencyEnd:0,subj:fsel.subj,task:fsel.task,cycles:0,native:false};
+ tickChip();render();return true;
+}
+F.fstart=d=>{
+ const hrs=Math.min(6,Math.max(0,Math.floor(+d.hrs||0)));
+ const mins=Math.min(59,Math.max(0,Math.floor(+d.mins||0)));
+ const totalMin=hrs*60+mins;
+ if(totalMin<1||totalMin>360){toast('Enter a focus duration between 1 minute and 6 hours.');return}
+ startFocusTimerDirect(totalMin,d.subj||'qa',d.task||'');
+};
+A.fpause=()=>{
+ if(!FT||FT.emergencyActive)return;
+ if(FT.native&&CLOUD.isAndroid()&&window.AndroidBridge){
+  try{if(FT.paused)window.AndroidBridge.resumeNativeFocus();else window.AndroidBridge.pauseNativeFocus()}catch(e){}
+ }
+ if(FT.paused){FT.end=Date.now()+FT.pausedLeft*1000;FT.paused=false}else{FT.pausedLeft=ftLeft();FT.paused=true}
+ tickChip();render();
+};
+A.femstart=()=>{
+ if(!FT||FT.emergencyActive)return;
+ const rem=emergencyRemainingToday();
+ if(rem<=0){toast('All 3 daily emergency unlocks have been used today.');return}
+ confirmBox(
+  `Use <b>1 of your ${MAX_DAILY_EMERGENCIES} daily Emergency Unlocks</b> (<b>${rem}</b> left today)?<br><br>Your focus timer will pause and all blocked apps will unlock for exactly <b>5 minutes</b>. Focus Mode will automatically resume and re-lock apps when 5:00 ends.`,
+  ()=>{
+   if(!FT||FT.emergencyActive)return;
+   if(FT.native&&CLOUD.isAndroid()&&window.AndroidBridge&&typeof window.AndroidBridge.startNativeEmergencyUnlock==='function'){
+    const ok=window.AndroidBridge.startNativeEmergencyUnlock();
+    if(!ok){toast('No emergency unlocks left today.');return}
+    FT.pausedLeft=ftLeft();FT.paused=true;FT.emergencyActive=true;FT.emergencyEnd=Date.now()+EMERGENCY_DURATION_SEC*1000;
+    NFOCUS.emergencyRemainingToday=Math.max(0,NFOCUS.emergencyRemainingToday-1);
+    NFOCUS.emergencyUsedToday=Math.min(MAX_DAILY_EMERGENCIES,NFOCUS.emergencyUsedToday+1);
+    toast('Emergency Unlock active for 5 minutes.');tickChip();render();return;
+   }
+   if(!consumeWebEmPass()){toast('All 3 daily emergency unlocks have been used today.');return}
+   FT.pausedLeft=ftLeft();FT.paused=true;FT.emergencyActive=true;FT.emergencyEnd=Date.now()+EMERGENCY_DURATION_SEC*1000;
+   toast('Emergency Unlock active for 5 minutes.');tickChip();render();
+  },
+  'Unlock for 5 min',
+  true,
+  'Start 5-Min Emergency Unlock?'
+ );
+};
+A.femresume=()=>{
+ if(!FT||!FT.emergencyActive)return;
+ if(FT.native&&CLOUD.isAndroid()&&window.AndroidBridge&&typeof window.AndroidBridge.cancelNativeEmergencyUnlock==='function'){
+  try{window.AndroidBridge.cancelNativeEmergencyUnlock()}catch(e){}
+ }
+ FT.emergencyActive=false;FT.emergencyEnd=0;FT.paused=false;FT.end=Date.now()+Math.max(1,FT.pausedLeft)*1000;
+ toast('Focus Mode resumed and apps re-locked.');tickChip();render();
+};
 function focusLog(sec){const m=Math.round(sec/60);if(m<1)return 0;
- if(FT.task){const t=S.tasks.find(x=>x.id===FT.task);if(t){t.actual=(t.actual||0)+m;if(t.done){S.sessions=S.sessions.filter(s=>!(s.taskId===t.id&&s.kind==='task'))}addSession({min:t.actual,subj:t.subj,taskId:t.id,kind:'task',date:t.date},true)}else addSession({min:m,subj:FT.subj,kind:'focus'},true)}
+ if(FT.task){const t=S.tasks.find(x=>x.id===FT.task);if(t){t.actual=(t.actual||0)+m;S.sessions=S.sessions.filter(s=>!(s.taskId===t.id&&s.kind==='task'));addSession({min:t.actual,subj:t.subj,taskId:t.id,kind:'task',date:t.date},true)}else addSession({min:m,subj:FT.subj,kind:'focus'},true)}
  else addSession({min:m,subj:FT.subj,kind:'focus'},true);checkAch();save();return m}
-A.fstop=()=>{if(!FT)return;if(FT.mode==='focus'){const el=FT.total-ftLeft();const m=focusLog(el);toast(m?'Saved '+m+' min of focus.':'Under a minute, not saved.')}FT=null;focusMount();tickChip();render()};
-function tickChip(){const c=$('#ftchip');if(!c)return;if(!FT){c.hidden=true;return}c.hidden=false;c.textContent=(FT.mode==='focus'?'Focus ':'Break ')+mmss(ftLeft())}
-setInterval(()=>{if(!FT||FT.paused)return;const l=ftLeft();const e=$('#ft');if(e)e.textContent=mmss(l);tickChip();
- if(l<=0){if(FT.mode==='focus'){focusLog(FT.total);toast('Focus block done. Well done.');FT.cycles++;if(fsel.brk>0){FT.mode='break';FT.total=fsel.brk*60;FT.end=Date.now()+FT.total*1000}else{FT=null}}else{FT.mode='focus';FT.total=fsel.min*60;FT.end=Date.now()+FT.total*1000;toast('Break over. Next focus block.')}
-  if($('#focus'))focusMount();tickChip();if(route==='home'||route==='planner'||route==='analytics')render()}},1000);
+function stopFocusConfirmed(){
+ if(!FT)return;
+ if(FT.native&&CLOUD.isAndroid()&&window.AndroidBridge&&typeof window.AndroidBridge.stopNativeFocus==='function'){
+  try{window.AndroidBridge.stopNativeFocus(true)}catch(e){}
+  FT=null;
+  setTimeout(()=>drainPendingNativeFocusLogs(),250);
+  toast('Focus Mode stopped. Blocked apps unlocked.');
+  tickChip();render();return;
+ }
+ const el=FT.total-ftLeft();const m=focusLog(el);toast(m?'Saved '+m+' min of focus.':'Under a minute, not saved.');
+ FT=null;document.title='SSC Master Hub';tickChip();render();
+}
+A.fstop=()=>{
+ if(!FT)return;
+ const left=ftLeft();
+ const elapsedMin=Math.floor(Math.max(0,FT.total-left)/60);
+ const msg=`You still have <b>${mmss(left)}</b> left in this Focus timer. ${elapsedMin>=1?'<b>'+elapsedMin+' min</b> studied so far will be saved. ':'Less than 1 minute studied so far (not logged). '}${CLOUD.isAndroid()&&NFOCUS.blockedCount?'Ending early will unlock your blocked apps.':''}`;
+ confirmBox(msg,stopFocusConfirmed,'Stop Focus Mode',true,'Stop active timer?');
+};
+function tickChip(){
+ const c=$('#ftchip'),nb=$('#navfocus');
+ const txt=FT?(FT.emergencyActive?('Emergency '+mmss(ftEmLeft())):('Focus '+mmss(ftLeft()))):'';
+ if(c){c.hidden=!FT;if(FT)c.textContent=txt}
+ if(nb){nb.hidden=!FT;if(FT)nb.textContent=FT.emergencyActive?mmss(ftEmLeft()):mmss(ftLeft())}
+}
+setInterval(()=>{
+ if(!FT)return;
+ if(FT.emergencyActive){
+  const el=ftEmLeft();
+  const emEl=$('#ftem');if(emEl)emEl.textContent=mmss(el);
+  tickChip();
+  document.title=mmss(el)+' · Emergency Unlock — SSC Master Hub';
+  if(el<=0&&!FT.native){
+   FT.emergencyActive=false;FT.emergencyEnd=0;FT.paused=false;FT.end=Date.now()+Math.max(1,FT.pausedLeft)*1000;
+   toast('Emergency 5 min ended — Focus Mode resumed.');
+   tickChip();if(route==='focus')render();
+  }
+  return;
+ }
+ if(FT.paused)return;
+ const l=ftLeft();
+ const e=$('#ft');if(e)e.textContent=mmss(l);
+ tickChip();
+ document.title=mmss(l)+' · Focus — SSC Master Hub';
+ if(l<=0&&!FT.native){
+  const logged=focusLog(FT.total);
+  FT=null;
+  document.title='SSC Master Hub';
+  toast(logged?('Focus timer complete (+'+logged+' min logged). Start again whenever you are ready.'):'Focus timer complete.');
+  tickChip();if(route==='home'||route==='planner'||route==='analytics'||route==='focus')render();
+ }
+},1000);
 /* onboarding */
 let OB={step:0,name:'',exams:['cgl'],hours:4,level:'Beginner',start:'07:00'};
 function obHTML(){
@@ -887,7 +1421,92 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.
 const isOpen=id=>!!(UI.open&&UI.open[id]);
 function taskRow(t,full){
  const miss=t.date<today()&&!t.done;
- return `<div class="trow"><label class="row nm" style="gap:10px;cursor:pointer"><input type="checkbox" data-c="taskdone" data-p="${t.id}" ${t.done?'checked':''} aria-label="Mark done"><span style="${t.done?'text-decoration:line-through;color:var(--mut)':''}">${esc(t.title)}</span></label><span class="row" style="gap:6px">${chip(SUBJ[t.subj]?SUBJ[t.subj].s:'Revision','')}${tPrioSel(t.id,t.prio||'Medium')}${miss?chip('Missed','e'):''}<span class="sm mut">${t.start}–${t.end}</span>${full?`<button type="button" class="btn s ic" data-a="taskForm" data-p="${t.id}" aria-label="Edit">${ico('edit')}</button>`:''}</span></div>`}
+ const alarmOn=t.alarm!==false;
+ const autoFocOn=t.autoFocus!==false;
+ const alarmBtn=!t.done?`<button type="button" class="btn s${alarmOn?' pri':''}" data-a="talarm" data-p="${t.id}" title="${alarmOn?'Start alarm ON at '+t.start+' — click to mute':'Start alarm OFF — click to enable at '+t.start}" aria-label="${alarmOn?'Disable start alarm':'Enable start alarm'}" style="padding:3px 8px;gap:4px;min-height:28px">${ico('bell')}<span>${alarmOn?t.start:'Off'}</span></button>`:'';
+ const focusBtn=!t.done?`<button type="button" class="btn s${autoFocOn?' pri':''}" data-a="tautofoc" data-p="${t.id}" title="${autoFocOn?'Focus Mode starts automatically at '+t.start+' — click to turn off':'Auto-Focus OFF — click to turn ON at '+t.start}" aria-label="${autoFocOn?'Disable auto Focus Mode':'Enable auto Focus Mode'}" style="padding:3px 8px;gap:4px;min-height:28px">${ico('shield')}<span>${autoFocOn?'Auto Focus':'Manual'}</span></button>`:'';
+ return `<div class="trow"><label class="row nm" style="gap:10px;cursor:pointer"><input type="checkbox" data-c="taskdone" data-p="${t.id}" ${t.done?'checked':''} aria-label="Mark done"><span style="${t.done?'text-decoration:line-through;color:var(--mut)':''}">${esc(t.title)}</span></label><span class="row" style="gap:6px;flex-wrap:wrap">${chip(SUBJ[t.subj]?SUBJ[t.subj].s:'Revision','')}${tPrioSel(t.id,t.prio||'Medium')}${miss?chip('Missed','e'):''}<span class="sm mut">${t.start}–${t.end}</span>${alarmBtn}${focusBtn}${full?`<button type="button" class="btn s ic" data-a="taskForm" data-p="${t.id}" aria-label="Edit">${ico('edit')}</button><button type="button" class="btn s dng ic" data-a="taskdel" data-p="${t.id}" aria-label="Delete task" title="Delete task">${ico('trash')}</button>`:''}</span></div>`}
+A.talarm=p=>{
+ const t=S.tasks.find(x=>x.id===p);if(!t)return;
+ t.alarm=(t.alarm===false);
+ saveNow();
+ toast(t.alarm?('Alarm set for '+t.start+' ('+(SUBJ[t.subj]?SUBJ[t.subj].s:(SLAB[t.subj]||'Study'))+')'):'Task alarm turned off.');
+ render();
+};
+A.tautofoc=p=>{
+ const t=S.tasks.find(x=>x.id===p);if(!t)return;
+ t.autoFocus=(t.autoFocus===false);
+ saveNow();
+ toast(t.autoFocus?('Auto-Focus enabled at '+t.start+' ('+(t.plan||45)+'m)'):'Auto-Focus turned off for this task.');
+ render();
+};
+/* Web fallback task start-time alarm & auto-focus (Android uses native TaskAlarmService + FocusBlockerService + AlarmManager) */
+const WEB_ALARM={fired:new Set(),timer:null,audioCtx:null,ringInt:null,active:null};
+function stopWebAlarmTone(){
+ clearInterval(WEB_ALARM.ringInt);WEB_ALARM.ringInt=null;
+ if(WEB_ALARM.audioCtx){try{WEB_ALARM.audioCtx.close()}catch(e){}WEB_ALARM.audioCtx=null}
+}
+function playWebAlarmChime(){
+ try{
+  const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+  if(!WEB_ALARM.audioCtx)WEB_ALARM.audioCtx=new Ctx();
+  const ctx=WEB_ALARM.audioCtx;
+  if(ctx.state==='suspended')ctx.resume();
+  [0,0.22,0.44].forEach((off,idx)=>{
+   const osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type='sine';osc.frequency.value=idx===2?1046:880;
+   gain.gain.setValueAtTime(0.001,ctx.currentTime+off);
+   gain.gain.exponentialRampToValueAtTime(0.22,ctx.currentTime+off+0.03);
+   gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+off+0.19);
+   osc.connect(gain);gain.connect(ctx.destination);
+   osc.start(ctx.currentTime+off);osc.stop(ctx.currentTime+off+0.2);
+  });
+ }catch(e){}
+}
+function showWebAlarmModal(t,autoStarted){
+ const subjName=SUBJ[t.subj]?SUBJ[t.subj].s:(SLAB[t.subj]||'SSC Study');
+ modal(`<div style="text-align:center;padding:8px 0">
+  <div class="row" style="justify-content:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">${chip('Study Task Alarm','a')}${chip(subjName,'')}${autoStarted?chip('Focus Mode Auto-Started',''):''}</div>
+  <div style="font-size:40px;font-weight:800;letter-spacing:1px">${esc(t.start||'Now')}</div>
+  <h2 class="mt">${esc(t.title)}</h2>
+  <p class="sm mut mt">${esc(t.start||'')}–${esc(t.end||'')} · ${t.plan||45} min planned</p>
+  <div class="row mt" style="justify-content:center;gap:8px;margin-top:20px;flex-wrap:wrap">
+   <button type="button" class="btn pri" data-a="walarmstart">${ico('timer')} ${autoStarted?'Open Focus Mode':'Start Focus ('+(t.plan||45)+'m)'}</button>
+   <button type="button" class="btn" data-a="walarmsnooze">Snooze 5 min</button>
+   <button type="button" class="btn dng" data-a="walarmstop">Dismiss</button>
+  </div>
+ </div>`,460);
+ WEB_ALARM.active=t;
+ playWebAlarmChime();
+ WEB_ALARM.ringInt=setInterval(playWebAlarmChime,2200);
+}
+A.walarmstop=()=>{stopWebAlarmTone();WEB_ALARM.active=null;closeModal()};
+A.walarmsnooze=()=>{
+ const t=WEB_ALARM.active;stopWebAlarmTone();WEB_ALARM.active=null;closeModal();
+ if(t){toast('Alarm snoozed for 5 minutes.');setTimeout(()=>showWebAlarmModal(t,!!FT),5*60000)}
+};
+A.walarmstart=()=>{
+ const t=WEB_ALARM.active;stopWebAlarmTone();WEB_ALARM.active=null;closeModal();
+ if(t){
+  if(!FT)startFocusTimerDirect(t.plan||45,SUBJ[t.subj]?t.subj:'qa',t.id||'');
+  go('focus');
+ }
+};
+setInterval(()=>{
+ if(CLOUD.isAndroid()||!AUTH.user||!CLOUD.hydrated)return;
+ const now=new Date(),td=today(),hmNow=pad(now.getHours())+':'+pad(now.getMinutes());
+ const due=(S.tasks||[]).find(t=>!t.done&&(t.alarm!==false||t.autoFocus!==false)&&t.date===td&&t.start===hmNow&&!WEB_ALARM.fired.has(t.id+'|'+td+'|'+hmNow));
+ if(due){
+  WEB_ALARM.fired.add(due.id+'|'+td+'|'+hmNow);
+  let autoStarted=false;
+  if(due.autoFocus!==false){
+   if(!FT){startFocusTimerDirect(due.plan||45,SUBJ[due.subj]?due.subj:'qa',due.id||'');autoStarted=true}
+   else autoStarted=true;
+  }
+  if(due.alarm!==false){showWebAlarmModal(due,autoStarted)}
+  else if(autoStarted){toast('Focus Mode auto-started for '+(due.plan||45)+' min ('+(SUBJ[due.subj]?SUBJ[due.subj].s:'Study')+').')}
+ }
+},5000);
 PAGES.home=()=>{
  const p=S.profile,k=today();if(p.onboarded&&p.autoPlan)genTasks(k);
  const tasks=S.tasks.filter(t=>t.date===k).sort((a,b)=>a.start.localeCompare(b.start));
@@ -920,8 +1539,8 @@ A.topic=arg=>{
  <form data-f="topicsave" class="mt"><input type="hidden" name="id" value="${id}"><input type="hidden" name="scope" value="${sc}"><div class="frm"><label class="f">Learning status<select name="status">${STATUS.map((s,i)=>`<option value="${i}"${i===r.status?' selected':''}>${s}</option>`).join('')}</select></label>
  <label class="f">Difficulty (${esc(scopeLabel(sc))})<select name="diff">${opts(['Easy','Medium','Hard'],diffOf(t,sc))}</select></label><label class="f">Priority (${esc(scopeLabel(sc))})<select name="imp">${opts(['Low','Medium','High'],impOf(t,sc))}</select></label>
  <label class="f">Study date<input type="date" name="studyDate" value="${r.studyDate}"></label><label class="f">Completion date<input type="date" name="doneDate" value="${r.doneDate}"></label></div>
- <div class="grid g4 mt" style="gap:10px;grid-template-columns:repeat(auto-fit,minmax(100px,1fr))"><div class="stat"><b>${a.n}</b><span>Attempted</span></div><div class="stat"><b>${a.c}</b><span>Correct</span></div><div class="stat"><b>${a.n-a.c}</b><span>Incorrect</span></div><div class="stat"><b>${a.n?pct(a.c/a.n)+'%':'—'}</b><span>Accuracy</span></div><div class="stat"><b>${hm(a.sec/60)||'0m'}</b><span>Practice time</span></div></div>
- <h3 class="mt">Log practice for this topic</h3><div class="row mt"><input id="lpn" type="number" min="1" placeholder="Questions" style="flex:1 1 92px;min-width:84px"><input id="lpc" type="number" min="0" placeholder="Correct" style="flex:1 1 84px;min-width:80px"><input id="lpm" type="number" min="0" placeholder="Minutes" style="flex:1 1 84px;min-width:80px"><button type="button" class="btn" data-a="tplog" data-p="${id}|${sc}">Add</button></div>
+ <div id="tpstats" class="grid g4 mt" style="gap:10px;grid-template-columns:repeat(auto-fit,minmax(100px,1fr))"><div class="stat"><b>${a.n}</b><span>Attempted</span></div><div class="stat"><b>${a.c}</b><span>Correct</span></div><div class="stat"><b>${a.n-a.c}</b><span>Incorrect</span></div><div class="stat"><b>${a.n?pct(a.c/a.n)+'%':'—'}</b><span>Accuracy</span></div><div class="stat"><b>${hm(a.sec/60)||'0m'}</b><span>Practice time</span></div></div>
+ <h3 class="mt">Log practice for this topic</h3><div class="row mt"><input id="lpn" type="number" min="1" step="1" placeholder="Questions" style="flex:1 1 92px;min-width:84px"><input id="lpc" type="number" min="0" step="1" placeholder="Correct" style="flex:1 1 84px;min-width:80px"><input id="lpm" type="number" min="0" max="600" step="1" placeholder="Minutes" style="flex:1 1 84px;min-width:80px"><button type="button" class="btn" data-a="tplog" data-p="${id}|${sc}">Add</button></div>
  <h3 class="mt">Revisions</h3>${rv.length?`<div class="row mt">${rv.map(x=>`<label class="chip ${x.done?'':x.due<today()?'e':'g'}" style="cursor:pointer"><input type="checkbox" data-c="revdone" data-p="${x.id}" ${x.done?'checked':''}> R${x.n} · ${fmtD(x.due)}</label>`).join('')}</div>`:'<p class="sm mut mt">Revisions are scheduled automatically when you reach "Concepts Completed".</p>'}
  <label class="f mt">Personal notes<textarea name="notes" placeholder="Key points, tricks, mistakes to avoid…">${esc(r.notes)}</textarea></label>
  <div class="row mt"><button type="button" class="btn" data-a="tpq" data-p="${id}">Quiz this topic</button><button type="button" class="btn" data-a="tpedit" data-p="${id}|${sc}">Rename</button><span class="sp"></span><button type="button" class="btn" data-a="mclose">Cancel</button><button class="btn pri">Save</button></div></form>`,680)};
@@ -931,7 +1550,18 @@ F.topicsave=d=>{
  const st=+d.status;if(st!==old.status){patch.status=st}
  if(d.doneDate&&st>=2&&!S.revs.some(r=>r.tid===d.id))scheduleRevs(d.id,d.doneDate);
  setTp(d.id,patch,d.scope);closeModal();toast('Topic saved ('+scopeLabel(d.scope)+').');render()};
-A.tplog=arg=>{const[id,sc]=String(arg||'').split('|');const n=+$('#lpn').value,c=+$('#lpc').value||0,m=+$('#lpm').value||0;if(!(n>0)||c>n||c<0){toast('Check the numbers: correct answers cannot exceed questions.');return}logPractice({tid:id,n,c,sec:m*60});toast('Practice logged.');A.topic(sc?id+'|'+sc:id);render()};
+A.tplog=arg=>{
+ const[id]=String(arg||'').split('|');
+ const n=+$('#lpn').value,c=+$('#lpc').value||0,m=+$('#lpm').value||0;
+ if(!Number.isInteger(n)||n<1||!Number.isInteger(c)||c<0||c>n){toast('Enter whole numbers; correct answers cannot exceed questions.');return}
+ if(!Number.isFinite(m)||m<0||m>600){toast('Minutes must be between 0 and 600.');return}
+ logPractice({tid:id,n,c,sec:Math.round(m*60)});
+ toast('Practice logged.');
+ const a=attOf(id),box=$('#tpstats');
+ if(box)box.innerHTML=`<div class="stat"><b>${a.n}</b><span>Attempted</span></div><div class="stat"><b>${a.c}</b><span>Correct</span></div><div class="stat"><b>${a.n-a.c}</b><span>Incorrect</span></div><div class="stat"><b>${a.n?pct(a.c/a.n)+'%':'—'}</b><span>Accuracy</span></div><div class="stat"><b>${hm(a.sec/60)||'0m'}</b><span>Practice time</span></div>`;
+ if($('#lpn'))$('#lpn').value='';if($('#lpc'))$('#lpc').value='';if($('#lpm'))$('#lpm').value='';
+ render();
+};
 C.revdone=(v,el,p,ch)=>{const r=S.revs.find(x=>x.id===p);if(r){r.done=ch?today():'';save();render()}};
 A.tpq=id=>{closeModal();startQuiz({tid:id})};
 /* ---- filters + topic lists ---- */
@@ -1018,7 +1648,17 @@ PAGES.exams=()=>{
  <p class="sm mt">${allQ().filter(q=>q.src==='PYQ').length} PYQ question(s) saved. <button class="btn s" data-a="qForm" data-p="PYQ">Add a PYQ question</button></p></div></div>`};
 A.exact=p=>{S.profile.active=p;save();render()};
 C.expri=(v,el,p)=>{if(!EXAMS[p])return;S.examEdits[p]={...(S.examEdits[p]||{}),pri:v};save();toast(EXAMS[p].n+' priority set to '+v+'.');render()};
-A.extoggle=p=>{const a=S.profile.exams;if(a.includes(p)){if(a.length===1){toast('Keep at least one target exam.');return}S.profile.exams=a.filter(x=>x!==p)}else S.profile.exams=[...a,p];save();render()};
+A.extoggle=p=>{
+ const a=S.profile.exams;
+ if(a.includes(p)){
+  if(a.length===1){toast('Keep at least one target exam.');return}
+  confirmBox(`Remove <b>${esc(EXAMS[p].n)}</b> from your target exams? Your topic progress and mocks will be kept.`,()=>{
+   S.profile.exams=S.profile.exams.filter(x=>x!==p);
+   if(S.profile.active===p&&S.profile.exams.length)S.profile.active=S.profile.exams[0];
+   save();render();toast(EXAMS[p].n+' removed from targets.');
+  },'Remove exam',true,'Remove target exam?');
+ }else{S.profile.exams=[...a,p];save();render()}
+};
 A.syl=p=>{const nx=(p&&EXAMS[p])?p:'';UI.sx=nx;S.ui.sx=nx;UI.tab.syllabus='browse';save();go('syllabus')};
 A.exedit=p=>{const e=exm(p);const f=(k,l,t='text')=>`<label class="f" style="grid-column:1/-1">${l}<textarea name="${k}" style="min-height:44px">${esc(e[k]||'')}</textarea></label>`;
  modal(`<h2>Edit ${esc(EXAMS[p].n)} profile</h2><form data-f="exsave" class="mt"><input type="hidden" name="id" value="${p}"><div class="frm">${f('elig','Eligibility')}${f('edu','Educational qualification')}${f('age','Age criteria')}${f('stages','Examination stages')}${f('subjects','Subjects')}
@@ -1026,21 +1666,26 @@ A.exedit=p=>{const e=exm(p);const f=(k,l,t='text')=>`<label class="f" style="gri
  <label class="f">Notification year<input name="yr" value="${esc(e.yr)}"></label><label class="f">Verification status<select name="ver">${opts(['Unverified','Verified'],e.ver)}</select></label><label class="f">Preparation priority<select name="pri">${opts(['Very High','High','Medium','Low'],e.pri)}</select></label><label class="f">Target exam date<input type="date" name="date" value="${e.date||''}"></label><label class="f">Questions for readiness target<input name="target" type="number" min="100" step="100" value="${e.target}"></label>${f('mynotes','Your notes')}${f('note','Pattern notes')}</div>
  <div class="row mt"><button type="button" class="btn dng" data-a="exreset" data-p="${p}">Reset to defaults</button><span class="sp"></span><button type="button" class="btn" data-a="mclose">Cancel</button><button class="btn pri">Save</button></div></form>`,720)};
 F.exsave=d=>{const id=d.id;delete d.id;d.neg=clamp(+d.neg||0,0,3);d.target=Math.max(100,+d.target||EXAMS[id].target);S.examEdits[id]=d;save();closeModal();toast('Exam profile saved.');render()};
-A.exreset=p=>confirmBox('Reset this exam\'s pattern to the built-in defaults?',()=>{delete S.examEdits[p];save();render()},'Reset');
+A.exreset=p=>confirmBox('Reset this exam\'s pattern and notes back to the built-in defaults?',()=>{delete S.examEdits[p];save();render();toast('Exam profile reset.')},'Reset defaults',true,'Reset exam pattern?');
 /* ---- planner ---- */
 UI.pd=today();UI.cm=today().slice(0,7);
 PAGES.planner=()=>{
  const tb=tabOf('planner','day');
- const tabs=`<div class="tabs">${[['day','Day'],['cal','Calendar'],['sched','Default schedule'],['hist','Session history']].map(([k,l])=>`<button class="${tb===k?'on':''}" data-a="tab" data-p="planner|${k}">${l}</button>`).join('')}</div>`;
- const head=`<div class="ph"><div><h1>Daily Planner</h1><p>Plan the day, log actual study time, and see missed tasks.</p></div><div class="row"><button class="btn" data-a="focus">${ico('timer')} Focus</button><button class="btn pri" data-a="taskForm">${ico('plus')} Add task</button></div></div>`;
+ const tabs=`<div class="tabs">${[['day','Day'],['cal','Calendar'],['sched','Daily timetable'],['hist','Session history']].map(([k,l])=>`<button class="${tb===k?'on':''}" data-a="tab" data-p="planner|${k}">${l}</button>`).join('')}</div>`;
+ const head=`<div class="ph"><div><h1>Daily Planner</h1><p>Plan the day, log actual study time, and see missed tasks.</p></div><div class="row"><button class="btn" data-a="goreminders">Reminders</button><button class="btn" data-a="focus">${ico('timer')} Focus</button><button class="btn pri" data-a="taskForm">${ico('plus')} Add task</button></div></div>`;
  if(tb==='day'){
+  if(CLOUD.isAndroid())refreshNativeFocusPerms();
   const k=UI.pd,ts=S.tasks.filter(t=>t.date===k).sort((a,b)=>a.start.localeCompare(b.start));const dn=ts.length?ts.filter(t=>t.done).length/ts.length:0;
+  const armedAlarms=ts.filter(t=>!t.done&&t.alarm!==false).length;
+  const armedAutoFocus=ts.filter(t=>!t.done&&t.autoFocus!==false).length;
   const missed=S.tasks.filter(t=>t.date<today()&&t.date>=addD(today(),-14)&&!t.done).sort((a,b)=>b.date.localeCompare(a.date));
   const planned=sum(ts.map(t=>t.plan||0)),actual=dayMin(k);
+  const exactWarn=CLOUD.isAndroid()&&NFOCUS.perms.exactAlarms===false?`<button type="button" class="btn s pri" data-a="exactalarmperm">Enable exact alarm timing</button>`:'';
   return head+tabs+`<div class="grid g21"><div class="card"><div class="row mb"><button class="btn s ic" data-a="pday" data-p="-1" aria-label="Previous day">‹</button><h2>${fmtD(k)}${k===today()?' · Today':''}</h2><button class="btn s ic" data-a="pday" data-p="1" aria-label="Next day">›</button><span class="sp"></span><input type="date" value="${k}" data-c="pdate" aria-label="Pick date"></div>
   <div class="row mb"><div class="sp">${bar(dn)}</div><span class="b">${pct(dn)}% complete</span></div>
-  ${ts.length?ts.map(t=>`<div class="mb">${taskRow(t,1)}<div class="row sm" style="padding:2px 0 8px 28px"><label class="row" style="gap:6px">Actual min <input type="number" min="0" max="600" value="${t.actual||0}" data-c="tact" data-p="${t.id}" style="width:74px;padding:3px 6px"></label><span class="mut">planned ${t.plan||0} min</span>${t.notes?`<span class="mut">· ${esc(t.notes)}</span>`:''}</div></div>`).join(''):empty('No tasks on this day','Add a task or generate the day from your default schedule.')}
-  <div class="row mt"><button class="btn" data-a="genday">Generate from schedule</button><span class="sp"></span><span class="sm mut">Planned ${hm(planned)||'0m'} · Studied ${hm(actual)||'0m'}</span></div></div>
+  <div class="row mb" style="background:var(--mint);border-radius:12px;padding:8px 12px;gap:8px;flex-wrap:wrap"><span class="row sm" style="gap:6px;color:var(--pri);font-weight:600">${ico('bell')} ${armedAlarms} alarm${armedAlarms===1?'':'s'} · ${ico('shield')} ${armedAutoFocus} auto-focus armed on ${k===today()?'today':fmtD(k)}</span><span class="sp"></span>${exactWarn}<button type="button" class="btn s" data-a="testalarm">Test alarm</button></div>
+  ${ts.length?ts.map(t=>`<div class="mb">${taskRow(t,1)}<div class="row sm" style="padding:2px 0 8px 28px"><label class="row" style="gap:6px">Actual min <input type="number" min="0" max="600" value="${t.actual||0}" data-c="tact" data-p="${t.id}" style="width:74px;padding:3px 6px"></label><span class="mut">planned ${t.plan||0} min</span>${t.notes?`<span class="mut">· ${esc(t.notes)}</span>`:''}</div></div>`).join(''):empty('No tasks on this day','Add a task or generate the day from your repeating daily timetable.')}
+  <div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="btn" data-a="genday">Generate from schedule</button><button class="btn pri" data-a="savetmpl" ${ts.length?'':'disabled'} title="Save these exact times, alarms, and auto-focus settings to repeat tomorrow and every day">${ico('refresh')} Repeat this timetable daily</button><span class="sp"></span><span class="sm mut">Planned ${hm(planned)||'0m'} · Studied ${hm(actual)||'0m'}</span></div></div>
   <div class="card"><h3>Daily target</h3><p class="sm mut mt">Goal: ${S.profile.dailyGoal} hours (${hm(S.profile.dailyGoal*60)})</p><div class="mt">${bar(actual/(S.profile.dailyGoal*60))}</div><div class="sm mut mt">${hm(actual)||'0m'} studied on this day</div>
   <h3 class="mt">Missed tasks (last 14 days)</h3>${missed.length?missed.slice(0,8).map(t=>`<div class="row sm" style="padding:6px 0;border-top:1px solid var(--bd)"><span class="sp"><b>${esc(t.title.slice(0,46))}</b><br><span class="mut">${fmtD(t.date)}</span></span><button class="btn s" data-a="tmove" data-p="${t.id}">Move to today</button></div>`).join(''):'<p class="sm mut mt">Nothing missed. Nice work.</p>'}</div></div>`}
  if(tb==='cal'){
@@ -1051,9 +1696,21 @@ PAGES.planner=()=>{
    cells+=`<button class="${c}${k===today()?' today':''}${k===UI.pd?' sel':''}" data-a="calday" data-p="${k}" aria-label="${fmtDY(k)}">${d}${ts.length?`<div class="sm" style="font-size:10px">${dn}/${ts.length}</div>`:''}</button>`}
   return head+tabs+`<div class="card"><div class="row mb"><button class="btn s ic" data-a="cmon" data-p="-1" aria-label="Previous month">‹</button><h2>${first.toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</h2><button class="btn s ic" data-a="cmon" data-p="1" aria-label="Next month">›</button></div><div class="cal">${cells}</div>
   <div class="row sm mt"><span class="chip" style="background:color-mix(in srgb,var(--ok) 40%,var(--card))">All done</span><span class="chip" style="background:color-mix(in srgb,var(--warn) 38%,var(--card))">Partly done</span><span class="chip" style="background:color-mix(in srgb,var(--err) 30%,var(--card))">Missed</span><span class="chip" style="background:color-mix(in srgb,var(--sec) 30%,var(--card))">Studied (no tasks)</span><span class="chip g">Pending / future</span></div></div>`}
- if(tb==='sched'){const sc=S.profile.schedule,tot=sum(sc.map(s=>s.min));
-  return head+tabs+`<div class="card"><h2>Default daily schedule</h2><p class="sm mut mt">Sessions used to generate each day's plan. Total ${hm(tot)}.</p><div class="sc"><table class="tbl mt"><thead><tr><th>Session</th><th>Subject</th><th>Minutes</th><th></th></tr></thead><tbody>${sc.map((s,i)=>`<tr><td>Session ${i+1}</td><td><select data-c="schsub" data-p="${s.id}">${Object.keys(SLAB).map(k=>`<option value="${k}"${k===s.subj?' selected':''}>${SLAB[k]}</option>`).join('')}</select></td><td><input type="number" min="5" max="480" step="5" value="${s.min}" data-c="schmin" data-p="${s.id}" style="width:80px"></td><td><button class="btn s dng" data-a="schdel" data-p="${s.id}">Remove</button></td></tr>`).join('')}</tbody></table></div>
-  <div class="row mt"><button class="btn" data-a="schadd">Add session</button><button class="btn" data-a="schreset">Reset to suggested</button><span class="sp"></span><label class="row sm">Start time <input type="time" value="${S.profile.startTime}" data-c="schstart"></label><label class="row sm"><input type="checkbox" data-c="autoplan" ${S.profile.autoPlan?'checked':''}> Create each day's tasks automatically</label></div></div>`}
+ if(tb==='sched'){
+  const sc=normalizeSchedule(S.profile.schedule||[],S.profile.startTime||'07:00');
+  S.profile.schedule=sc;
+  const tot=sum(sc.map(s=>s.min));
+  return head+tabs+`<div class="card"><div class="row mb" style="gap:8px;flex-wrap:wrap"><div><h2>Repeating daily timetable</h2><p class="sm mut">These exact clock timings repeat automatically tomorrow and every future day. Total ${hm(tot)}.</p></div><span class="sp"></span><button type="button" class="btn pri" data-a="applytoday">${ico('check')} Apply to today</button></div>
+  <div class="sc"><table class="tbl mt"><thead><tr><th>Subject</th><th>Start time</th><th>End time</th><th>Length</th><th>Alarm</th><th>Auto Focus</th><th></th></tr></thead><tbody>${sc.map(s=>`<tr>
+   <td><select data-c="schsub" data-p="${s.id}">${Object.keys(SLAB).map(k=>`<option value="${k}"${k===s.subj?' selected':''}>${SLAB[k]}</option>`).join('')}</select></td>
+   <td><input type="time" value="${s.start}" data-c="schst" data-p="${s.id}" aria-label="Start time"></td>
+   <td><input type="time" value="${s.end}" data-c="schen" data-p="${s.id}" aria-label="End time"></td>
+   <td class="sm mut">${s.min}m</td>
+   <td><label class="row sm" style="gap:5px;cursor:pointer"><input type="checkbox" data-c="schal" data-p="${s.id}" ${s.alarm!==false?'checked':''}> ${ico('bell')}</label></td>
+   <td><label class="row sm" style="gap:5px;cursor:pointer"><input type="checkbox" data-c="schaf" data-p="${s.id}" ${s.autoFocus!==false?'checked':''}> ${ico('shield')}</label></td>
+   <td><button class="btn s dng" data-a="schdel" data-p="${s.id}">Remove</button></td>
+  </tr>`).join('')}</tbody></table></div>
+  <div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="btn" data-a="schadd">${ico('plus')} Add slot</button><button class="btn" data-a="schreset">Reset to suggested</button><span class="sp"></span><label class="row sm" style="gap:6px;cursor:pointer"><input type="checkbox" data-c="autoplan" ${S.profile.autoPlan!==false?'checked':''}> Repeat this timetable &amp; auto-focus every day</label></div></div>`}
  const ss=[...S.sessions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,80);
  return head+tabs+`<div class="grid g21"><div class="card"><h2>Study session history</h2>${ss.length?`<div class="sc"><table class="tbl mt"><thead><tr><th>Date</th><th>Subject</th><th>Type</th><th>Minutes</th><th></th></tr></thead><tbody>${ss.map(s=>`<tr><td>${fmtD(s.date)}</td><td>${SUBJ[s.subj]?SUBJ[s.subj].s:SLAB[s.subj]||'General'}</td><td>${chip(s.kind,'g')}</td><td>${s.min}</td><td><button class="btn s dng ic" data-a="sesdel" data-p="${s.id}" aria-label="Delete session">${ico('trash')}</button></td></tr>`).join('')}</tbody></table></div>`:empty('No sessions yet','Finish a focus block, complete a task or log time manually.')}</div>
  <div class="card"><h3>Log study time</h3><form data-f="sesadd" class="mt"><div class="frm" style="grid-template-columns:1fr"><label class="f">Date<input type="date" name="date" value="${today()}" max="${today()}" required></label><label class="f">Subject<select name="subj">${subjOpts('qa')}</select></label><label class="f">Minutes<input type="number" name="min" min="1" max="720" required></label></div><button class="btn pri mt">Add session</button></form></div></div>`};
@@ -1061,28 +1718,143 @@ A.pday=p=>{UI.pd=addD(UI.pd,+p);render()};C.pdate=v=>{if(v){UI.pd=v;render()}};
 A.cmon=p=>{const[y,m]=UI.cm.split('-').map(Number),d=new Date(y,m-1+(+p),1);UI.cm=d.getFullYear()+'-'+pad(d.getMonth()+1);render()};
 A.calday=p=>{UI.pd=p;UI.tab.planner='day';render()};
 A.genday=()=>{const n=genTasks(UI.pd,true);toast(n?'Added '+n+' tasks.':'Add sessions to the schedule first.');render()};
-A.tmove=p=>{const t=S.tasks.find(x=>x.id===p);if(t){t.date=today();save();render()}};
-C.tact=(v,el,p)=>{const t=S.tasks.find(x=>x.id===p);if(!t)return;t.actual=Math.max(0,Math.min(600,+v||0));if(t.done)setTaskDone(p,true,t.actual);save();render()};
-C.schsub=(v,el,p)=>{const s=S.profile.schedule.find(x=>x.id===p);if(!s)return;s.subj=v;save();render()};C.schmin=(v,el,p)=>{const s=S.profile.schedule.find(x=>x.id===p);if(!s)return;s.min=Math.max(5,Math.min(480,+v||30));save();render()};
-C.schstart=v=>{S.profile.startTime=v||'07:00';save()};C.autoplan=(v,el,p,ch)=>{S.profile.autoPlan=ch;save()};
-A.schdel=p=>{S.profile.schedule=S.profile.schedule.filter(s=>s.id!==p);save();render()};A.schadd=()=>{S.profile.schedule.push({id:uid(),subj:'qa',min:30});save();render()};
-A.schreset=()=>confirmBox('Replace your schedule with the suggested one for your exams and daily hours?',()=>{S.profile.schedule=buildSchedule(S.profile.hours,S.profile.level,S.profile.exams);save();render()},'Replace');
-A.sesdel=p=>{S.sessions=S.sessions.filter(s=>s.id!==p);save();render()};
-F.sesadd=d=>{if(d.date>today()){toast('Pick today or an earlier date.');return}addSession({min:d.min,subj:d.subj,date:d.date,kind:'manual'});toast('Session added.');render()};
-A.taskForm=id=>{const t=id?S.tasks.find(x=>x.id===id):{date:UI.pd||today(),title:'',subj:'qa',prio:'Medium',start:'07:00',end:'08:00',plan:60,notes:''};if(!t)return;
- modal(`<h2>${id?'Edit task':'Add task'}</h2><form data-f="tasksave" class="mt"><input type="hidden" name="id" value="${id||''}"><div class="frm"><label class="f" style="grid-column:1/-1">Task<input name="title" required maxlength="120" value="${esc(t.title)}" placeholder="e.g. Percentage: 20 questions"></label><label class="f">Date<input type="date" name="date" required value="${t.date}"></label><label class="f">Subject<select name="subj">${Object.keys(SLAB).map(k=>`<option value="${k}"${k===t.subj?' selected':''}>${SLAB[k]}</option>`).join('')}</select></label><label class="f">Priority<select name="prio">${opts(['High','Medium','Low'],t.prio)}</select></label><label class="f">Start<input type="time" name="start" required value="${t.start}"></label><label class="f">End<input type="time" name="end" required value="${t.end}"></label><label class="f" style="grid-column:1/-1">Notes<textarea name="notes">${esc(t.notes)}</textarea></label></div>
+A.savetmpl=()=>{
+ const k=UI.pd||today();
+ const ts=S.tasks.filter(t=>t.date===k).sort((a,b)=>a.start.localeCompare(b.start));
+ if(!ts.length){toast('Add at least one task on this day first.');return}
+ confirmBox(
+  `Save all <b>${ts.length}</b> session${ts.length===1?'':'s'} and exact timings from <b>${k===today()?'Today':fmtD(k)}</b> as your repeating daily timetable?<br><br>Tomorrow and every future day will automatically use these exact start/end times, alarms, and Auto-Focus settings.`,
+  ()=>{
+   S.profile.schedule=ts.map(t=>({id:uid(),subj:t.subj||'qa',start:t.start,end:t.end,min:Math.max(5,t2mins(t.end)-t2mins(t.start)),alarm:t.alarm!==false,autoFocus:t.autoFocus!==false}));
+   S.profile.startTime=ts[0].start||'07:00';
+   S.profile.autoPlan=true;
+   saveNow();render();
+   toast('Saved as your repeating daily timetable! Tomorrow will follow these exact times.');
+  },
+  'Save daily timetable',false,'Repeat this timetable daily?'
+ );
+};
+A.applytoday=()=>{
+ const sc=normalizeSchedule(S.profile.schedule||[],S.profile.startTime||'07:00');
+ if(!sc.length){toast('Add at least one slot first.');return}
+ const td=today();
+ const pendingToday=S.tasks.filter(t=>t.date===td&&!t.done).length;
+ const runApply=()=>{
+  S.tasks=S.tasks.filter(t=>!(t.date===td&&!t.done));
+  S.genDays[td]=false;
+  const n=genTasks(td,true);
+  UI.pd=td;UI.tab.planner='day';
+  render();toast('Applied '+n+' repeating slot'+(n===1?'':'s')+' to today with alarms & Auto-Focus.');
+ };
+ if(pendingToday>0){
+  confirmBox(`Replace today's <b>${pendingToday}</b> unfinished task${pendingToday===1?'':'s'} with your repeating daily timetable? (Completed tasks stay untouched.)`,runApply,'Apply to today',false,'Apply timetable to today?');
+ }else{runApply()}
+};
+A.tmove=p=>{const t=S.tasks.find(x=>x.id===p);if(t){t.date=today();saveNow();render()}};
+C.tact=(v,el,p)=>{
+ const t=S.tasks.find(x=>x.id===p);if(!t)return;
+ t.actual=Math.max(0,Math.min(600,Math.round(+v||0)));
+ if(t.done){setTaskDone(p,true,t.actual)}
+ else if(S.sessions.some(s=>s.taskId===p&&s.kind==='task')){
+  S.sessions=S.sessions.filter(s=>!(s.taskId===p&&s.kind==='task'));
+  if(t.actual>0)addSession({min:t.actual,subj:t.subj,taskId:p,kind:'task',date:t.date},true);
+ }
+ save();render();
+};
+C.schsub=(v,el,p)=>{const s=S.profile.schedule.find(x=>x.id===p);if(!s)return;s.subj=v;saveNow();render()};
+C.schst=(v,el,p)=>{
+ const s=S.profile.schedule.find(x=>x.id===p);if(!s||!v)return;
+ const st=t2mins(v),curDur=Math.max(5,Math.min(360,s.min||45));
+ s.start=v;
+ if(!s.end||t2mins(s.end)<=st){s.end=mins2t(Math.min(23*60+55,st+curDur))}
+ s.min=Math.max(5,Math.min(360,t2mins(s.end)-st));
+ S.profile.schedule.sort((a,b)=>(a.start||'00:00').localeCompare(b.start||'00:00'));
+ S.profile.startTime=S.profile.schedule[0].start||'07:00';
+ saveNow();render();
+};
+C.schen=(v,el,p)=>{
+ const s=S.profile.schedule.find(x=>x.id===p);if(!s||!v)return;
+ const st=t2mins(s.start||'07:00'),en=t2mins(v);
+ if(en<=st){toast('End time must be after start time.');render();return}
+ s.end=v;s.min=Math.max(5,Math.min(360,en-st));
+ saveNow();render();
+};
+C.schal=(v,el,p,ch)=>{const s=S.profile.schedule.find(x=>x.id===p);if(!s)return;s.alarm=!!ch;saveNow()};
+C.schaf=(v,el,p,ch)=>{const s=S.profile.schedule.find(x=>x.id===p);if(!s)return;s.autoFocus=!!ch;saveNow()};
+C.schmin=(v,el,p)=>{const s=S.profile.schedule.find(x=>x.id===p);if(!s)return;s.min=Math.max(5,Math.min(360,+v||30));s.end=mins2t(Math.min(23*60+55,t2mins(s.start||'07:00')+s.min));saveNow();render()};
+C.schstart=v=>{S.profile.startTime=v||'07:00';saveNow()};C.autoplan=(v,el,p,ch)=>{S.profile.autoPlan=ch;saveNow()};
+A.schdel=p=>{
+ const s=S.profile.schedule.find(x=>x.id===p);if(!s)return;
+ const lbl=SLAB[s.subj]||s.subj;
+ confirmBox(`Remove <b>${esc(lbl)}</b> (${s.start||'07:00'}–${s.end||''}, ${s.min} min) from your repeating daily timetable?`,()=>{
+  S.profile.schedule=S.profile.schedule.filter(x=>x.id!==p);saveNow();render();toast('Schedule slot removed.');
+ },'Remove',true,'Remove schedule slot?');
+};
+A.schadd=()=>{
+ const sc=normalizeSchedule(S.profile.schedule||[],S.profile.startTime||'07:00');
+ const last=sc[sc.length-1];
+ const nextSt=last?Math.min(22*60+30,t2mins(last.end)+10):t2mins(S.profile.startTime||'07:00');
+ sc.push({id:uid(),subj:'qa',start:mins2t(nextSt),end:mins2t(Math.min(23*60+55,nextSt+45)),min:45,alarm:true,autoFocus:true});
+ S.profile.schedule=sc;saveNow();render();
+};
+A.schreset=()=>confirmBox('Replace your current repeating timetable with the suggested one for your exams and daily hours?',()=>{S.profile.schedule=buildSchedule(S.profile.hours,S.profile.level,S.profile.exams,S.profile.startTime);saveNow();render();toast('Schedule reset.')},'Replace schedule',true,'Replace daily timetable?');
+A.sesdel=p=>{
+ const s=S.sessions.find(x=>x.id===p);if(!s)return;
+ const lbl=SUBJ[s.subj]?SUBJ[s.subj].s:SLAB[s.subj]||'General';
+ confirmBox(`Delete this <b>${s.min}-minute</b> ${esc(lbl)} study session from <b>${fmtD(s.date)}</b>?`,()=>{
+  S.sessions=S.sessions.filter(x=>x.id!==p);save();render();toast('Study session deleted.');
+ },'Delete session',true,'Delete study session?');
+};
+F.sesadd=d=>{
+ if(!d.date||d.date>today()){toast('Pick today or an earlier date.');return}
+ const m=Math.round(+d.min);
+ if(!Number.isFinite(m)||m<1||m>720){toast('Minutes must be between 1 and 720.');return}
+ addSession({min:m,subj:d.subj,date:d.date,kind:'manual'});toast('Session added.');render();
+};
+A.testalarm=()=>{
+ if(CLOUD.isAndroid()&&window.AndroidBridge&&typeof window.AndroidBridge.triggerTestTaskAlarm==='function'){
+  syncNativeNotifications();
+  window.AndroidBridge.triggerTestTaskAlarm();
+  return;
+ }
+ const sample=(S.tasks||[]).find(t=>!t.done&&t.alarm!==false)||{id:'',title:'Quantitative Aptitude: Daily Practice',subj:'qa',start:'07:00',end:'08:00',plan:45};
+ showWebAlarmModal(sample,false);
+};
+A.exactalarmperm=()=>{if(window.AndroidBridge&&typeof window.AndroidBridge.openExactAlarmSettings==='function')window.AndroidBridge.openExactAlarmSettings()};
+A.taskForm=id=>{const t=id?S.tasks.find(x=>x.id===id):{date:UI.pd||today(),title:'',subj:'qa',prio:'Medium',start:'07:00',end:'08:00',plan:60,alarm:true,autoFocus:true,notes:''};if(!t)return;
+ modal(`<h2>${id?'Edit task':'Add task'}</h2><form data-f="tasksave" class="mt"><input type="hidden" name="id" value="${id||''}"><div class="frm"><label class="f" style="grid-column:1/-1">Task<input name="title" required maxlength="120" value="${esc(t.title)}" placeholder="e.g. Percentage: 20 questions"></label><label class="f">Date<input type="date" name="date" required value="${t.date}"></label><label class="f">Subject<select name="subj">${Object.keys(SLAB).map(k=>`<option value="${k}"${k===t.subj?' selected':''}>${SLAB[k]}</option>`).join('')}</select></label><label class="f">Priority<select name="prio">${opts(['High','Medium','Low'],t.prio)}</select></label><label class="f">Start time<input type="time" name="start" required value="${t.start}"></label><label class="f">End time<input type="time" name="end" required value="${t.end}"></label><label class="row" style="grid-column:1/-1;gap:8px;cursor:pointer;font-weight:600;background:var(--mint);padding:10px 12px;border-radius:10px;color:var(--pri)"><input type="checkbox" name="alarm" ${t.alarm!==false?'checked':''}> ${ico('bell')} Ring full-screen alarm at task start time</label><label class="row" style="grid-column:1/-1;gap:8px;cursor:pointer;font-weight:600;background:var(--mint);padding:10px 12px;border-radius:10px;color:var(--pri)"><input type="checkbox" name="autoFocus" ${t.autoFocus!==false?'checked':''}> ${ico('shield')} Auto-start Focus Mode &amp; block apps at start time</label><label class="row" style="grid-column:1/-1;gap:8px;cursor:pointer;font-size:13px;padding:4px 2px"><input type="checkbox" name="repeatDaily"> ${ico('refresh')} Also repeat this exact timing every day in my schedule</label><label class="f" style="grid-column:1/-1">Notes<textarea name="notes">${esc(t.notes)}</textarea></label></div>
  <div class="row mt">${id?`<button type="button" class="btn dng" data-a="taskdel" data-p="${id}">Delete</button>`:''}<span class="sp"></span><button type="button" class="btn" data-a="mclose">Cancel</button><button class="btn pri">Save</button></div></form>`,560)};
 F.tasksave=d=>{const s=t2mins(d.start),e=t2mins(d.end);if(e<=s){toast('End time must be after the start time.');return}
- const o={title:d.title.trim(),date:d.date,subj:d.subj,prio:d.prio,start:d.start,end:d.end,plan:e-s,notes:d.notes};if(!o.title){toast('Give the task a title.');return}
- if(d.id){const cur=S.tasks.find(x=>x.id===d.id);if(!cur)return;Object.assign(cur,o)}else{if(S.tasks.some(x=>x.date===o.date&&x.title.toLowerCase()===o.title.toLowerCase())){toast('A task with this title already exists on that date.');return}S.tasks.push({id:uid(),actual:0,done:false,...o})}
- save();closeModal();toast('Task saved.');render()};
-A.taskdel=p=>confirmBox('Delete this task and its logged time?',()=>{S.tasks=S.tasks.filter(t=>t.id!==p);S.sessions=S.sessions.filter(s=>s.taskId!==p);save();closeModal();render()},'Delete');
+ const o={title:d.title.trim(),date:d.date,subj:d.subj,prio:d.prio,start:d.start,end:d.end,plan:e-s,alarm:!!d.alarm,autoFocus:!!d.autoFocus,notes:d.notes};if(!o.title){toast('Give the task a title.');return}
+ if(S.tasks.some(x=>x.id!==d.id&&x.date===o.date&&x.title.toLowerCase()===o.title.toLowerCase())){toast('A task with this title already exists on that date.');return}
+ let prevStart=null;
+ if(d.id){
+  const cur=S.tasks.find(x=>x.id===d.id);if(!cur)return;
+  prevStart=cur.start;
+  Object.assign(cur,o);
+  S.sessions.forEach(sess=>{if(sess.taskId===cur.id&&sess.kind==='task'){sess.date=cur.date;sess.subj=cur.subj}});
+ }else{S.tasks.push({id:uid(),actual:0,done:false,...o})}
+ if(d.repeatDaily){
+  const sc=normalizeSchedule(S.profile.schedule||[],S.profile.startTime||'07:00');
+  const existing=sc.find(x=>x.start===prevStart||x.start===o.start);
+  if(existing){existing.subj=o.subj;existing.start=o.start;existing.end=o.end;existing.min=o.plan;existing.alarm=o.alarm;existing.autoFocus=o.autoFocus}
+  else{sc.push({id:uid(),subj:o.subj,start:o.start,end:o.end,min:o.plan,alarm:o.alarm,autoFocus:o.autoFocus})}
+  sc.sort((a,b)=>a.start.localeCompare(b.start));
+  S.profile.schedule=sc;S.profile.startTime=sc[0].start||'07:00';S.profile.autoPlan=true;
+ }
+ saveNow();closeModal();
+ const bits=[];
+ if(o.alarm)bits.push('Alarm '+o.start);
+ if(o.autoFocus)bits.push('Auto-Focus ON');
+ if(d.repeatDaily)bits.push('Repeats daily');
+ toast('Task saved'+(bits.length?' · '+bits.join(' · '):'')+'.');render()};
+A.taskdel=p=>confirmBox('Delete this task and its logged study time?',()=>{S.tasks=S.tasks.filter(t=>t.id!==p);S.sessions=S.sessions.filter(s=>s.taskId!==p);saveNow();closeModal();render();toast('Task deleted.')},'Delete task',true,'Delete task?');
 /* ---------- PAGES 2: practice, quiz, mocks, revision, current affairs ---------- */
 A.logForm=()=>{
- modal(`<h2>Log practice</h2><form data-f="logsave" class="mt"><div class="frm"><label class="f">Subject<select name="subj" id="lsj" data-c="lsj">${subjOpts('qa')}</select></label><label class="f">Topic<select name="tid" id="ltp">${topicOptsFor('qa')}</select></label><label class="f">Questions attempted<input type="number" name="n" min="1" required></label><label class="f">Correct<input type="number" name="c" min="0" required></label><label class="f">Minutes spent<input type="number" name="m" min="0" max="600" value="0"></label></div><div class="row mt"><span class="sp"></span><button type="button" class="btn" data-a="mclose">Cancel</button><button class="btn pri">Save</button></div></form>`,560)};
+ modal(`<h2>Log practice</h2><form data-f="logsave" class="mt"><div class="frm"><label class="f">Subject<select name="subj" id="lsj" data-c="lsj">${subjOpts('qa')}</select></label><label class="f">Topic<select name="tid" id="ltp">${topicOptsFor('qa')}</select></label><label class="f">Questions attempted<input type="number" name="n" min="1" step="1" required></label><label class="f">Correct<input type="number" name="c" min="0" step="1" required></label><label class="f">Minutes spent<input type="number" name="m" min="0" max="600" step="1" value="0"></label></div><div class="row mt"><span class="sp"></span><button type="button" class="btn" data-a="mclose">Cancel</button><button class="btn pri">Save</button></div></form>`,560)};
 const topicOptsFor=(sj,val)=>'<option value="">General (no topic)</option>'+subjTopics(sj).map(t=>`<option value="${t.id}"${t.id===val?' selected':''}>${esc(t.name)}</option>`).join('');
 C.lsj=v=>{$('#ltp').innerHTML=topicOptsFor(v)};
-F.logsave=d=>{const n=+d.n,c=+d.c;if(!(n>0)||c<0||c>n){toast('Correct answers cannot be more than questions attempted.');return}logPractice({tid:d.tid,subj:d.subj,n,c,sec:(+d.m||0)*60});closeModal();toast('Practice logged.');render()};
+F.logsave=d=>{const n=+d.n,c=+d.c,m=+d.m||0;if(!Number.isInteger(n)||n<1||!Number.isInteger(c)||c<0||c>n){toast('Enter whole numbers; correct answers cannot exceed questions.');return}if(!Number.isFinite(m)||m<0||m>600){toast('Minutes spent must be between 0 and 600.');return}logPractice({tid:d.tid,subj:d.subj,n,c,sec:Math.round(m*60)});closeModal();toast('Practice logged.');render()};
 const MARKS=['New','Incorrect','Needs Revision','Solved','Mastered'];
 UI.pr={sj:'',st:''};
 PAGES.practice=()=>{
@@ -1098,14 +1870,15 @@ PAGES.practice=()=>{
  if(tb==='errors'){let es=S.errors.filter(e=>(!UI.pr.sj||e.subj===UI.pr.sj)&&(!UI.pr.st||e.status===UI.pr.st)).sort((a,b)=>b.date.localeCompare(a.date));
   return head+tabs+`<div class="card"><div class="row mb"><h2>Error notebook</h2><span class="sp"></span><select data-c="prsj" aria-label="Filter subject">${subjOpts(UI.pr.sj,1)}</select><select data-c="prst" aria-label="Filter status"><option value="">Any status</option>${MARKS.map(m=>`<option${m===UI.pr.st?' selected':''}>${m}</option>`).join('')}</select><button class="btn pri" data-a="errForm">${ico('plus')} Add</button></div>
   ${es.length?es.map(e=>`<details class="acc" data-id="e${e.id}" ${isOpen('e'+e.id)?'open':''}><summary><span class="sp" style="min-width:0">${esc(e.q.slice(0,90))}</span>${chip(e.status,e.status==='Mastered'||e.status==='Solved'?'':e.status==='Incorrect'?'e':'a')}</summary><div class="inner"><div class="sm mut">${SUBJ[e.subj]?SUBJ[e.subj].s:''}${e.tid&&TMAP[e.tid]?' · '+esc(TMAP[e.tid].name):''} · ${fmtD(e.date)}</div><p class="mt"><b>Question:</b> ${esc(e.q)}</p><p class="mt"><b>My answer:</b> ${esc(e.mine||'—')} &nbsp; <b>Correct:</b> ${esc(e.right||'—')}</p><p class="mt"><b>Reason for mistake:</b> ${esc(e.reason||'—')}</p><p class="mt"><b>Solution:</b> ${esc(e.sol||'—')}</p><p class="sm mut mt">Revise on: ${fmtD(e.rev)}</p><div class="row mt"><select data-c="errst" data-p="${e.id}" aria-label="Status">${MARKS.map(m=>`<option${m===e.status?' selected':''}>${m}</option>`).join('')}</select><button class="btn s" data-a="errForm" data-p="${e.id}">Edit</button><button class="btn s dng" data-a="errdel" data-p="${e.id}">Delete</button></div></div></details>`).join(''):empty('The notebook is empty','Add a question you got wrong. Wrong quiz and mock answers can be saved here too.')}</div>`}
- if(tb==='bank'){const b=allQ().filter(q=>(!UI.pr.sj||q.subj===UI.pr.sj));
+ if(tb==='bank'){let b=allQ().filter(q=>(!UI.pr.sj||q.subj===UI.pr.sj));
+  if(UI.pq){const pid=UI.pq;UI.pq='';const hit=b.find(x=>x.id===pid);if(hit)b=[hit,...b.filter(x=>x.id!==pid)]}
   return head+tabs+`<div class="card"><div class="row mb"><h2>Question bank</h2><span class="chip g">${b.length} questions</span><span class="sp"></span><select data-c="prsj" aria-label="Filter subject">${subjOpts(UI.pr.sj,1)}</select><button class="btn pri" data-a="qForm">${ico('plus')} Add question</button></div><p class="sm mut mb">The built-in questions are original practice items written for this app. They are not official previous year questions. Your own questions are marked Custom, or PYQ when you add them from a paper.</p>
   ${b.slice(0,(UI.lim||60)).map(q=>`<div class="trow"><div class="nm" style="cursor:default"><b>${esc(q.q.slice(0,110))}</b><div class="sm mut">${SUBJ[q.subj]?SUBJ[q.subj].s:q.subj} · ${esc(q.topic)} · ${q.diff}</div></div><span class="row" style="gap:6px">${chip(q.src,q.src==='Original'?'g':'b')}<button class="btn s ic" data-a="bmq" data-p="${q.id}" aria-label="Bookmark">${S.bookmarks.includes(q.id)?'★':'☆'}</button>${q.id[0]==='c'?`<button class="btn s dng ic" data-a="qdel" data-p="${q.id}" aria-label="Delete question">${ico('trash')}</button>`:''}</span></div>`).join('')}${b.length>(UI.lim||60)?'<button class="btn mt" data-a="more">Show more</button>':''}</div>`}
  const bm=allQ().filter(q=>S.bookmarks.includes(q.id));
  return head+tabs+`<div class="card"><div class="row mb"><h2>Bookmarked questions</h2><span class="sp"></span>${bm.length?'<button class="btn pri" data-a="bmquiz">Quiz these</button>':''}</div>${bm.length?bm.map(q=>`<div class="trow"><div class="nm" style="cursor:default"><b>${esc(q.q)}</b><div class="sm mut">${q.o.map((o,i)=>String.fromCharCode(65+i)+'. '+esc(o)).join('  ')}<br>Answer: ${String.fromCharCode(65+q.a)}. ${esc(q.o[q.a])} · ${esc(q.exp)}</div></div><button class="btn s ic" data-a="bmq" data-p="${q.id}" aria-label="Remove bookmark">★</button></div>`).join(''):empty('No bookmarks','Star a question in the question bank or during a quiz.')}</div>`};
 C.prsj=v=>{UI.pr.sj=v;render()};C.prst=v=>{UI.pr.st=v;render()};
 C.errst=(v,el,p)=>{const e=S.errors.find(x=>x.id===p);if(e){e.status=v;save();render()}};
-A.errdel=p=>confirmBox('Delete this entry from the error notebook?',()=>{S.errors=S.errors.filter(e=>e.id!==p);save();render()},'Delete');
+A.errdel=p=>confirmBox('Delete this entry from the error notebook?',()=>{S.errors=S.errors.filter(e=>e.id!==p);save();render();toast('Entry deleted.')},'Delete',true,'Delete error entry?');
 A.bmq=p=>{const i=S.bookmarks.indexOf(p);if(i>=0)S.bookmarks.splice(i,1);else S.bookmarks.push(p);save();render();if(Q&&$('#qz'))qzMount()};
 A.bmquiz=()=>startQuiz({ids:S.bookmarks.slice()});
 A.errForm=id=>{const e=id?S.errors.find(x=>x.id===id):{q:'',subj:'qa',tid:'',mine:'',right:'',reason:'',sol:'',rev:addD(today(),1),status:'Incorrect'};
@@ -1120,7 +1893,7 @@ C.lsj3=v=>{$('#ltp3').innerHTML=subjTopics(v).map(t=>`<option value="${esc(t.ori
 F.qsave=d=>{const o=[0,1,2,3].map(i=>d['o'+i].trim());if(o.some(x=>!x)||new Set(o.map(x=>x.toLowerCase())).size<4){toast('Give four different, non-empty options.');return}
  const q=d.q.trim();if(allQ().some(x=>x.q.trim().toLowerCase()===q.toLowerCase())){toast('That question already exists.');return}
  S.customQ.push({id:'c'+uid(),subj:d.subj,topic:d.topic,diff:d.diff,q,o,a:+d.a,exp:d.exp||'',src:d.src});save();closeModal();toast('Question saved.');render()};
-A.qdel=p=>confirmBox('Delete this question?',()=>{S.customQ=S.customQ.filter(q=>q.id!==p);S.bookmarks=S.bookmarks.filter(x=>x!==p);save();render()},'Delete');
+A.qdel=p=>confirmBox('Delete this custom question from your question bank?',()=>{S.customQ=S.customQ.filter(q=>q.id!==p);S.bookmarks=S.bookmarks.filter(x=>x!==p);save();render();toast('Question deleted.')},'Delete',true,'Delete question?');
 /* ---- quiz engine ---- */
 let Q=null;
 A.quizSetup=()=>modal(`<h2>Start a quiz</h2><form data-f="qzstart" class="mt"><div class="frm"><label class="f">Subject<select name="subj" data-c="qsj">${subjOpts('',1)}</select></label><label class="f">Topic<select name="tid" id="qtp"><option value="">Any topic</option></select></label><label class="f">Level<select name="diff">${opts([['','Any level'],'Beginner','Intermediate','Advanced','SSC examination level'],'')}</select></label><label class="f">Number of questions<input type="number" name="n" min="1" max="50" value="10"></label><label class="f">Seconds per question (0 = no timer)<input type="number" name="t" min="0" max="300" value="60"></label></div><div class="row mt"><span class="sp"></span><button type="button" class="btn" data-a="mclose">Cancel</button><button class="btn pri">Start</button></div></form>`,560);
@@ -1152,7 +1925,14 @@ function finishQuiz(){if(!Q||Q.fin)return;Q.qs.forEach((q,i)=>{if(!Q.res[i])Q.re
  const by={};Q.qs.forEach((q,i)=>{const t=TOPICS.find(t=>t.subj===q.subj&&(t.orig||t.name)===q.topic);const k=q.subj+'|'+(t?t.id:'');by[k]=by[k]||{subj:q.subj,tid:t?t.id:'',n:0,c:0};by[k].n++;if(Q.res[i].ok)by[k].c++});
  const secs=Math.round((Date.now()-Q.start)/1000),tot=Q.qs.length;Object.values(by).forEach(b=>logPractice({tid:b.tid,subj:b.subj,n:b.n,c:b.c,sec:Math.round(secs*b.n/tot),src:'quiz'}));qzMount();render()}
 A.qzclose=()=>{const e=$('#qz');if(e)e.remove();Q=null;render()};
-A.qzquit=()=>{if(!Q){A.qzclose();return}if(Q.res.some(Boolean))finishQuiz();else A.qzclose()};
+A.qzquit=()=>{
+ if(!Q||Q.fin){A.qzclose();return}
+ const answered=Q.res.filter(Boolean).length;
+ const msg=answered
+  ?`End this quiz early? Your <b>${answered}</b> answered question${answered===1?'':'s'} will be scored and the remaining <b>${Q.qs.length-answered}</b> will be marked skipped.`
+  :'Exit this quiz without saving any answers?';
+ confirmBox(msg,()=>{if(!Q)return;if(Q.res.some(Boolean))finishQuiz();else A.qzclose()},answered?'End & score':'Exit quiz',true,'Quit quiz?');
+};
 A.quizSetup2=()=>{A.qzclose();A.quizSetup()};
 A.qzretry=()=>{if(!Q)return;const ids=Q.qs.filter((q,i)=>!Q.res[i].ok).map(q=>q.id);const t=Q.t;Q=null;startQuiz({ids,n:50,t,retry:true})};
 A.qzerr=p=>{if(!Q||!Q.qs[+p])return;const q=Q.qs[+p],r=Q.res[+p]||{sel:null};const t=TOPICS.find(t=>t.subj===q.subj&&(t.orig||t.name)===q.topic);
@@ -1179,12 +1959,13 @@ F.mockstart=d=>{
  else if(d.type==='custom'){if(d.subj)pool=pool.filter(q=>q.subj===d.subj);name='Custom test'}
  else{const ex=EXAMS[d.exam];pool=pool.filter(q=>ex.subj.includes(q.subj));name=ex.n+' full mock'}
  if(!pool.length){toast('No questions available for this selection.');return}
- const n=Math.min(Math.max(1,+d.n||20),pool.length);
+ const n=Math.min(Math.max(1,Math.min(100,Math.round(+d.n)||20)),pool.length);
+ const mins=Math.min(240,Math.max(1,Math.round(+d.min)||20));
  // spread across subjects for full tests
  let qs;if(d.type==='full'){const by={};pool.forEach(q=>(by[q.subj]=by[q.subj]||[]).push(q));Object.values(by).forEach(a=>a.sort(()=>Math.random()-.5));qs=[];let i=0;const ks=Object.keys(by);while(qs.length<n&&ks.some(k=>by[k][i])){ks.forEach(k=>{if(by[k][i]&&qs.length<n)qs.push(by[k][i])});i++}}
  else qs=pool.sort(()=>Math.random()-.5).slice(0,n);
  const ex=exm(d.exam);const pos=['cgl','chsl','sel'].includes(d.exam)?2:1;
- M={name,exam:d.exam,qs,i:0,cur:0,ans:{},rev:{},seen:{0:1},pos,neg:ex.neg,total:Math.max(1,+d.min||20)*60,end:Date.now()+Math.max(1,+d.min||20)*60000,start:Date.now(),fin:false,tstart:Date.now(),tq:{}};
+ M={name,exam:d.exam,qs,i:0,cur:0,ans:{},rev:{},seen:{0:1},pos,neg:ex.neg,total:mins*60,end:Date.now()+mins*60000,start:Date.now(),fin:false,tstart:Date.now(),tq:{}};
  closeModal();mkMount()};
 function mkMount(){if(!M)return;let e=$('#mk');if(!e){e=document.createElement('div');e.id='mk';e.className='focus';e.style.overflow='auto';e.style.placeItems='start center';document.body.appendChild(e)}e.innerHTML=mkHTML()}
 function mkHTML(){
@@ -1211,7 +1992,7 @@ function mockView(id){const m=S.mocks.find(x=>x.id===id);if(!m)return;
  <h3 class="mt mb">Answers and explanations</h3>${rows}<div class="row mt"><button class="btn" data-a="mockerr" data-p="${id}">Save wrong answers to error notebook</button><span class="sp"></span><button class="btn pri" data-a="mclose">Done</button></div>`,760);render()}
 A.mockview=p=>mockView(p);
 A.mockerr=p=>{const m=S.mocks.find(x=>x.id===p);if(!m)return;let n=0;m.snap.forEach((q,i)=>{const it=m.items[i];if(it.sel===q.a||S.errors.some(e=>e.q===q.q))return;const t=TOPICS.find(t=>t.subj===q.subj&&(t.orig||t.name)===q.topic);S.errors.push({id:uid(),date:today(),q:q.q,subj:q.subj,tid:t?t.id:'',mine:it.sel!=null?q.o[it.sel]:'Skipped',right:q.o[q.a],reason:'',sol:q.exp,rev:addD(today(),1),status:'Incorrect'});n++});save();toast(n?'Saved '+n+' questions.':'Nothing new to save.')};
-A.mockdel=p=>confirmBox('Delete this mock test result?',()=>{S.mocks=S.mocks.filter(m=>m.id!==p);save();render()},'Delete');
+A.mockdel=p=>confirmBox('Delete this mock test result permanently?',()=>{S.mocks=S.mocks.filter(m=>m.id!==p);save();render();toast('Mock test deleted.')},'Delete result',true,'Delete mock test?');
 /* ---- revision ---- */
 PAGES.revision=()=>{
  const tb=tabOf('revision','today');const due=revDue().sort((a,b)=>a.due.localeCompare(b.due)),ov=revOver();
@@ -1241,7 +2022,10 @@ PAGES.current=()=>{
  const head=`<div class="ph"><div><h1>Current Affairs</h1><p>Add entries yourself with the date and source. Nothing is fetched automatically, so every item here is one you entered.</p></div><button class="btn pri" data-a="caForm">${ico('plus')} Add entry</button></div>`;
  const es=S.ca.filter(c=>(!UI.ca.cat||c.cat===UI.ca.cat));
  const item=c=>`<div class="trow"><div class="nm" style="cursor:default"><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" data-c="cadone" data-p="${c.id}" ${c.read?'checked':''} aria-label="Mark read"><span style="${c.read?'color:var(--mut)':''}">${esc(c.text)}</span></label><div class="sm mut" style="padding-left:26px">${fmtD(c.date)} · ${esc(c.cat)}${c.src?` · <a href="${esc(/^https?:\/\//.test(c.src)?c.src:'#')}" target="_blank" rel="noopener">source</a>`:''}</div></div><span class="row" style="gap:6px"><button class="btn s ic" data-a="caForm" data-p="${c.id}" aria-label="Edit">${ico('edit')}</button><button class="btn s dng ic" data-a="cadel" data-p="${c.id}" aria-label="Delete">${ico('trash')}</button></span></div>`;
- if(tb==='daily'){const days=[...new Set(es.map(c=>c.date))].sort().reverse().slice(0,10);const td=es.filter(c=>c.date===today());
+ if(tb==='daily'){
+  let days=[...new Set(es.map(c=>c.date))].sort().reverse().slice(0,10);
+  if(UI.caPick){const picked=es.find(c=>c.id===UI.caPick);UI.caPick='';if(picked&&!days.includes(picked.date))days=[picked.date,...days]}
+  const td=es.filter(c=>c.date===today());
   return head+tabs+`<div class="grid g21"><div class="card"><div class="row mb"><h2>Daily checklist</h2><span class="sp"></span><select data-c="cacat" aria-label="Category"><option value="">All categories</option>${CAT.map(c=>`<option${c===UI.ca.cat?' selected':''}>${c}</option>`).join('')}</select></div>${days.length?days.map(k=>`<h3 class="mt mb" style="font-size:14px">${fmtDY(k)}${k===today()?' · Today':''}</h3>${es.filter(c=>c.date===k).map(item).join('')}`).join(''):empty('No entries yet','Add what you read today: headline, category and a source link.')}</div>
   <div class="card"><h3>Today</h3><div class="stat mt"><b>${td.filter(c=>c.read).length}/${td.length}</b><span>entries read</span></div><div class="mt">${bar(td.length?td.filter(c=>c.read).length/td.length:0)}</div><p class="sm mut mt">Find reliable sources such as PIB (pib.gov.in) and the Hindu or Indian Express daily summaries, then log what matters.</p></div></div>`}
  if(tb==='month'){const[y,m]=UI.ca.m.split('-').map(Number),ms=S.ca.filter(c=>c.date.startsWith(UI.ca.m));
@@ -1251,18 +2035,20 @@ PAGES.current=()=>{
  return head+tabs+`<div class="grid g2"><div class="card"><h3>GK quizzes</h3><p class="sm mut mt">${mq} GK questions in your bank.</p><div class="row mt">${SECS.filter(s=>s!=='Current Affairs').map(s=>`<button class="btn s" data-a="gkq" data-p="${s}">${s}</button>`).join('')}<button class="btn pri s" data-a="sq" data-p="gk">All GK</button></div></div><div class="card"><h3>Weekly revision</h3><p class="sm mut mt">Entries from the last 7 days that you have not marked as read.</p>${S.ca.filter(c=>c.date>=addD(today(),-7)&&!c.read).slice(0,8).map(c=>`<div class="sm" style="padding:5px 0;border-top:1px solid var(--bd)">${esc(c.text.slice(0,100))}</div>`).join('')||'<p class="sm mut mt">All caught up.</p>'}</div></div>`};
 A.gkq=p=>{const names=new Set(TOPICS.filter(t=>t.subj==='gk'&&t.sec===p).map(t=>t.orig||t.name));const ids=allQ().filter(q=>q.subj==='gk'&&names.has(q.topic)).map(q=>q.id);if(!ids.length){toast('No questions for '+p+' yet. Add some in the question bank.');return}startQuiz({ids,n:15})};
 C.cacat=v=>{UI.ca.cat=v;render()};C.camon=v=>{if(v){UI.ca.m=v;render()}};C.cadone=(v,el,p,ch)=>{const c=S.ca.find(x=>x.id===p);if(c){c.read=ch;save();render()}};
-A.cadel=p=>confirmBox('Delete this entry?',()=>{S.ca=S.ca.filter(c=>c.id!==p);save();render()},'Delete');
+A.cadel=p=>confirmBox('Delete this current affairs entry?',()=>{S.ca=S.ca.filter(c=>c.id!==p);save();render();toast('Entry deleted.')},'Delete',true,'Delete current affairs entry?');
 A.caForm=id=>{const c=id?S.ca.find(x=>x.id===id):{date:today(),cat:'National',text:'',src:''};
  modal(`<h2>${id?'Edit entry':'Add current affairs entry'}</h2><form data-f="casave" class="mt"><input type="hidden" name="id" value="${id||''}"><div class="frm"><label class="f" style="grid-column:1/-1">What happened<textarea name="text" required maxlength="400">${esc(c.text)}</textarea></label><label class="f">Date of the news<input type="date" name="date" required max="${today()}" value="${c.date}"></label><label class="f">Category<select name="cat">${CAT.map(k=>`<option${k===c.cat?' selected':''}>${k}</option>`).join('')}</select></label><label class="f" style="grid-column:1/-1">Source link (optional)<input type="url" name="src" placeholder="https://" value="${esc(c.src)}"></label></div><div class="row mt"><span class="sp"></span><button type="button" class="btn" data-a="mclose">Cancel</button><button class="btn pri">Save</button></div></form>`,560)};
-F.casave=d=>{const text=d.text.trim();if(!text){toast('Describe the news item.');return}
- if(d.id){const cur=S.ca.find(x=>x.id===d.id);if(!cur)return;Object.assign(cur,{text,date:d.date,cat:d.cat,src:d.src})}
- else{if(S.ca.some(c=>c.date===d.date&&c.text.toLowerCase()===text.toLowerCase())){toast('This entry already exists for that date.');return}S.ca.push({id:uid(),text,date:d.date,cat:d.cat,src:d.src,read:false})}
+F.casave=d=>{const text=d.text.trim(),src=(d.src||'').trim();if(!text){toast('Describe the news item.');return}
+ if(!d.date||d.date>today()){toast('Pick today or an earlier date.');return}
+ if(src&&!/^https?:\/\//i.test(src)){toast('Source link must start with https:// or http://');return}
+ if(d.id){const cur=S.ca.find(x=>x.id===d.id);if(!cur)return;Object.assign(cur,{text,date:d.date,cat:d.cat,src})}
+ else{if(S.ca.some(c=>c.date===d.date&&c.text.toLowerCase()===text.toLowerCase())){toast('This entry already exists for that date.');return}S.ca.push({id:uid(),text,date:d.date,cat:d.cat,src,read:false})}
  save();closeModal();toast('Saved.');render()};
 /* ---------- SYLLABUS MANAGER: add / edit / remove main topics (chapters) and subtopics ---------- */
 UI.mg={subj:'qa'};
 const chaptersOf=sj=>{const m=[];TOPICS.filter(t=>t.subj===sj).forEach(t=>{let c=m.find(x=>x.ch===t.ch);if(!c){c={ch:t.ch,sec:t.sec,ts:[]};m.push(c)}c.ts.push(t)});return m};
 function sylApply(msg){applySyl(S.syl);save();if(msg)toast(msg);render()}
-function setOv(id,patch){const t=TMAP[id];if(!t)return;if(t.custom){Object.assign(S.syl.add.find(x=>x.id===id),patch)}else S.syl.ov[id]={...(S.syl.ov[id]||{}),...patch}}
+function setOv(id,patch){const t=TMAP[id];if(!t)return;if(t.custom){const item=S.syl.add.find(x=>x.id===id);if(item)Object.assign(item,patch)}else S.syl.ov[id]={...(S.syl.ov[id]||{}),...patch}}
 function dropTopic(id){const t=TMAP[id];if(!t)return;if(t.custom)S.syl.add=S.syl.add.filter(x=>x.id!==id);else S.syl.ov[id]={...(S.syl.ov[id]||{}),del:true};delete S.topics[id];S.revs=S.revs.filter(r=>r.tid!==id)}
 const dupIn=(sj,ch,name,skip)=>TOPICS.some(t=>t.subj===sj&&t.ch.toLowerCase()===ch.toLowerCase()&&t.name.toLowerCase()===name.toLowerCase()&&t.id!==skip);
 function addTopicTo(sj,ch,sec,name){const id='u.'+uid();S.syl.add.push({id,subj:sj,sec:sec||ch,ch,name,orig:name,diff:'Medium',imp:'Medium'});return id}
@@ -1295,15 +2081,15 @@ F.mgedit=d=>{const t=TMAP[d.id];if(!t)return;const nm=d.name.trim(),ch=((d.newch
  const sec=ch===t.ch?t.sec:((TOPICS.find(x=>x.subj===t.subj&&x.ch===ch)||{}).sec||ch);
  setOv(t.id,{name:nm,ch,sec});setTp(t.id,{diff:d.diff,imp:d.imp},d.scope);closeModal();sylApply('Subtopic updated.')};
 /* remove subtopic */
-A.mgDel=id=>{const t=TMAP[id];if(!t)return;confirmBox(`Remove "${esc(t.name)}"? Its progress, notes and revisions will be deleted. You can bring default topics back with "Restore default syllabus".`,()=>{dropTopic(id);closeModal();sylApply('Topic removed.')},'Remove')};
+A.mgDel=id=>{const t=TMAP[id];if(!t)return;confirmBox(`Remove "<b>${esc(t.name)}</b>"? Its progress, notes and revisions will be deleted. You can bring default topics back with "Restore default syllabus".`,()=>{dropTopic(id);closeModal();sylApply('Topic removed.')},'Remove topic',true,'Remove subtopic?')};
 /* rename / remove main topic */
 A.mgRenCh=p=>{const[sj,ch]=p.split('|');modal(`<h2>Rename main topic</h2><form data-f="mgrench" class="mt"><input type="hidden" name="subj" value="${sj}"><input type="hidden" name="ch" value="${esc(ch)}"><label class="f">New name<input name="name" required maxlength="80" value="${esc(ch)}"></label><div class="row mt"><span class="sp"></span><button type="button" class="btn" data-a="mclose">Cancel</button><button class="btn pri">Rename</button></div></form>`,440)};
 F.mgrench=d=>{const nm=d.name.trim().replace(/\|/g,'/');if(!nm){toast('Enter a name.');return}if(nm===d.ch){closeModal();return}
  const ts=TOPICS.filter(t=>t.subj===d.subj&&t.ch===d.ch);const clash=TOPICS.filter(t=>t.subj===d.subj&&t.ch===nm);
  if(ts.some(t=>clash.some(c=>c.name.toLowerCase()===t.name.toLowerCase()))){toast('That name would merge into a main topic with a duplicate subtopic. Pick another name.');return}
  ts.forEach(t=>setOv(t.id,{ch:nm}));UI.open=UI.open||{};UI.open['mg'+d.subj+nm]=true;UI.open[d.subj+nm]=true;UI.open['S'+d.subj]=true;closeModal();sylApply('Main topic renamed.')};
-A.mgDelCh=p=>{const[sj,ch]=p.split('|');const ts=TOPICS.filter(t=>t.subj===sj&&t.ch===ch);confirmBox(`Remove the main topic "${esc(ch)}" and all ${ts.length} subtopics in it? Their progress, notes and revisions will be deleted.`,()=>{ts.forEach(t=>dropTopic(t.id));sylApply('Main topic removed.')},'Remove all')};
-A.mgrestore=()=>confirmBox('Bring back the default syllabus? Your own topics, renames and removals are undone. Progress on default topics you still have stays.',()=>{S.syl={ov:{},add:[]};sylApply('Default syllabus restored.')},'Restore');
+A.mgDelCh=p=>{const[sj,ch]=p.split('|');const ts=TOPICS.filter(t=>t.subj===sj&&t.ch===ch);confirmBox(`Remove the main topic "<b>${esc(ch)}</b>" and all <b>${ts.length}</b> subtopics in it? Their progress, notes and revisions will be deleted.`,()=>{ts.forEach(t=>dropTopic(t.id));sylApply('Main topic removed.')},'Remove all',true,'Remove main topic?')};
+A.mgrestore=()=>confirmBox('Bring back the default syllabus? Your own custom topics, renames and removals will be undone. Progress on default topics you still have stays.',()=>{S.syl={ov:{},add:[]};sylApply('Default syllabus restored.')},'Restore defaults',true,'Restore default syllabus?');
 /* topic modal hooks (edit / remove from inside a topic) */
 A.tpedit=id=>A.mgEdit(id);
 /* ---------- CHART HELPERS + ANALYTICS ---------- */
@@ -1424,7 +2210,7 @@ PAGES.notes=()=>{
  ${ns.length?`<div class="grid g3">${ns.map(n=>`<div class="card" style="display:flex;flex-direction:column;gap:6px"><div class="row">${chip(n.kind,'b')}${n.subj?chip(SUBJ[n.subj].s,'g'):''}<span class="sp"></span><button class="btn s ic" data-a="notepin" data-p="${n.id}" aria-label="Pin">${n.pin?'★':'☆'}</button></div><h3>${esc(n.title)}</h3><div class="sm" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.body)}</div>${n.url?`<a class="sm" href="${esc(/^https?:\/\//.test(n.url)?n.url:'#')}" target="_blank" rel="noopener">${esc(n.url.slice(0,48))}</a>`:''}${n.tags?`<div class="sm mut">${esc(n.tags)}</div>`:''}<div class="row mt" style="margin-top:auto"><span class="sm mut sp">${fmtD(n.date)}</span><button class="btn s" data-a="noteForm" data-p="${n.id}">Edit</button><button class="btn s dng ic" data-a="notedel" data-p="${n.id}" aria-label="Delete">${ico('trash')}</button></div></div>`).join('')}</div>`:`<div class="card">${empty('No notes yet','Add a formula, a new word, a trick or a link to a PDF or video.')}</div>`}`};
 C.nq=v=>{UI.nq=v;render()};C.nk=v=>{UI.nk=v;render()};C.nsj=v=>{UI.nsj=v;render()};
 A.notepin=p=>{const n=S.notes.find(x=>x.id===p);if(!n)return;n.pin=!n.pin;save();render()};
-A.notedel=p=>confirmBox('Delete this note?',()=>{S.notes=S.notes.filter(n=>n.id!==p);save();render()},'Delete');
+A.notedel=p=>{const n=S.notes.find(x=>x.id===p);confirmBox(`Delete the note "<b>${esc(n?n.title:'this note')}</b>" permanently?`,()=>{S.notes=S.notes.filter(x=>x.id!==p);save();render();toast('Note deleted.')},'Delete note',true,'Delete note?')};
 A.noteForm=p=>{let id=p,kind='Subject note';if(p&&p.includes('|')){const x=p.split('|');id=x[0];kind=x[1]}
  const n=id?S.notes.find(x=>x.id===id):{title:'',body:'',kind,subj:'',url:'',tags:''};if(!n)return;
  modal(`<h2>${id?'Edit note':'New note'}</h2><form data-f="notesave" class="mt"><input type="hidden" name="id" value="${id||''}"><div class="frm"><label class="f">Type<select name="kind">${NKINDS.map(k=>`<option${k===n.kind?' selected':''}>${k}</option>`).join('')}</select></label><label class="f">Subject<select name="subj">${subjOpts(n.subj,1)}</select></label><label class="f" style="grid-column:1/-1">Title<input name="title" required maxlength="120" value="${esc(n.title)}"></label><label class="f" style="grid-column:1/-1">Content<textarea name="body" style="min-height:110px">${esc(n.body)}</textarea></label><label class="f" style="grid-column:1/-1">Link (for PDF, video or book resources)<input type="url" name="url" placeholder="https://" value="${esc(n.url||'')}"></label><label class="f" style="grid-column:1/-1">Tags (comma separated)<input name="tags" value="${esc(n.tags||'')}"></label></div><div class="row mt"><span class="sp"></span><button type="button" class="btn" data-a="mclose">Cancel</button><button class="btn pri">Save</button></div></form>`,600)};
@@ -1434,29 +2220,115 @@ F.notesave=d=>{const title=d.title.trim();if(!title){toast('Add a title.');retur
  save();closeModal();toast('Note saved.');render()};
 /* ---- settings ---- */
 PAGES.prefs=()=>{
- const p=S.profile,W=p.weights;const lab={syl:'Syllabus completion',prac:'Practice volume',acc:'Accuracy',mock:'Mock performance',rev:'Revision completion',cons:'Study consistency'};
+ if(CLOUD.isAndroid())refreshNativeFocusPerms();
+ const p=S.profile,W=p.weights,nf=p.notif||DEF_NOTIF();const lab={syl:'Syllabus completion',prac:'Practice volume',acc:'Accuracy',mock:'Mock performance',rev:'Revision completion',cons:'Study consistency'};
  let sz=0;try{sz=JSON.stringify(S).length}catch(e){}
- return `<div class="ph"><div><h1>Settings</h1><p>Profile, preferences, readiness weights and your data.</p></div></div>
+ const isAnd=CLOUD.isAndroid();
+ const notifCard=`<div class="card mt" id="notifcard"><div class="row mb"><div><h3>Daily &amp; Task Notifications</h3><p class="sm mut">Automated Android alerts for your daily study plan, task start times, spaced revisions, and evening streak check-in.</p></div><span class="sp"></span>${isAnd?(NFOCUS.perms.notifications?chip('Notifications Allowed',''):chip('Permission Needed','e')):chip('Synced to Android App','b')}</div>
+  <form data-f="notifsave">
+   <label class="row mb" style="gap:8px;cursor:pointer;font-weight:600"><input type="checkbox" name="enabled" ${nf.enabled?'checked':''}> Enable daily &amp; task notifications</label>
+   <div class="grid g2" style="gap:10px">
+    <div class="card flat" style="padding:12px"><label class="row" style="gap:8px;cursor:pointer;font-weight:600"><input type="checkbox" name="morning" ${nf.morning?'checked':''}> Morning Study Plan</label><p class="sm mut mt">Shows today's planned tasks and daily study goal.</p><label class="f mt">Time<input type="time" name="morningTime" value="${esc(nf.morningTime)}"></label></div>
+    <div class="card flat" style="padding:12px"><label class="row" style="gap:8px;cursor:pointer;font-weight:600"><input type="checkbox" name="tasks" ${nf.tasks?'checked':''}> Per-Task Start Reminders</label><p class="sm mut mt">Alerts you before each scheduled pending task starts.</p><label class="f mt">Notify before task<select name="leadMin">${[[0,'At start time'],[5,'5 minutes before'],[10,'10 minutes before'],[15,'15 minutes before'],[30,'30 minutes before']].map(([v,l])=>`<option value="${v}"${nf.leadMin===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
+    <div class="card flat" style="padding:12px"><label class="row" style="gap:8px;cursor:pointer;font-weight:600"><input type="checkbox" name="rev" ${nf.rev?'checked':''}> Spaced Revision &amp; Overdue Check-In</label><p class="sm mut mt">Reminds you about due revisions and overdue tasks.</p><label class="f mt">Time<input type="time" name="revTime" value="${esc(nf.revTime)}"></label></div>
+    <div class="card flat" style="padding:12px"><label class="row" style="gap:8px;cursor:pointer;font-weight:600"><input type="checkbox" name="evening" ${nf.evening?'checked':''}> Evening Wrap-Up &amp; Streak Saver</label><p class="sm mut mt">Checks remaining daily goal and protects your study streak.</p><label class="f mt">Time<input type="time" name="eveningTime" value="${esc(nf.eveningTime)}"></label></div>
+   </div>
+   <div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="btn pri">Save reminder schedule</button><button type="button" class="btn" data-a="testalarm">${ico('bell')} Test task alarm</button>${isAnd?'<button type="button" class="btn" data-a="notiftest">Send test notification</button><button type="button" class="btn" data-a="openperms">Manage Mobile Permissions</button>':''}</div>
+  </form></div>`;
+ return `<div class="ph"><div><h1>Settings</h1><p>Profile, notifications, preferences, readiness weights and your data.</p></div></div>
  ${memOnly?'<div class="card mb" style="border-color:var(--warn)"><b>Saving is unavailable in this browser view.</b><p class="sm mut">Your progress is kept only until you close this page. Use Export backup below to keep a copy.</p></div>':''}
  <div class="grid g2"><div class="card"><h3 class="mb">Profile</h3><form data-f="profsave"><div class="frm" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><label class="f">Name<input name="name" value="${esc(p.name)}" maxlength="40"></label><label class="f">Preparation year<input name="year" value="${esc(p.year)}"></label><label class="f">Daily study hours<input type="number" name="hours" min="1" max="12" step="0.5" value="${p.hours}"></label><label class="f">Daily goal (hours)<input type="number" name="dailyGoal" min="0.5" max="12" step="0.5" value="${p.dailyGoal}"></label><label class="f">Level<select name="level">${opts(['Beginner','Intermediate','Advanced'],p.level)}</select></label><label class="f">Primary language<input name="lang" value="${esc(p.lang)}"></label><label class="f">Support language<input name="support" value="${esc(p.support)}"></label><label class="f">Theme<select name="theme">${opts(['system','light','dark'],p.theme)}</select></label><label class="f" style="grid-column:1/-1">Main objective<textarea name="goal" style="min-height:50px">${esc(p.goal)}</textarea></label></div><h3 class="mt mb">Target exams</h3><div class="row">${EXIDS.map(e=>`<label class="chip g" style="cursor:pointer;padding:5px 10px"><input type="checkbox" name="ex_${e}" ${p.exams.includes(e)?'checked':''}> ${EXAMS[e].n.replace('SSC ','')}</label>`).join('')}</div><div class="row mt"><button class="btn pri">Save profile</button></div></form></div>
  <div class="card"><h3 class="mb">Readiness weights</h3><p class="sm mut mb">Readiness for each exam = weighted average of these parts. The weights are normalised, so they need not add to 100.</p><form data-f="wsave">${Object.keys(lab).map(k=>`<label class="row mb" style="gap:10px"><span style="width:150px">${lab[k]}</span><input type="range" name="${k}" min="0" max="60" value="${W[k]}" oninput="this.nextElementSibling.textContent=this.value" style="flex:1"><b style="width:28px;text-align:right">${W[k]}</b></label>`).join('')}<div class="row mt"><button class="btn pri">Save weights</button><button type="button" class="btn" data-a="wreset">Reset</button></div></form>
  <h3 class="mt mb">Revision intervals (days)</h3><form data-f="isave" class="row"><input name="iv" value="${p.intervals.join(', ')}" style="flex:1;min-width:160px" aria-label="Intervals"><button class="btn">Save</button></form><p class="sm mut mt">Comma-separated, applied when new revisions are scheduled. Existing schedules stay as they are.</p></div></div>
+ ${notifCard}
  <div class="card mt"><h3 class="mb">Syllabus manager</h3><p class="sm mut">Add, rename or remove main topics and subtopics in any subject.</p><div class="row mt">${Object.keys(SUBJ).map(k=>`<button class="btn s" data-a="mgopen" data-p="${k}">${SUBJ[k].s}</button>`).join('')}</div><div class="row mt"><button class="btn pri" data-a="mgAddMain" data-p="qa">${ico('plus')} Add main topic</button><button class="btn" data-a="mgopen" data-p="qa">Open manager</button></div></div>
   <div class="card mt"><h3 class="mb">Your data &amp; account</h3><p class="sm mut">Synced privately to Cloud Firestore for <b>${esc(AUTH.user?.email||AUTH.user?.displayName||'your Google account')}</b> (~${Math.round(sz/1024)} KB). Your progress stays available across logout, refresh, and other devices. You can still export or import JSON backups anytime.</p><div class="row mt" style="gap:6px;flex-wrap:wrap">${chip('Sync v5','b')}${chip('Mode: '+(CLOUD.isAndroid()?'Android App':'Web'),'b')}${AUTH.user?.uid?chip('UID: '+AUTH.user.uid.slice(0,10)+'…','g'):''}${AUTH.databaseId?chip('DB: '+AUTH.databaseId.slice(0,22)+'…','g'):''}${CLOUD.lastSavedAt?chip('Last saved: '+CLOUD.lastSavedAt,'g'):''}${chip(CLOUD.syncMsg,CLOUD.syncCode==='error'?'e':CLOUD.syncCode==='saving'?'a':'')}</div>${CLOUD.lastError?'<p class="sm mt" style="color:var(--err)">Last sync error: '+esc(CLOUD.lastError)+'</p>':''}<div class="row mt"><button class="btn pri" data-a="syncnow">Sync now</button><button class="btn" data-a="export">${ico('down')} Export backup (JSON)</button><label class="btn" style="cursor:pointer">${ico('up')} Import backup<input type="file" accept="application/json,.json" data-c="import" hidden></label><button class="btn" data-a="redo">Run welcome setup again</button><button class="btn" data-a="logout">Log out</button><span class="sp"></span><button class="btn dng" data-a="resetprog">Reset progress</button><button class="btn dng" data-a="resetall">Erase everything</button></div><div id="exarea" class="mt" hidden><p class="sm mut mb">Downloads can be blocked in this view. Copy the text below into a .json file to keep it.</p><textarea id="extext" readonly style="min-height:140px;font-family:monospace;font-size:12px"></textarea><button class="btn mt" data-a="excopy">Copy to clipboard</button></div></div>`};
+A.goreminders=()=>{go('prefs');setTimeout(()=>{const el=$('#notifcard');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},80)};
+F.notifsave=d=>{
+ const dn=DEF_NOTIF();
+ S.profile.notif={
+  enabled:!!d.enabled,
+  morning:!!d.morning,
+  morningTime:normTimeHm(d.morningTime,dn.morningTime),
+  tasks:!!d.tasks,
+  leadMin:clamp(Math.round(+d.leadMin||0),0,60),
+  rev:!!d.rev,
+  revTime:normTimeHm(d.revTime,dn.revTime),
+  evening:!!d.evening,
+  eveningTime:normTimeHm(d.eveningTime,dn.eveningTime)
+ };
+ saveNow();
+ if(CLOUD.isAndroid()&&S.profile.notif.enabled&&!NFOCUS.perms.notifications&&window.AndroidBridge&&window.AndroidBridge.requestNotificationPermission){
+  try{window.AndroidBridge.requestNotificationPermission()}catch(e){}
+ }
+ toast(S.profile.notif.enabled?'Daily & task notifications saved and scheduled.':'Daily & task notifications paused.');
+ render();
+};
+A.notiftest=()=>{
+ if(!CLOUD.isAndroid()||!window.AndroidBridge||typeof window.AndroidBridge.sendTestNotification!=='function'){
+  toast('Test notifications are sent on the Android app.');return;
+ }
+ syncNativeNotifications();
+ const ok=window.AndroidBridge.sendTestNotification();
+ if(ok){toast('Test notification sent! Check your status bar.')}
+ else{
+  toast('Allow notification permission first to receive alerts.');
+  if(window.AndroidBridge.requestNotificationPermission)window.AndroidBridge.requestNotificationPermission();
+ }
+};
 F.profsave=d=>{const p=S.profile,h=+d.hours,g=+d.dailyGoal;if(!(h>=1&&h<=12)||!(g>=.5&&g<=12)){toast('Hours must be between 1 and 12 (goal 0.5 to 12).');return}
  const ex=EXIDS.filter(e=>d['ex_'+e]);if(!ex.length){toast('Choose at least one target exam.');return}
  Object.assign(p,{name:d.name.trim(),year:d.year,hours:h,dailyGoal:g,level:d.level,lang:d.lang,support:d.support,theme:d.theme,goal:d.goal,exams:ex});if(!ex.includes(p.active))p.active=ex[0];applyTheme();save();toast('Profile saved.');shell();render()};
 F.wsave=d=>{const w={};Object.keys(S.profile.weights).forEach(k=>w[k]=clamp(+d[k]||0,0,100));if(!sum(Object.values(w))){toast('At least one weight must be above zero.');return}S.profile.weights=w;save();toast('Weights saved.');render()};
-A.wreset=()=>{S.profile.weights=DEF().profile.weights;save();render()};
+A.wreset=()=>confirmBox('Reset all six readiness weights back to the built-in default values?',()=>{S.profile.weights=DEF().profile.weights;save();render();toast('Readiness weights reset.')},'Reset weights',true,'Reset readiness weights?');
 F.isave=d=>{const parts=String(d.iv||'').split(',').map(x=>x.trim()).filter(Boolean);const a=parts.map(Number);if(!a.length||a.some(x=>!Number.isInteger(x)||x<0||x>365)){toast('Use whole numbers from 0 to 365, separated by commas.');return}S.profile.intervals=[...new Set(a)].sort((x,y)=>x-y);save();toast('Intervals saved.');render()};
 A.export=()=>{const txt=JSON.stringify(S,null,2);const fname='ssc-hub-backup-'+today()+'.json';const exa=$('#exarea'),ext=$('#extext');if(exa)exa.hidden=false;if(ext)ext.value=txt;
  if(CLOUD.isAndroid()&&window.AndroidBridge&&typeof window.AndroidBridge.exportBackup==='function'){try{window.AndroidBridge.exportBackup(fname,txt);toast('Choose where to save your backup.');return}catch(e){}}
  try{const b=new Blob([txt],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(e){}toast('Backup ready.')};
 A.excopy=()=>{const t=$('#extext');if(!t)return;t.select();const fallback=()=>{try{if(document.execCommand&&document.execCommand('copy')){toast('Copied.');return}}catch(e){}toast('Selected. Press Copy.')};if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function'){navigator.clipboard.writeText(t.value).then(()=>toast('Copied.'),fallback)}else fallback()};
-C.import=(v,el)=>{const f=el.files[0];if(!f)return;if(f.size>15e6){toast('That file is too large.');return}const r=new FileReader();r.onload=()=>{try{const o=validate(JSON.parse(r.result));confirmBox('Replace all current data with this backup ('+Object.keys(o.topics||{}).length+' tracked topics, '+o.attempts.length+' practice entries)?',()=>{S=o;applySyl(S.syl);saveNow();applyTheme();shell();render();toast('Backup restored.')},'Restore')}catch(e){toast('Could not import: '+e.message)}};r.onerror=()=>toast('Could not read the file.');r.readAsText(f);el.value=''};
+C.import=(v,el)=>{const f=el.files[0];if(!f)return;if(f.size>15e6){toast('That file is too large.');return}const r=new FileReader();r.onload=()=>{try{const o=validate(JSON.parse(r.result));
+ const incoming=[Object.keys(o.topics||{}).length+' tracked topics',o.tasks.length+' tasks',o.mocks.length+' mocks',o.notes.length+' notes',o.attempts.length+' practice logs'];
+ dangerConfirmBox({
+  title:'Restore backup & replace current data?',
+  message:'Importing this JSON file will overwrite your current cloud workspace with the backup contents below:',
+  summary:incoming,
+  keyword:'RESTORE',
+  buttonLabel:'Restore backup',
+  showBackupBtn:true,
+  onConfirm:()=>{S=o;UI.sx=S.ui.sx||'';applySyl(S.syl);CLOUD.prevBuckets={};saveNow();applyTheme();shell();render();toast('Backup restored and synced.')}
+ });
+}catch(e){toast('Could not import: '+e.message)}};r.onerror=()=>toast('Could not read the file.');r.readAsText(f);el.value=''};
 A.redo=()=>{OB={step:0,name:S.profile.name,exams:[...S.profile.exams],hours:S.profile.hours,level:S.profile.level,start:S.profile.startTime};obMount()};
-A.resetprog=()=>confirmBox('Erase all topic progress, practice, sessions, mocks, revisions, tasks and errors? Notes, current affairs and settings are kept.',()=>{Object.assign(S,{topics:{},tasks:[],sessions:[],attempts:[],errors:[],mocks:[],revs:[],genDays:{},ach:{}});saveNow();toast('Progress reset.');render()},'Reset progress');
-A.resetall=()=>confirmBox('Erase everything, including notes, settings and your profile? This cannot be undone. Export a backup first if unsure.',()=>{S=DEF();applySyl(S.syl);saveNow();applyTheme();route='home';OB={step:0,name:(AUTH.user&&AUTH.user.displayName?AUTH.user.displayName.slice(0,40):''),exams:['cgl'],hours:4,level:'Beginner',start:'07:00'};location.hash='#home';shell();render(true);obMount()},'Erase everything');
+A.resetprog=()=>dangerConfirmBox({
+ title:'Reset all study progress?',
+ message:'This will permanently erase all topic statuses, tasks, study sessions, practice logs, mock tests, revisions, achievements and error book items. Notes, current affairs and settings will be kept.',
+ summary:dataSummaryItems(false),
+ keyword:'RESET',
+ buttonLabel:'Reset progress',
+ showBackupBtn:true,
+ onConfirm:()=>{
+  Object.assign(S,{topics:{},tasks:[],sessions:[],attempts:[],errors:[],mocks:[],revs:[],genDays:{},ach:{}});
+  CLOUD.prevBuckets={};
+  saveNow();toast('Progress reset.');render();
+ }
+});
+A.resetall=()=>dangerConfirmBox({
+ title:'Erase everything permanently?',
+ message:'This will permanently wipe your entire workspace — progress, notes, current affairs, custom questions, syllabus edits, profile and settings — across cloud and all devices.',
+ summary:dataSummaryItems(true),
+ keyword:'ERASE',
+ buttonLabel:'Erase everything',
+ showBackupBtn:true,
+ onConfirm:()=>{
+  if(FT){
+   if(FT.native&&CLOUD.isAndroid()&&window.AndroidBridge&&typeof window.AndroidBridge.stopNativeFocus==='function'){try{window.AndroidBridge.stopNativeFocus(false)}catch(e){}}
+   FT=null;
+  }
+  S=DEF();UI.sx='';applySyl(S.syl);CLOUD.prevBuckets={};saveNow();applyTheme();route='home';
+  OB={step:0,name:(AUTH.user&&AUTH.user.displayName?AUTH.user.displayName.slice(0,40):''),exams:['cgl'],hours:4,level:'Beginner',start:'07:00'};
+  location.hash='#home';shell();render(true);obMount();toast('All data erased.');
+ }
+});
 /* ---- Google Authentication & Cloud Firestore Persistence ---- */
 const DEFAULT_FIREBASE_PROJECT_ID='gen-lang-client-0296739925';
 const DEFAULT_FIREBASE_DB_ID='ai-studio-android-sscmaste-042a5bff-a92a-46b4-b059-dd1ac6cea34a';
@@ -1502,16 +2374,17 @@ const CLOUD={
    if(prev==='saving')this.lastSavedAt=this._nowTime();
   }
   const cls='sync-pill '+(code==='saving'?'saving':code==='error'?'error':'');
-  const shortMsg=code==='saving'?'Saving…':code==='error'?'Save failed':'Cloud synced';
+  const navCls='nav nav-sync '+(code==='saving'?'saving':code==='error'?'error':'');
   const pill=$('#syncpill');
   if(pill){
    pill.className=cls;
    pill.innerHTML='<span class="sync-dot"></span><span>'+esc(this.syncMsg)+'</span>';
   }
-  const tpill=$('#topsyncpill');
-  if(tpill){
-   tpill.className=cls;
-   tpill.innerHTML='<span class="sync-dot"></span><span>'+esc(shortMsg)+'</span>';
+  const navSync=$('#navsync');
+  if(navSync){
+   navSync.className=navCls;
+   const nm=$('#navsyncmsg');
+   if(nm)nm.textContent=navSyncLabel();
   }
   const ebar=$('#syncerrbar');
   const emsg=$('#syncerrmsg');
@@ -1863,7 +2736,7 @@ function accountFooterHTML(){
  return '<div class="acct-box">'
   +'<div class="acct-row"><div class="acct-av">'+av+'</div><div class="acct-meta"><b>'+esc(name)+'</b><span>'+esc(email)+'</span></div></div>'
   +'<div class="row" style="justify-content:space-between;padding:0 4px">'
-  +'<span class="sync-pill '+cls+'" id="syncpill"><span class="sync-dot"></span><span>'+esc(CLOUD.syncMsg)+'</span></span>'
+  +'<button type="button" class="sync-pill '+cls+'" id="syncpill" data-a="syncnow" title="Tap to sync with Cloud Firestore" style="border:0;background:transparent;padding:2px 0;cursor:pointer"><span class="sync-dot"></span><span>'+esc(CLOUD.syncMsg)+'</span></button>'
   +'<button class="btn s" data-a="logout" aria-label="Log out">Log out</button>'
   +'</div></div>';
 }
@@ -2108,8 +2981,12 @@ A.syncnow=async()=>{
  }
  await CLOUD.pullLatestWeb(true);
 };
-A.logout=async()=>{
+async function performLogout(){
  clearTimeout(saveT);saveT=null;
+ if(FT){
+  if(FT.native&&CLOUD.isAndroid()&&window.AndroidBridge&&typeof window.AndroidBridge.stopNativeFocus==='function'){try{window.AndroidBridge.stopNativeFocus(true)}catch(e){}}
+  FT=null;
+ }
  if(CLOUD.isAndroid()){
   if(AUTH.user&&CLOUD.hydrated){try{window.AndroidBridge.saveCloudState(JSON.stringify(CLOUD.clean(S)))}catch(e){}}
   CLOUD.stopListeners();
@@ -2133,6 +3010,13 @@ A.logout=async()=>{
  }
  renderWelcome();
  toast('Signed out safely.');
+}
+A.logout=()=>{
+ const extras=[];
+ if(FT)extras.push('Your active Focus Mode timer will be stopped and blocked apps unlocked.');
+ if(saveT||CLOUD.saving||CLOUD.queued)extras.push('Pending changes will be saved to Cloud Firestore before signing out.');
+ const msg='Sign out of <b>'+esc(AUTH.user?.email||AUTH.user?.displayName||'your account')+'</b>? Your progress stays safely saved in Cloud Firestore.'+(extras.length?'<br><br>'+extras.join(' '):'');
+ confirmBox(msg,performLogout,'Log out',!!FT,'Log out of SSC Master Hub?');
 };
 
 function loadWebConfigScript(){
@@ -2161,10 +3045,48 @@ window.__sscReceiveCloudState=function(payloadJson){
   AUTH.busy=false;
   AUTH.error='';
   CLOUD.applyRemoteState(p.state,p.user,isFirst);
+  drainPendingNativeFocusLogs();
+  syncNativeNotifications();
  }catch(e){console.error('Bridge hydrate error:',e)}
 };
 window.__sscReceiveSyncStatus=function(code,msg){CLOUD.setSync(code,msg)};
 window.__sscToast=function(msg){if(msg)toast(msg)};
+window.__sscReceiveFocusState=function(stateJson,permsJson){
+ try{
+  const st=typeof stateJson==='string'?JSON.parse(stateJson):stateJson;
+  const pm=typeof permsJson==='string'?JSON.parse(permsJson):permsJson;
+  applyNativeFocusState(st,pm);
+ }catch(e){console.error('Focus state bridge error:',e)}
+};
+window.__sscReceiveFocusPermissions=function(permsJson){
+ try{
+  const pm=typeof permsJson==='string'?JSON.parse(permsJson):permsJson;
+  NFOCUS.perms=Object.assign(NFOCUS.perms,pm||{});
+  if(route==='focus'||route==='prefs')render();
+ }catch(e){console.error('Focus perms bridge error:',e)}
+};
+window.__sscOpenRoute=function(r){
+ const target=PAGES[r]?r:'home';
+ if(AUTH.user){go(target)}else{AUTH.pendingRoute=target}
+};
+window.__sscStartTaskFocus=function(payloadJson){
+ try{
+  const p=typeof payloadJson==='string'?JSON.parse(payloadJson):payloadJson;
+  const dur=Math.min(360,Math.max(1,Math.round(Number(p&&p.durationMin)||45)));
+  const subj=(p&&p.subj&&SUBJ[p.subj])?p.subj:'qa';
+  const tid=(p&&p.taskId)?String(p.taskId):'';
+  fsel={min:dur,subj,task:tid};
+  if(CLOUD.isAndroid()&&window.AndroidBridge&&typeof window.AndroidBridge.getFocusStateJson==='function'){
+   const st=JSON.parse(window.AndroidBridge.getFocusStateJson()||'{}');
+   const pm=typeof window.AndroidBridge.getFocusPermissionsJson==='function'?JSON.parse(window.AndroidBridge.getFocusPermissionsJson()||'{}'):null;
+   if(typeof applyNativeFocusState==='function')applyNativeFocusState(st,pm);
+  }
+ }catch(e){}
+ window.__sscOpenRoute('focus');
+};
+window.__sscOpenFocus=function(){
+ window.__sscOpenRoute('focus');
+};
 
 /* ---- boot ---- */
 (async function boot(){

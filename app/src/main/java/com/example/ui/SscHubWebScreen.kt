@@ -1,9 +1,14 @@
 package com.example.ui
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.ViewGroup
@@ -48,13 +53,21 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.AlarmFocusLaunch
 import com.example.data.SyncBannerState
 import com.example.data.SyncedHubSnapshot
 import com.example.data.UiState
+import com.example.focus.FocusBlockerService
+import com.example.focus.FocusPrefs
+import com.example.focus.InstalledAppsProvider
+import com.example.notifications.DailyReminderScheduler
+import com.example.notifications.ReminderPrefs
+import org.json.JSONArray
 import org.json.JSONObject
 
 private const val HUB_ASSET_URL = "file:///android_asset/index.html"
@@ -64,6 +77,9 @@ private const val HUB_ASSET_URL = "file:///android_asset/index.html"
 fun SscHubWebScreen(
   viewModel: SscHubViewModel,
   onSignOutRequested: () -> Unit,
+  openRouteRequest: Pair<Int, String>? = null,
+  alarmFocusLaunch: AlarmFocusLaunch? = null,
+  onOpenPermissionsSetup: () -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
   val context = LocalContext.current
@@ -84,6 +100,30 @@ fun SscHubWebScreen(
       pendingFileChooserCallback = null
       callback?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
     }
+
+  val notificationPermissionLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
+      webViewRef?.let { wv ->
+        val perms = InstalledAppsProvider.getPermissionsJson(context)
+        wv.evaluateJavascript(
+          "if (window.__sscReceiveFocusPermissions) { window.__sscReceiveFocusPermissions(${JSONObject.quote(perms)}); }",
+          null,
+        )
+      }
+    }
+
+  fun pushFocusStateToWeb(wv: WebView) {
+    val state = FocusPrefs.loadTimerState(context)
+    val blockedCount = FocusPrefs.getBlockedPackages(context).size
+    val emUsed = FocusPrefs.getEmergencyUsedToday(context)
+    val emRem = FocusPrefs.getEmergencyRemainingToday(context)
+    val stateJson = state.toJson(blockedCount, emUsed, emRem).toString()
+    val permsJson = InstalledAppsProvider.getPermissionsJson(context)
+    wv.evaluateJavascript(
+      "if (window.__sscReceiveFocusState) { window.__sscReceiveFocusState(${JSONObject.quote(stateJson)}, ${JSONObject.quote(permsJson)}); }",
+      null,
+    )
+  }
 
   val exportFileLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -172,15 +212,84 @@ fun SscHubWebScreen(
     }
   }
 
+  LaunchedEffect(webReady) {
+    val wv = webViewRef ?: return@LaunchedEffect
+    if (webReady) {
+      pushFocusStateToWeb(wv)
+    }
+  }
+
+  LaunchedEffect(webReady, openRouteRequest) {
+    val wv = webViewRef ?: return@LaunchedEffect
+    val req = openRouteRequest ?: return@LaunchedEffect
+    if (webReady) {
+      if (req.second == "focus") {
+        pushFocusStateToWeb(wv)
+      }
+      val routeQuoted = JSONObject.quote(req.second)
+      wv.evaluateJavascript(
+        "if (window.__sscOpenRoute) { window.__sscOpenRoute($routeQuoted); } else if (${req.second == "focus"} && window.__sscOpenFocus) { window.__sscOpenFocus(); }",
+        null,
+      )
+    }
+  }
+
+  LaunchedEffect(webReady, alarmFocusLaunch) {
+    val wv = webViewRef ?: return@LaunchedEffect
+    val launch = alarmFocusLaunch ?: return@LaunchedEffect
+    if (webReady) {
+      pushFocusStateToWeb(wv)
+      val payload =
+        JSONObject()
+          .apply {
+            put("taskId", launch.taskId)
+            put("subj", launch.subjectKey)
+            put("durationMin", launch.durationMin)
+          }
+          .toString()
+      wv.evaluateJavascript(
+        "if (window.__sscStartTaskFocus) { window.__sscStartTaskFocus(${JSONObject.quote(payload)}); } else if (window.__sscOpenRoute) { window.__sscOpenRoute('focus'); }",
+        null,
+      )
+    }
+  }
+
   val lifecycleOwner = LocalLifecycleOwner.current
-  DisposableEffect(lifecycleOwner) {
+  DisposableEffect(lifecycleOwner, webReady) {
     val observer = LifecycleEventObserver { _, event ->
       if (event == Lifecycle.Event.ON_RESUME) {
         viewModel.refreshFromServer()
+        if (webReady) {
+          webViewRef?.let { pushFocusStateToWeb(it) }
+        }
       }
     }
     lifecycleOwner.lifecycle.addObserver(observer)
     onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+  }
+
+  DisposableEffect(context, webReady) {
+    val receiver =
+      object : BroadcastReceiver() {
+        override fun onReceive(ctx: Context?, intent: Intent?) {
+          if (intent?.action != FocusBlockerService.ACTION_FOCUS_STATE_CHANGED) return
+          if (!webReady) return
+          val wv = webViewRef ?: return
+          val stateJson = intent.getStringExtra(FocusBlockerService.EXTRA_STATE_JSON)
+          val permsJson = InstalledAppsProvider.getPermissionsJson(context)
+          if (!stateJson.isNullOrBlank()) {
+            mainHandler.post {
+              wv.evaluateJavascript(
+                "if (window.__sscReceiveFocusState) { window.__sscReceiveFocusState(${JSONObject.quote(stateJson)}, ${JSONObject.quote(permsJson)}); }",
+                null,
+              )
+            }
+          }
+        }
+      }
+    val filter = IntentFilter(FocusBlockerService.ACTION_FOCUS_STATE_CHANGED)
+    ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+    onDispose { runCatching { context.unregisterReceiver(receiver) } }
   }
 
   BackHandler(enabled = webViewRef != null) {
@@ -341,6 +450,184 @@ fun SscHubWebScreen(
                       onSignOutRequested()
                     }
                   }
+                }
+
+                @JavascriptInterface
+                fun getInstalledAppsJson(): String =
+                  InstalledAppsProvider.getInstalledLaunchableAppsJson(context)
+
+                @JavascriptInterface
+                fun getFocusPermissionsJson(): String =
+                  InstalledAppsProvider.getPermissionsJson(context)
+
+                @JavascriptInterface
+                fun getFocusStateJson(): String {
+                  val st = FocusPrefs.loadTimerState(context)
+                  val blockedCount = FocusPrefs.getBlockedPackages(context).size
+                  val emUsed = FocusPrefs.getEmergencyUsedToday(context)
+                  val emRem = FocusPrefs.getEmergencyRemainingToday(context)
+                  return st.toJson(blockedCount, emUsed, emRem).toString()
+                }
+
+                @JavascriptInterface
+                fun consumePendingFocusLogsJson(): String =
+                  FocusPrefs.consumePendingLogsJson(context)
+
+                @JavascriptInterface
+                fun setBlockedApps(packagesJson: String?) {
+                  if (packagesJson.isNullOrBlank()) return
+                  val pkgs =
+                    runCatching {
+                        val arr = JSONArray(packagesJson)
+                        buildList {
+                          for (i in 0 until arr.length()) {
+                            val s = arr.optString(i).trim()
+                            if (s.isNotEmpty()) add(s)
+                          }
+                        }
+                      }
+                      .getOrDefault(emptyList())
+                  FocusPrefs.updateBlockedPackagesRespectingActiveFocus(context, pkgs)
+                  mainHandler.post {
+                    if (FocusPrefs.loadTimerState(context).active) {
+                      FocusBlockerService.sendControlAction(
+                        context,
+                        FocusBlockerService.ACTION_REFRESH,
+                      )
+                    }
+                    webViewRef?.let { pushFocusStateToWeb(it) }
+                  }
+                }
+
+                @JavascriptInterface
+                fun openUsageAccessSettings() {
+                  mainHandler.post { InstalledAppsProvider.openUsageAccessSettings(context) }
+                }
+
+                @JavascriptInterface
+                fun openOverlaySettings() {
+                  mainHandler.post { InstalledAppsProvider.openOverlaySettings(context) }
+                }
+
+                @JavascriptInterface
+                fun openBatterySettings() {
+                  mainHandler.post { InstalledAppsProvider.openBatteryOptimizationSettings(context) }
+                }
+
+                @JavascriptInterface
+                fun requestNotificationPermission() {
+                  mainHandler.post {
+                    if (
+                      Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                        !InstalledAppsProvider.hasNotificationPermission(context)
+                    ) {
+                      runCatching {
+                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                      }
+                    }
+                  }
+                }
+
+                @JavascriptInterface
+                fun startNativeFocus(configJson: String?) {
+                  val cfg = runCatching { JSONObject(configJson ?: "{}") }.getOrElse { JSONObject() }
+                  val focusMin = cfg.optInt("focusMin", 25).coerceIn(1, 360)
+                  val subj = cfg.optString("subj", "Quant").ifBlank { "Quant" }
+                  val taskId = cfg.optString("taskId", "")
+                  mainHandler.post {
+                    if (
+                      Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                        !InstalledAppsProvider.hasNotificationPermission(context)
+                    ) {
+                      runCatching {
+                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                      }
+                    }
+                    FocusBlockerService.startFocus(
+                      context = context,
+                      focusMin = focusMin,
+                      breakMin = 0,
+                      subject = subj,
+                      taskId = taskId,
+                      mode = "focus",
+                    )
+                  }
+                }
+
+                @JavascriptInterface
+                fun pauseNativeFocus() {
+                  mainHandler.post {
+                    FocusBlockerService.sendControlAction(context, FocusBlockerService.ACTION_PAUSE)
+                  }
+                }
+
+                @JavascriptInterface
+                fun resumeNativeFocus() {
+                  mainHandler.post {
+                    FocusBlockerService.sendControlAction(context, FocusBlockerService.ACTION_RESUME)
+                  }
+                }
+
+                @JavascriptInterface
+                fun startNativeEmergencyUnlock(): Boolean {
+                  if (FocusPrefs.getEmergencyRemainingToday(context) <= 0) return false
+                  val st = FocusPrefs.loadTimerState(context)
+                  if (!st.active || st.emergencyActive) return false
+                  mainHandler.post {
+                    FocusBlockerService.sendControlAction(
+                      context,
+                      FocusBlockerService.ACTION_EMERGENCY_START,
+                    )
+                  }
+                  return true
+                }
+
+                @JavascriptInterface
+                fun cancelNativeEmergencyUnlock() {
+                  mainHandler.post {
+                    FocusBlockerService.sendControlAction(
+                      context,
+                      FocusBlockerService.ACTION_EMERGENCY_RESUME,
+                    )
+                  }
+                }
+
+                @JavascriptInterface
+                fun stopNativeFocus(logPartial: Boolean) {
+                  mainHandler.post {
+                    FocusBlockerService.sendControlAction(
+                      context = context,
+                      action = FocusBlockerService.ACTION_STOP,
+                      logPartial = logPartial,
+                    )
+                  }
+                }
+
+                @JavascriptInterface
+                fun syncNotificationSchedule(payloadJson: String?) {
+                  if (payloadJson.isNullOrBlank()) return
+                  ReminderPrefs.saveFromJson(context, payloadJson)
+                  DailyReminderScheduler.rescheduleAll(context)
+                }
+
+                @JavascriptInterface
+                fun sendTestNotification(): Boolean {
+                  return DailyReminderScheduler.sendTestNotification(context)
+                }
+
+                @JavascriptInterface
+                fun triggerTestTaskAlarm() {
+                  mainHandler.post { DailyReminderScheduler.triggerTestTaskAlarm(context) }
+                }
+
+                @JavascriptInterface
+                fun openExactAlarmSettings() {
+                  mainHandler.post { InstalledAppsProvider.openExactAlarmSettings(context) }
+                }
+
+                @JavascriptInterface
+                fun openPermissionsSetup() {
+                  mainHandler.post { onOpenPermissionsSetup() }
                 }
               },
               "AndroidBridge",
